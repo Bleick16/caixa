@@ -45,7 +45,7 @@
             <div class="flex items-center gap-2.5">
                 <img src="./icon-192.png" alt="Livro Caixa" class="w-9 h-9 rounded-xl border border-amber-400/50">
                 <div>
-                    <h2 class="font-extrabold text-sm tracking-tight">Planilha Lava-Rápido <span class="text-[10px] font-mono-num bg-amber-500/20 text-amber-300 border border-amber-400/30 px-1.5 py-0.5 rounded ml-1">v1.8</span></h2>
+                    <h2 class="font-extrabold text-sm tracking-tight">Planilha Lava-Rápido <span class="text-[10px] font-mono-num bg-amber-500/20 text-amber-300 border border-amber-400/30 px-1.5 py-0.5 rounded ml-1">v2.0</span></h2>
                     <p class="text-[11px] text-emerald-200">Controle por Folha Mensal</p>
                 </div>
             </div>
@@ -71,10 +71,10 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="font-bold text-sm sm:text-base tracking-tight leading-none">Planilha Lava-Rápido</h1>
-                        <span class="bg-amber-500/20 text-amber-200 border border-amber-400/40 text-[10px] font-mono-num font-bold px-1.5 py-0.5 rounded">v1.8</span>
+                        <span class="bg-amber-500/20 text-amber-200 border border-amber-400/40 text-[10px] font-mono-num font-bold px-1.5 py-0.5 rounded">v2.0</span>
                         <button onclick="switchView('history')" class="bg-emerald-950/70 hover:bg-emerald-950 text-emerald-200 text-[10px] px-2 py-0.5 rounded-md font-semibold flex items-center gap-1 transition"><i data-lucide="history" class="w-3 h-3"></i> Histórico</button>
                     </div>
-                    <p class="text-[11px] text-emerald-200 hidden sm:block mt-0.5">Folha mensal de 01 a 31 • Clique em qualquer quadro para editar</p>
+                    <p class="text-[11px] text-emerald-200 hidden sm:block mt-0.5">Folha mensal de 01 a 31 • Toque nos títulos ou células para editar</p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
@@ -84,7 +84,7 @@
                     <span id="sizeLabel" class="px-1.5 text-[10px] font-mono-num text-emerald-200 font-bold">M</span>
                     <button onclick="changeCellSize(1)" class="px-2 py-1 hover:bg-emerald-700 rounded-md text-xs font-bold flex items-center gap-0.5 transition"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
                 </div>
-                <button onclick="openColWidthModal()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1 border border-emerald-600 transition"><i data-lucide="columns-3" class="w-3.5 h-3.5"></i><span>Larguras</span></button>
+                <button onclick="openColWidthModal()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1 border border-emerald-600 transition"><i data-lucide="columns-3" class="w-3.5 h-3.5"></i><span>Colunas</span></button>
                 <button onclick="openWorkersModal()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1 shadow-xs transition"><i data-lucide="users" class="w-3.5 h-3.5"></i><span>Vales</span></button>
                 <button onclick="openNextMonthModal()" class="bg-white hover:bg-emerald-50 text-emerald-900 font-bold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1 shadow-xs transition"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i><span>Próximo Mês</span></button>
             </div>
@@ -115,16 +115,16 @@
                         <th class="py-0.5 sticky left-0 z-20 bg-slate-200">DIA</th><th class="py-0.5">A</th><th class="py-0.5">B (=Acum)</th><th class="py-0.5">C (Itens)</th><th class="py-0.5">D (=Soma)</th><th class="py-0.5">E (=A-D)</th><th class="py-0.5">F</th><th class="py-0.5">G (=Acum)</th><th class="py-0.5">H</th><th class="py-0.5">I (=Acum)</th>
                     </tr>
                     <tr>
-                        <th class="excel-th text-center bg-slate-100 sticky left-0 z-20" data-col="0">Dia<div class="col-resizer" data-col="0"></div></th>
-                        <th class="excel-th text-right" data-col="1">Mov. (R$)<div class="col-resizer" data-col="1"></div></th>
-                        <th class="excel-th text-right bg-blue-50/60 text-blue-900" data-col="2">Total do Mov.<div class="col-resizer" data-col="2"></div></th>
-                        <th class="excel-th text-left" data-col="3">Desp. (Diária/Vale/Água/Prod.)<div class="col-resizer" data-col="3"></div></th>
-                        <th class="excel-th text-right bg-rose-50/60 text-rose-900" data-col="4">Total de Desp.<div class="col-resizer" data-col="4"></div></th>
-                        <th class="excel-th text-right bg-emerald-50/60 text-emerald-900" data-col="5">Saldo<div class="col-resizer" data-col="5"></div></th>
-                        <th class="excel-th text-center" data-col="6">Car<div class="col-resizer" data-col="6"></div></th>
-                        <th class="excel-th text-center bg-slate-100" data-col="7">Total de Car<div class="col-resizer" data-col="7"></div></th>
-                        <th class="excel-th text-right" data-col="8">Cartões (R$)<div class="col-resizer" data-col="8"></div></th>
-                        <th class="excel-th text-right bg-indigo-50/60 text-indigo-900" data-col="9">Total de Cartões<div class="col-resizer" data-col="9"></div></th>
+                        <th class="excel-th text-center bg-slate-100 sticky left-0 z-20" data-col="0"><input id="colTitleInput-0" type="text" onchange="updateColTitle(0, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-center font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Dia"><div class="col-resizer" data-col="0"></div></th>
+                        <th class="excel-th text-right" data-col="1"><input id="colTitleInput-1" type="text" onchange="updateColTitle(1, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Mov. (R$)"><div class="col-resizer" data-col="1"></div></th>
+                        <th class="excel-th text-right bg-blue-50/60 text-blue-900" data-col="2"><input id="colTitleInput-2" type="text" onchange="updateColTitle(2, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Total do Mov."><div class="col-resizer" data-col="2"></div></th>
+                        <th class="excel-th text-left" data-col="3"><input id="colTitleInput-3" type="text" onchange="updateColTitle(3, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-left font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Desp. (Diária/Vale/Água/Prod.)"><div class="col-resizer" data-col="3"></div></th>
+                        <th class="excel-th text-right bg-rose-50/60 text-rose-900" data-col="4"><input id="colTitleInput-4" type="text" onchange="updateColTitle(4, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Total de Desp."><div class="col-resizer" data-col="4"></div></th>
+                        <th class="excel-th text-right bg-emerald-50/60 text-emerald-900" data-col="5"><input id="colTitleInput-5" type="text" onchange="updateColTitle(5, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Saldo"><div class="col-resizer" data-col="5"></div></th>
+                        <th class="excel-th text-center" data-col="6"><input id="colTitleInput-6" type="text" onchange="updateColTitle(6, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-center font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Car"><div class="col-resizer" data-col="6"></div></th>
+                        <th class="excel-th text-center bg-slate-100" data-col="7"><input id="colTitleInput-7" type="text" onchange="updateColTitle(7, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-center font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Total de Car"><div class="col-resizer" data-col="7"></div></th>
+                        <th class="excel-th text-right" data-col="8"><input id="colTitleInput-8" type="text" onchange="updateColTitle(8, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Cartões (R$)"><div class="col-resizer" data-col="8"></div></th>
+                        <th class="excel-th text-right bg-indigo-50/60 text-indigo-900" data-col="9"><input id="colTitleInput-9" type="text" onchange="updateColTitle(9, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Total de Cartões"><div class="col-resizer" data-col="9"></div></th>
                     </tr>
                 </thead>
                 <tbody id="sheetBody"></tbody>
@@ -163,9 +163,9 @@
 
     <div id="colWidthModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[88vh]">
-            <div class="bg-emerald-800 text-white px-4 py-3 flex items-center justify-between"><h3 class="font-bold text-sm">Largura de Cada Coluna</h3><button onclick="closeColWidthModal()" class="p-1 hover:bg-emerald-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <div class="bg-emerald-800 text-white px-4 py-3 flex items-center justify-between"><h3 class="font-bold text-sm">Nomes e Larguras das Colunas</h3><button onclick="closeColWidthModal()" class="p-1 hover:bg-emerald-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
             <div class="p-4 overflow-y-auto space-y-3" id="colWidthControls"></div>
-            <div class="p-3 bg-slate-50 border-t flex justify-between"><button onclick="resetColWidths()" class="px-3 py-2 bg-slate-200 text-slate-700 font-bold rounded-xl text-xs">Restaurar</button><button onclick="closeColWidthModal()" class="px-4 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs">Concluir</button></div>
+            <div class="p-3 bg-slate-50 border-t flex justify-between"><button onclick="resetColWidths()" class="px-3 py-2 bg-slate-200 text-slate-700 font-bold rounded-xl text-xs">Restaurar Padrão</button><button onclick="closeColWidthModal()" class="px-4 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs">Concluir</button></div>
         </div>
     </div>
 
@@ -193,7 +193,7 @@
         <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
             <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between"><h3 class="font-bold text-sm">Acerto dos Trabalhadores (<span id="workersSheetTitle" class="capitalize text-amber-300"></span>)</h3><button onclick="closeWorkersModal()" class="p-1 hover:bg-slate-800 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
             <div class="p-4 overflow-y-auto space-y-4">
-                <div class="flex gap-2"><input type="text" id="workerNameInput" placeholder="Nome do novo lavador..." class="flex-1 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold"><button onclick="addWorker()" class="px-4 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs">Adicionar</button></div>
+                <div class="flex gap-2"><input type="text" id="workerNameInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addWorker();}" placeholder="Nome do novo lavador..." class="flex-1 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold"><button onclick="addWorker()" class="px-4 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs">Adicionar</button></div>
                 <div class="border border-slate-200 rounded-xl overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead class="bg-slate-100 text-slate-600 font-bold uppercase text-[10px]"><tr><th class="p-2.5">Trabalhador</th><th class="p-2.5 text-right">Diárias</th><th class="p-2.5 text-right text-amber-700">(-) Vales</th><th class="p-2.5 text-right text-emerald-700">Líquido</th><th class="p-2.5 w-10"></th></tr></thead><tbody id="workersTableBody" class="divide-y divide-slate-100"></tbody></table></div>
             </div>
             <div class="p-3 bg-slate-50 border-t flex justify-end"><button onclick="closeWorkersModal()" class="px-4 py-2 bg-slate-800 text-white font-bold rounded-xl text-xs">Fechar</button></div>
@@ -235,7 +235,7 @@
         const SIZE_CLASSES = ['size-xs', 'size-sm', 'size-md', 'size-lg', 'size-xl'];
         const SIZE_LABELS = ['PP', 'P', 'M', 'G', 'GG'];
         const DEFAULT_COL_WIDTHS = [54, 115, 120, 215, 120, 120, 75, 100, 115, 125];
-        const COL_NAMES = ['Dia (01-31)', 'Mov. (R$)', 'Total do Mov.', 'Desp. (Itens)', 'Total de Desp.', 'Saldo', 'Car', 'Total de Car', 'Cartões (R$)', 'Total de Cartões'];
+        const DEFAULT_COL_TITLES = ['Dia', 'Mov. (R$)', 'Total do Mov.', 'Desp. (Diária/Vale/Água/Prod.)', 'Total de Desp.', 'Saldo', 'Car', 'Total de Car', 'Cartões (R$)', 'Total de Cartões'];
 
         function createEmptyMonthRows() {
             const rows = [];
@@ -251,17 +251,18 @@
         try { appState = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { appState = null; }
         if (!appState || !appState.sheets) {
             const initialYM = getCurrentYearMonth();
-            appState = { activeYM: initialYM, sheets: { [initialYM]: createEmptyMonthRows() }, workers: [{ id: 'w1', name: 'Carlos Silva' }], sizeIndex: 2, colWidths: [...DEFAULT_COL_WIDTHS], googleClientId: '' };
+            appState = { activeYM: initialYM, sheets: { [initialYM]: createEmptyMonthRows() }, workers: [{ id: 'w1', name: 'Carlos Silva' }], sizeIndex: 2, colWidths: [...DEFAULT_COL_WIDTHS], colTitles: [...DEFAULT_COL_TITLES], googleClientId: '' };
         }
         let sheets = appState.sheets, activeYM = appState.activeYM || Object.keys(sheets)[0] || getCurrentYearMonth();
         if (!sheets[activeYM]) sheets[activeYM] = createEmptyMonthRows();
         let workers = appState.workers || [], sizeIndex = typeof appState.sizeIndex === 'number' ? appState.sizeIndex : 2;
         let colWidths = Array.isArray(appState.colWidths) && appState.colWidths.length === 10 ? appState.colWidths : [...DEFAULT_COL_WIDTHS];
+        let colTitles = Array.isArray(appState.colTitles) && appState.colTitles.length === 10 ? appState.colTitles : [...DEFAULT_COL_TITLES];
         let editingDayIndex = null, saveTimer = null, driveSyncTimer = null, googleAccessToken = null, googleTokenClient = null, sheetBuilt = false;
 
         function persistStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {} }
         function saveData(immediate = false) {
-            appState = { activeYM, sheets, workers, sizeIndex, colWidths, googleClientId: appState.googleClientId || '' };
+            appState = { activeYM, sheets, workers, sizeIndex, colWidths, colTitles, googleClientId: appState.googleClientId || '' };
             if (immediate) { clearTimeout(saveTimer); persistStorage(); } else { clearTimeout(saveTimer); saveTimer = setTimeout(persistStorage, 250); }
             updateHistoryBadge();
             if (googleAccessToken) { clearTimeout(driveSyncTimer); driveSyncTimer = setTimeout(() => syncToGoogleDrive(false), 2500); }
@@ -290,18 +291,27 @@
         function applyCellSize() { const c = document.getElementById('excelContainer'); if (c) { SIZE_CLASSES.forEach(cls => c.classList.remove(cls)); c.classList.add(SIZE_CLASSES[sizeIndex]); } const l = document.getElementById('sizeLabel'); if (l) l.textContent = SIZE_LABELS[sizeIndex]; }
         function changeCellSize(d) { const n = sizeIndex + d; if (n >= 0 && n < SIZE_CLASSES.length) { sizeIndex = n; applyCellSize(); saveData(); } }
         function applyColWidths() { colWidths.forEach((w, i) => { const c = document.getElementById(`col-${i}`); if (c) c.style.width = `${w}px`; }); }
+        function applyColTitles() { colTitles.forEach((t, i) => { const inp = document.getElementById(`colTitleInput-${i}`); if (inp && document.activeElement !== inp) inp.value = t; }); }
+        function updateColTitle(i, val) {
+            const clean = String(val || '').trim();
+            colTitles[i] = clean || DEFAULT_COL_TITLES[i];
+            applyColTitles();
+            saveData();
+            showToast('Título da coluna atualizado!');
+        }
         function openColWidthModal() {
             const c = document.getElementById('colWidthControls'); c.innerHTML = '';
-            COL_NAMES.forEach((n, i) => {
-                const div = document.createElement('div'); div.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2.5';
-                div.innerHTML = `<div class="flex justify-between text-xs font-bold mb-1"><span>${n}</span><span id="colWidthVal-${i}">${colWidths[i]}px</span></div><input type="range" min="45" max="360" value="${colWidths[i]}" oninput="setSingleColWidth(${i}, this.value)" class="w-full accent-emerald-600">`;
+            colTitles.forEach((n, i) => {
+                const div = document.createElement('div'); div.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2';
+                div.innerHTML = `<div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Nome da Coluna ${i + 1}</label><input type="text" value="${n.replace(/"/g, '&quot;')}" oninput="updateColTitle(${i}, this.value)" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800 outline-none focus:border-emerald-500"></div>
+                <div><div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-0.5"><span>Largura</span><span id="colWidthVal-${i}" class="font-mono-num text-emerald-700">${colWidths[i]}px</span></div><input type="range" min="45" max="360" value="${colWidths[i]}" oninput="setSingleColWidth(${i}, this.value)" class="w-full accent-emerald-600"></div>`;
                 c.appendChild(div);
             });
             document.getElementById('colWidthModal').classList.replace('hidden', 'flex');
         }
         function closeColWidthModal() { document.getElementById('colWidthModal').classList.replace('flex', 'hidden'); }
         function setSingleColWidth(i, v) { const w = Math.max(45, Math.min(400, Number(v))); colWidths[i] = w; const l = document.getElementById(`colWidthVal-${i}`); if (l) l.textContent = `${w}px`; applyColWidths(); saveData(); }
-        function resetColWidths() { colWidths = [...DEFAULT_COL_WIDTHS]; applyColWidths(); saveData(); openColWidthModal(); }
+        function resetColWidths() { colWidths = [...DEFAULT_COL_WIDTHS]; colTitles = [...DEFAULT_COL_TITLES]; applyColWidths(); applyColTitles(); saveData(); openColWidthModal(); showToast('Nomes e larguras restaurados!'); }
         function initColumnResizers() {
             document.querySelectorAll('.col-resizer').forEach(r => {
                 const i = Number(r.dataset.col); let sx = 0, sw = 0;
@@ -438,52 +448,35 @@
             const dot = document.getElementById('driveStatusDot'), st = document.getElementById('driveModalStatusText'), bg = document.getElementById('driveModalBadge'), btn = document.getElementById('btnConnectDrive'), act = document.getElementById('driveConnectedActions');
             if (st) st.textContent = statusText;
             if (bg) { bg.textContent = badgeText; bg.className = connected ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800' : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700'; }
-            if (dot) dot.className = connected ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-slate-400';
-            if (btn) btn.classList.toggle('hidden', connected);
-            if (act) { act.classList.toggle('hidden', !connected); act.classList.toggle('grid', connected); }
+        function downloadJsonBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ activeYM, sheets, workers, colWidths, colTitles }, null, 2)], { type: 'application/json' })); a.download = 'backup_lava_rapido.json'; a.click(); showToast('JSON baixado!'); }
+        function importJsonBackup(e) {
+            const f = e.target.files[0]; if (!f) return;
+            const r = new FileReader();
+            r.onload = (ev) => {
+                try {
+                    const d = JSON.parse(ev.target.result);
+                    if (!d || !d.sheets) { showToast('Arquivo inválido!'); return; }
+                    sheets = d.sheets; activeYM = d.activeYM || Object.keys(sheets)[0]; workers = d.workers || [];
+                    if (Array.isArray(d.colTitles) && d.colTitles.length === 10) { colTitles = d.colTitles; applyColTitles(); }
+                    if (Array.isArray(d.colWidths) && d.colWidths.length === 10) { colWidths = d.colWidths; applyColWidths(); }
+                    saveData(true); renderSheet(); showToast('JSON restaurado com sucesso!');
+                } catch (err) { showToast('Erro ao ler arquivo JSON.'); }
+                finally { e.target.value = ''; }
+            };
+            r.readAsText(f);
         }
-        function openDriveModal() { document.getElementById('googleClientIdInput').value = appState.googleClientId || ''; updateDriveUI(googleAccessToken ? 'Conectado • Auto-Backup Ativo' : 'Desconectado', googleAccessToken ? 'Sincronizado' : 'Offline', !!googleAccessToken); document.getElementById('driveModal').classList.replace('hidden', 'flex'); }
-        function closeDriveModal() { document.getElementById('driveModal').classList.replace('flex', 'hidden'); }
-        function connectGoogleDrive() {
-            const cid = document.getElementById('googleClientIdInput').value.trim(); if (!cid) { showToast('Informe seu Client ID!'); return; }
-            appState.googleClientId = cid; saveData(true);
-            if (typeof google === 'undefined' || !google.accounts) { showToast('Aguarde carregar Google API...'); return; }
-            googleTokenClient = google.accounts.oauth2.initTokenClient({ client_id: cid, scope: 'https://www.googleapis.com/auth/drive.file', callback: (res) => { if (res && res.access_token) { googleAccessToken = res.access_token; updateDriveUI('Conectado • Sincronizando...', 'Ativo', true); syncToGoogleDrive(true); } } });
-            googleTokenClient.requestAccessToken({ prompt: 'consent' });
-        }
-        async function syncToGoogleDrive(manual = false) {
-            if (!googleAccessToken) return;
-            try {
-                const payload = JSON.stringify({ activeYM, sheets, workers, sizeIndex, colWidths });
-                const q = encodeURIComponent("name='backup_lava_rapido.json' and trashed=false");
-                const search = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}`, { headers: { Authorization: `Bearer ${googleAccessToken}` } })).json();
-                const id = search.files && search.files[0] ? search.files[0].id : null;
-                const boundary = '-------lava_rapido';
-                const body = `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({ name: 'backup_lava_rapido.json' })}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${boundary}--`;
-                await fetch(id ? `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=multipart` : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', { method: id ? 'PATCH' : 'POST', headers: { Authorization: `Bearer ${googleAccessToken}`, 'Content-Type': `multipart/related; boundary=${boundary}` }, body });
-                const nowStr = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-                const ls = document.getElementById('driveLastSyncText'); if (ls) ls.textContent = `Salvo hoje às ${nowStr}`;
-                updateDriveUI('Conectado • Auto-Backup Ativo', 'Sincronizado', true);
-                if (manual) showToast('Backup salvo no Google Drive!');
-            } catch (e) { updateDriveUI('Erro ao sincronizar', 'Erro', false); }
-        }
-        async function restoreFromGoogleDrive() {
-            if (!googleAccessToken) return;
-            const q = encodeURIComponent("name='backup_lava_rapido.json' and trashed=false");
-            const search = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}`, { headers: { Authorization: `Bearer ${googleAccessToken}` } })).json();
-            if (!search.files || !search.files[0]) { showToast('Nenhum backup no Drive.'); return; }
-            const data = await (await fetch(`https://www.googleapis.com/drive/v3/files/${search.files[0].id}?alt=media`, { headers: { Authorization: `Bearer ${googleAccessToken}` } })).json();
-            sheets = data.sheets; activeYM = data.activeYM; workers = data.workers || []; saveData(true); renderSheet(); showToast('Backup restaurado!');
-        }
-        function downloadJsonBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ activeYM, sheets, workers })], { type: 'application/json' })); a.download = 'backup_lava_rapido.json'; a.click(); }
-        function importJsonBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { const d = JSON.parse(ev.target.result); sheets = d.sheets; activeYM = d.activeYM; workers = d.workers || []; saveData(true); renderSheet(); showToast('JSON restaurado!'); }; r.readAsText(f); }
         function exportCSV() {
             const { computed } = calculateMonthSummary(sheets[activeYM]);
-            let csv = 'Dia;Mov.;Total Mov.;Total Desp.;Saldo;Car;Total Car;Cartoes;Total Cartoes\n' + computed.map(r => `${r.day};${fmtNum(r.movVal)};${fmtNum(r.dispTotalMov)};${fmtNum(r.despVal)};${fmtNum(r.saldoVal)};${fmtInt(r.carVal)};${fmtInt(r.dispTotalCar)};${fmtNum(r.cartoesVal)};${fmtNum(r.dispTotalCartoes)}`).join('\n');
+            const lines = computed.map(r => {
+                const despStr = (r.expenses || []).map(e => `${getCategoryShortTag(e)} (${fmtNum(e.amount)})`).join(' | ').replace(/"/g, '""');
+                return `${r.day};${fmtNum(r.movVal)};${fmtNum(r.dispTotalMov)};"${despStr}";${fmtNum(r.despVal)};${fmtNum(r.saldoVal)};${fmtInt(r.carVal)};${fmtInt(r.dispTotalCar)};${fmtNum(r.cartoesVal)};${fmtNum(r.dispTotalCartoes)}`;
+            });
+            let csv = colTitles.join(';') + '\n' + lines.join('\n');
             const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' })); a.download = `planilha_${activeYM}.csv`; a.click();
+            showToast('Planilha CSV exportada!');
         }
         window.addEventListener('beforeunload', () => saveData(true));
-        window.onload = function() { applyColWidths(); applyCellSize(); initColumnResizers(); renderSheet(); if (typeof lucide !== 'undefined') lucide.createIcons(); };
+        window.onload = function() { applyColWidths(); applyColTitles(); applyCellSize(); initColumnResizers(); renderSheet(); if (typeof lucide !== 'undefined') lucide.createIcons(); };
     </script>
 </body>
 </html>
