@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#1e5b70"/>
+      <stop offset="100%" stop-color="#0e3547"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fde68a"/>
+      <stop offset="50%" stop-color="#d4a359"/>
+      <stop offset="100%" stop-color="#926829"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="110" fill="url(#bg)"/>
+  <rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="url(#gold)" stroke-width="4" opacity="0.7"/>
+  <g transform="rotate(-14 256 270)">
+    <rect x="68" y="160" width="376" height="232" rx="16" fill="#6b2c20" stroke="#d4a359" stroke-width="5"/>
+    <path d="M82 152Q168 134 256 162L256 374Q168 348 82 368Z" fill="#f5ead0" stroke="#b89b6a" stroke-width="3"/>
+    <path d="M430 152Q344 134 256 162L256 374Q344 348 430 368Z" fill="#efe0be" stroke="#b89b6a" stroke-width="3"/>
+    <line x1="256" y1="160" x2="256" y2="376" stroke="#8c6d46" stroke-width="4"/>
+    <text x="168" y="176" font-family="Georgia,serif" font-size="19" font-weight="bold" fill="#4a3520" text-anchor="middle">REGISTRO</text>
+    <text x="344" y="176" font-family="Georgia,serif" font-size="18" font-weight="bold" fill="#4a3520" text-anchor="middle">LIVRO CAIXA</text>
+  </g>
+  <circle cx="438" cy="226" r="18" fill="url(#gold)" stroke="#fef3c7" stroke-width="2"/>
+  <circle cx="456" cy="244" r="18" fill="url(#gold)" stroke="#fef3c7" stroke-width="2"/>
+  <circle cx="424" cy="252" r="18" fill="url(#gold)" stroke="#fef3c7" stroke-width="2"/>
+</svg>
