@@ -23,7 +23,8 @@
         .excel-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; background: #ffffff; border: 1px solid #cbd5e1; }
         table.excel-grid { border-collapse: collapse; table-layout: fixed; width: max-content; min-width: 100%; }
         table.excel-grid th, table.excel-grid td { border: 1px solid #cbd5e1; padding: 0; vertical-align: middle; overflow: hidden; }
-        table.excel-grid th { background-color: #f8fafc; color: #334155; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; user-select: none; position: relative; }
+        table.excel-grid th { background-color: #f8fafc; color: #334155; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; position: relative; }
+        .th-title-input { user-select: text !important; -webkit-user-select: text !important; cursor: text; }
         .col-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 20; touch-action: none; }
         .col-resizer:hover, .col-resizer.resizing { background-color: rgba(16, 185, 129, 0.5); }
         .excel-input { width: 100%; height: 100%; background: transparent; border: 2px solid transparent; outline: none; transition: background-color 0.1s, border-color 0.1s; }
@@ -45,7 +46,7 @@
             <div class="flex items-center gap-2.5">
                 <img src="./icon-192.png" alt="Livro Caixa" class="w-9 h-9 rounded-xl border border-amber-400/50">
                 <div>
-                    <h2 class="font-extrabold text-sm tracking-tight">Planilha Lava-Rápido <span class="text-[10px] font-mono-num bg-amber-500/20 text-amber-300 border border-amber-400/30 px-1.5 py-0.5 rounded ml-1">v2.0</span></h2>
+                    <h2 class="font-extrabold text-sm tracking-tight">Planilha Lava-Rápido <span class="text-[10px] font-mono-num bg-amber-500/20 text-amber-300 border border-amber-400/30 px-1.5 py-0.5 rounded ml-1">v2.2</span></h2>
                     <p class="text-[11px] text-emerald-200">Controle por Folha Mensal</p>
                 </div>
             </div>
@@ -71,7 +72,7 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="font-bold text-sm sm:text-base tracking-tight leading-none">Planilha Lava-Rápido</h1>
-                        <span class="bg-amber-500/20 text-amber-200 border border-amber-400/40 text-[10px] font-mono-num font-bold px-1.5 py-0.5 rounded">v2.0</span>
+                        <span class="bg-amber-500/20 text-amber-200 border border-amber-400/40 text-[10px] font-mono-num font-bold px-1.5 py-0.5 rounded">v2.2</span>
                         <button onclick="switchView('history')" class="bg-emerald-950/70 hover:bg-emerald-950 text-emerald-200 text-[10px] px-2 py-0.5 rounded-md font-semibold flex items-center gap-1 transition"><i data-lucide="history" class="w-3 h-3"></i> Histórico</button>
                     </div>
                     <p class="text-[11px] text-emerald-200 hidden sm:block mt-0.5">Folha mensal de 01 a 31 • Toque nos títulos ou células para editar</p>
@@ -115,16 +116,16 @@
                         <th class="py-0.5 sticky left-0 z-20 bg-slate-200">DIA</th><th class="py-0.5">A</th><th class="py-0.5">B (=Acum)</th><th class="py-0.5">C (Itens)</th><th class="py-0.5">D (=Soma)</th><th class="py-0.5">E (=A-D)</th><th class="py-0.5">F</th><th class="py-0.5">G (=Acum)</th><th class="py-0.5">H</th><th class="py-0.5">I (=Acum)</th>
                     </tr>
                     <tr>
-                        <th class="excel-th text-center bg-slate-100 sticky left-0 z-20" data-col="0"><input id="colTitleInput-0" type="text" onchange="updateColTitle(0, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-center font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Dia"><div class="col-resizer" data-col="0"></div></th>
-                        <th class="excel-th text-right" data-col="1"><input id="colTitleInput-1" type="text" onchange="updateColTitle(1, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Mov. (R$)"><div class="col-resizer" data-col="1"></div></th>
-                        <th class="excel-th text-right bg-blue-50/60 text-blue-900" data-col="2"><input id="colTitleInput-2" type="text" onchange="updateColTitle(2, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Total do Mov."><div class="col-resizer" data-col="2"></div></th>
-                        <th class="excel-th text-left" data-col="3"><input id="colTitleInput-3" type="text" onchange="updateColTitle(3, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-left font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Desp. (Diária/Vale/Água/Prod.)"><div class="col-resizer" data-col="3"></div></th>
-                        <th class="excel-th text-right bg-rose-50/60 text-rose-900" data-col="4"><input id="colTitleInput-4" type="text" onchange="updateColTitle(4, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Total de Desp."><div class="col-resizer" data-col="4"></div></th>
-                        <th class="excel-th text-right bg-emerald-50/60 text-emerald-900" data-col="5"><input id="colTitleInput-5" type="text" onchange="updateColTitle(5, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Saldo"><div class="col-resizer" data-col="5"></div></th>
-                        <th class="excel-th text-center" data-col="6"><input id="colTitleInput-6" type="text" onchange="updateColTitle(6, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-center font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Car"><div class="col-resizer" data-col="6"></div></th>
-                        <th class="excel-th text-center bg-slate-100" data-col="7"><input id="colTitleInput-7" type="text" onchange="updateColTitle(7, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-center font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Total de Car"><div class="col-resizer" data-col="7"></div></th>
-                        <th class="excel-th text-right" data-col="8"><input id="colTitleInput-8" type="text" onchange="updateColTitle(8, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Cartões (R$)"><div class="col-resizer" data-col="8"></div></th>
-                        <th class="excel-th text-right bg-indigo-50/60 text-indigo-900" data-col="9"><input id="colTitleInput-9" type="text" onchange="updateColTitle(9, this.value)" onkeydown="if(event.key==='Enter')this.blur()" class="w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Total de Cartões"><div class="col-resizer" data-col="9"></div></th>
+                        <th class="excel-th text-center bg-slate-100 sticky left-0 z-20" data-col="0"><input id="colTitleInput-0" type="text" oninput="updateColTitle(0, this.value, false)" onchange="updateColTitle(0, this.value, true)" onkeydown="if(event.key==='Enter')this.blur()" class="th-title-input w-full bg-transparent text-center font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Dia"><div class="col-resizer" data-col="0"></div></th>
+                        <th class="excel-th text-right" data-col="1"><input id="colTitleInput-1" type="text" oninput="updateColTitle(1, this.value, false)" onchange="updateColTitle(1, this.value, true)" onkeydown="if(event.key==='Enter')this.blur()" class="th-title-input w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Mov. (R$)"><div class="col-resizer" data-col="1"></div></th>
+                        <th class="excel-th text-right bg-blue-50/60 text-blue-900" data-col="2"><input id="colTitleInput-2" type="text" oninput="updateColTitle(2, this.value, false)" onchange="updateColTitle(2, this.value, true)" onkeydown="if(event.key==='Enter')this.blur()" class="th-title-input w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Total do Mov."><div class="col-resizer" data-col="2"></div></th>
+                        <th class="excel-th text-left" data-col="3"><input id="colTitleInput-3" type="text" oninput="updateColTitle(3, this.value, false)" onchange="updateColTitle(3, this.value, true)" onkeydown="if(event.key==='Enter')this.blur()" class="th-title-input w-full bg-transparent text-left font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Desp. (Diária/Vale/Água/Prod.)"><div class="col-resizer" data-col="3"></div></th>
+                        <th class="excel-th text-right bg-rose-50/60 text-rose-900" data-col="4"><input id="colTitleInput-4" type="text" oninput="updateColTitle(4, this.value, false)" onchange="updateColTitle(4, this.value, true)" onkeydown="if(event.key==='Enter')this.blur()" class="th-title-input w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Total de Desp."><div class="col-resizer" data-col="4"></div></th>
+                        <th class="excel-th text-right bg-emerald-50/60 text-emerald-900" data-col="5"><input id="colTitleInput-5" type="text" oninput="updateColTitle(5, this.value, false)" onchange="updateColTitle(5, this.value, true)" onkeydown="if(event.key==='Enter')this.blur()" class="th-title-input w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Saldo"><div class="col-resizer" data-col="5"></div></th>
+                        <th class="excel-th text-center" data-col="6"><input id="colTitleInput-6" type="text" oninput="updateColTitle(6, this.value, false)" onchange="updateColTitle(6, this.value, true)" onkeydown="if(event.key==='Enter')this.blur()" class="th-title-input w-full bg-transparent text-center font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Car"><div class="col-resizer" data-col="6"></div></th>
+                        <th class="excel-th text-center bg-slate-100" data-col="7"><input id="colTitleInput-7" type="text" oninput="updateColTitle(7, this.value, false)" onchange="updateColTitle(7, this.value, true)" onkeydown="if(event.key==='Enter')this.blur()" class="th-title-input w-full bg-transparent text-center font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Total de Car"><div class="col-resizer" data-col="7"></div></th>
+                        <th class="excel-th text-right" data-col="8"><input id="colTitleInput-8" type="text" oninput="updateColTitle(8, this.value, false)" onchange="updateColTitle(8, this.value, true)" onkeydown="if(event.key==='Enter')this.blur()" class="th-title-input w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Cartões (R$)"><div class="col-resizer" data-col="8"></div></th>
+                        <th class="excel-th text-right bg-indigo-50/60 text-indigo-900" data-col="9"><input id="colTitleInput-9" type="text" oninput="updateColTitle(9, this.value, false)" onchange="updateColTitle(9, this.value, true)" onkeydown="if(event.key==='Enter')this.blur()" class="th-title-input w-full bg-transparent text-right font-bold uppercase outline-none focus:bg-white focus:text-emerald-800 rounded px-0.5" value="Total de Cartões"><div class="col-resizer" data-col="9"></div></th>
                     </tr>
                 </thead>
                 <tbody id="sheetBody"></tbody>
@@ -292,18 +293,23 @@
         function changeCellSize(d) { const n = sizeIndex + d; if (n >= 0 && n < SIZE_CLASSES.length) { sizeIndex = n; applyCellSize(); saveData(); } }
         function applyColWidths() { colWidths.forEach((w, i) => { const c = document.getElementById(`col-${i}`); if (c) c.style.width = `${w}px`; }); }
         function applyColTitles() { colTitles.forEach((t, i) => { const inp = document.getElementById(`colTitleInput-${i}`); if (inp && document.activeElement !== inp) inp.value = t; }); }
-        function updateColTitle(i, val) {
+        function updateColTitle(i, val, commit = true) {
             const clean = String(val || '').trim();
+            if (!commit) {
+                colTitles[i] = clean || DEFAULT_COL_TITLES[i];
+                saveData();
+                return;
+            }
             colTitles[i] = clean || DEFAULT_COL_TITLES[i];
             applyColTitles();
-            saveData();
-            showToast('Título da coluna atualizado!');
+            saveData(true);
+            showToast('Título da coluna salvo!');
         }
         function openColWidthModal() {
             const c = document.getElementById('colWidthControls'); c.innerHTML = '';
             colTitles.forEach((n, i) => {
                 const div = document.createElement('div'); div.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2.5 space-y-2';
-                div.innerHTML = `<div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Nome da Coluna ${i + 1}</label><input type="text" value="${n.replace(/"/g, '&quot;')}" oninput="updateColTitle(${i}, this.value)" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800 outline-none focus:border-emerald-500"></div>
+                div.innerHTML = `<div><label class="block text-[10px] font-bold uppercase text-slate-400 mb-0.5">Nome da Coluna ${i + 1}</label><input type="text" value="${n.replace(/"/g, '&quot;')}" oninput="updateColTitle(${i}, this.value, false)" onchange="updateColTitle(${i}, this.value, true)" class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-bold text-slate-800 outline-none focus:border-emerald-500"></div>
                 <div><div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-0.5"><span>Largura</span><span id="colWidthVal-${i}" class="font-mono-num text-emerald-700">${colWidths[i]}px</span></div><input type="range" min="45" max="360" value="${colWidths[i]}" oninput="setSingleColWidth(${i}, this.value)" class="w-full accent-emerald-600"></div>`;
                 c.appendChild(div);
             });
@@ -448,7 +454,72 @@
             const dot = document.getElementById('driveStatusDot'), st = document.getElementById('driveModalStatusText'), bg = document.getElementById('driveModalBadge'), btn = document.getElementById('btnConnectDrive'), act = document.getElementById('driveConnectedActions');
             if (st) st.textContent = statusText;
             if (bg) { bg.textContent = badgeText; bg.className = connected ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800' : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700'; }
-        function downloadJsonBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ activeYM, sheets, workers, colWidths, colTitles }, null, 2)], { type: 'application/json' })); a.download = 'backup_lava_rapido.json'; a.click(); showToast('JSON baixado!'); }
+            if (dot) dot.className = connected ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-slate-400';
+            if (btn) btn.classList.toggle('hidden', connected);
+            if (act) { act.classList.toggle('hidden', !connected); act.classList.toggle('grid', connected); }
+        }
+        function openDriveModal() { document.getElementById('googleClientIdInput').value = appState.googleClientId || ''; document.getElementById('driveModal').classList.replace('hidden', 'flex'); }
+        function closeDriveModal() { document.getElementById('driveModal').classList.replace('flex', 'hidden'); }
+        function connectGoogleDrive() {
+            const cid = document.getElementById('googleClientIdInput').value.trim();
+            if (!cid) { showToast('Cole seu Google OAuth Client ID!'); return; }
+            appState.googleClientId = cid; saveData(true);
+            if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) { showToast('Aguarde carregar e tente novamente.'); return; }
+            googleTokenClient = google.accounts.oauth2.initTokenClient({
+                client_id: cid,
+                scope: 'https://www.googleapis.com/auth/drive.file',
+                callback: (res) => {
+                    if (res && res.access_token) {
+                        googleAccessToken = res.access_token;
+                        updateDriveUI('Conectado • Auto-Backup Ativo', 'Sincronizado', true);
+                        showToast('Google Drive conectado!');
+                        syncToGoogleDrive(true);
+                    }
+                }
+            });
+            googleTokenClient.requestAccessToken({ prompt: 'consent' });
+        }
+        async function syncToGoogleDrive(manual = false) {
+            if (!googleAccessToken) return;
+            try {
+                updateDriveUI('Sincronizando...', 'Enviando', true);
+                const payload = JSON.stringify({ activeYM, sheets, workers, sizeIndex, colWidths, colTitles });
+                const q = encodeURIComponent("name='backup_lava_rapido.json' and trashed=false");
+                const search = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}`, { headers: { Authorization: `Bearer ${googleAccessToken}` } })).json();
+                const id = search.files && search.files[0] ? search.files[0].id : null;
+                const boundary = '-------lava_rapido';
+                const body = `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({ name: 'backup_lava_rapido.json' })}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${boundary}--`;
+                const res = await fetch(id ? `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=multipart` : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', { method: id ? 'PATCH' : 'POST', headers: { Authorization: `Bearer ${googleAccessToken}`, 'Content-Type': `multipart/related; boundary=${boundary}` }, body });
+                if (!res.ok) throw new Error();
+                const last = document.getElementById('driveLastSyncText');
+                if (last) last.textContent = `Último backup: ${new Date().toLocaleTimeString('pt-BR')}`;
+                updateDriveUI('Conectado • Auto-Backup Ativo', 'Sincronizado', true);
+                if (manual) showToast('Salvo no Google Drive!');
+            } catch (e) {
+                updateDriveUI('Erro na sincronização', 'Erro', false);
+                if (manual) showToast('Erro ao salvar no Drive.');
+            }
+        }
+        async function restoreFromGoogleDrive() {
+            if (!googleAccessToken) return;
+            try {
+                const q = encodeURIComponent("name='backup_lava_rapido.json' and trashed=false");
+                const search = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}`, { headers: { Authorization: `Bearer ${googleAccessToken}` } })).json();
+                if (!search.files || !search.files[0]) { showToast('Backup não encontrado no Drive.'); return; }
+                const data = await (await fetch(`https://www.googleapis.com/drive/v3/files/${search.files[0].id}?alt=media`, { headers: { Authorization: `Bearer ${googleAccessToken}` } })).json();
+                sheets = data.sheets; activeYM = data.activeYM; workers = data.workers || [];
+                if (Array.isArray(data.colTitles) && data.colTitles.length === 10) { colTitles = data.colTitles; applyColTitles(); }
+                if (Array.isArray(data.colWidths) && data.colWidths.length === 10) { colWidths = data.colWidths; applyColWidths(); }
+                saveData(true); renderSheet();
+                if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistory();
+                showToast('Restaurado do Google Drive!');
+            } catch (e) { showToast('Erro ao restaurar do Drive.'); }
+        }
+        function downloadJsonBackup() {
+            const url = URL.createObjectURL(new Blob([JSON.stringify({ activeYM, sheets, workers, colWidths, colTitles }, null, 2)], { type: 'application/json' }));
+            const a = document.createElement('a'); a.href = url; a.download = 'backup_lava_rapido.json'; a.click();
+            URL.revokeObjectURL(url); showToast('JSON baixado!');
+        }
         function importJsonBackup(e) {
             const f = e.target.files[0]; if (!f) return;
             const r = new FileReader();
@@ -459,7 +530,9 @@
                     sheets = d.sheets; activeYM = d.activeYM || Object.keys(sheets)[0]; workers = d.workers || [];
                     if (Array.isArray(d.colTitles) && d.colTitles.length === 10) { colTitles = d.colTitles; applyColTitles(); }
                     if (Array.isArray(d.colWidths) && d.colWidths.length === 10) { colWidths = d.colWidths; applyColWidths(); }
-                    saveData(true); renderSheet(); showToast('JSON restaurado com sucesso!');
+                    saveData(true); renderSheet();
+                    if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistory();
+                    showToast('JSON restaurado com sucesso!');
                 } catch (err) { showToast('Erro ao ler arquivo JSON.'); }
                 finally { e.target.value = ''; }
             };
@@ -472,8 +545,9 @@
                 return `${r.day};${fmtNum(r.movVal)};${fmtNum(r.dispTotalMov)};"${despStr}";${fmtNum(r.despVal)};${fmtNum(r.saldoVal)};${fmtInt(r.carVal)};${fmtInt(r.dispTotalCar)};${fmtNum(r.cartoesVal)};${fmtNum(r.dispTotalCartoes)}`;
             });
             let csv = colTitles.join(';') + '\n' + lines.join('\n');
-            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' })); a.download = `planilha_${activeYM}.csv`; a.click();
-            showToast('Planilha CSV exportada!');
+            const url = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' }));
+            const a = document.createElement('a'); a.href = url; a.download = `planilha_${activeYM}.csv`; a.click();
+            URL.revokeObjectURL(url); showToast('Planilha CSV exportada!');
         }
         window.addEventListener('beforeunload', () => saveData(true));
         window.onload = function() { applyColWidths(); applyColTitles(); applyCellSize(); initColumnResizers(); renderSheet(); if (typeof lucide !== 'undefined') lucide.createIcons(); };
