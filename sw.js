@@ -1,9 +1,10 @@
-const CACHE_NAME = 'livro-caixa-v1.7';
+const CACHE_NAME = 'livro-caixa-v1.8';
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icon.svg'
+  './icon-192.png',
+  './icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
