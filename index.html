@@ -1,1612 +1,484 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#064e3b" />
-  <title>Livro Caixa — Lava-Rápido Cidão v4.0</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; }
-    th { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; position: relative; }
-    .th-input { user-select: text; -webkit-user-select: text; background: transparent; border: none; text-align: center; font-weight: 700; width: 100%; color: inherit; outline: none; }
-    .th-input:focus { background: rgba(255,255,255,0.2); border-radius: 4px; }
-    .cell-input { width: 100%; background: transparent; border: none; text-align: right; font-variant-numeric: tabular-nums; outline: none; padding: 4px 6px; color: inherit; }
-    .cell-input:focus { background: #ecfdf5; box-shadow: inset 0 0 0 2px #10b981; border-radius: 4px; }
-    .col-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 10; }
-    .sz-0 td, .sz-0 th, .sz-0 input { font-size: 11px; padding-top: 3px; padding-bottom: 3px; }
-    .sz-1 td, .sz-1 th, .sz-1 input { font-size: 13px; padding-top: 5px; padding-bottom: 5px; }
-    .sz-2 td, .sz-2 th, .sz-2 input { font-size: 15px; padding-top: 7px; padding-bottom: 7px; }
-    .sticky-col { position: sticky; left: 0; z-index: 5; background: inherit; }
-    thead th.sticky-col { z-index: 20; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Planilha Lava-Rápido - Folha Mensal</title>
+    <meta name="theme-color" content="#065f46">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Livro Caixa">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="description" content="Planilha financeira mensal para controle de lava-rápido, movimentação, despesas, vales, carros e cartões.">
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./icon.svg">
+    <link rel="manifest" href="./manifest.json">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; }
+        .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+        .excel-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; background: #ffffff; border: 1px solid #cbd5e1; }
+        table.excel-grid { border-collapse: collapse; table-layout: fixed; width: max-content; min-width: 100%; }
+        table.excel-grid th, table.excel-grid td { border: 1px solid #cbd5e1; padding: 0; vertical-align: middle; overflow: hidden; }
+        table.excel-grid th { background-color: #f8fafc; color: #334155; font-weight: 700; text-transform: uppercase; letter-spacing: 0.02em; user-select: none; position: relative; }
+        .col-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 20; touch-action: none; }
+        .col-resizer:hover, .col-resizer.resizing { background-color: rgba(16, 185, 129, 0.5); }
+        .excel-input { width: 100%; height: 100%; background: transparent; border: 2px solid transparent; outline: none; transition: background-color 0.1s, border-color 0.1s; }
+        .excel-input:focus { background-color: #ffffff !important; border-color: #10b981 !important; box-shadow: inset 0 0 0 1px #10b981; }
+        .size-xs .excel-th { padding: 4px 4px; font-size: 9px; } .size-xs .excel-cell { height: 28px; } .size-xs .excel-input { padding: 2px 4px; font-size: 11px; } .size-xs .desp-btn { padding: 1px 4px; font-size: 10px; }
+        .size-sm .excel-th { padding: 6px 6px; font-size: 10px; } .size-sm .excel-cell { height: 34px; } .size-sm .excel-input { padding: 4px 6px; font-size: 12px; } .size-sm .desp-btn { padding: 2px 6px; font-size: 11px; }
+        .size-md .excel-th { padding: 9px 8px; font-size: 11px; } .size-md .excel-cell { height: 42px; } .size-md .excel-input { padding: 6px 8px; font-size: 13px; } .size-md .desp-btn { padding: 4px 8px; font-size: 11px; }
+        .size-lg .excel-th { padding: 12px 10px; font-size: 12px; } .size-lg .excel-cell { height: 52px; } .size-lg .excel-input { padding: 8px 10px; font-size: 15px; } .size-lg .desp-btn { padding: 6px 10px; font-size: 12px; }
+        .size-xl .excel-th { padding: 15px 12px; font-size: 13px; } .size-xl .excel-cell { height: 64px; } .size-xl .excel-input { padding: 10px 12px; font-size: 17px; } .size-xl .desp-btn { padding: 8px 12px; font-size: 13px; }
+        .excel-wrapper::-webkit-scrollbar { height: 10px; }
+        .excel-wrapper::-webkit-scrollbar-track { background: #e2e8f0; }
+        .excel-wrapper::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 5px; }
+    </style>
 </head>
-<body class="sz-1 pb-20">
-  <!-- Barra Superior -->
-  <header class="bg-emerald-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap">
-      <div class="flex items-center gap-2">
-        <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-emerald-800 hover:bg-emerald-700" aria-label="Menu">☰</button>
-        <div>
-          <div class="flex items-center gap-1.5">
-            <h1 class="font-bold text-base leading-tight">Livro Caixa</h1>
-            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v4.0</span>
-          </div>
-          <p id="activeMonthLabel" class="text-xs text-emerald-200"></p>
+<body class="text-slate-800 antialiased min-h-screen flex flex-col">
+    <div id="sidebarOverlay" onclick="toggleSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-40 hidden transition-opacity"></div>
+    <aside id="sidebarDrawer" class="fixed top-0 left-0 bottom-0 w-72 bg-slate-900 text-white z-50 transform -translate-x-full transition-transform duration-200 ease-out flex flex-col shadow-2xl">
+        <div class="p-4 bg-emerald-900 flex items-center justify-between border-b border-emerald-800">
+            <div class="flex items-center gap-2.5">
+                <img src="./icon.svg" alt="Livro Caixa" class="w-9 h-9 rounded-xl border border-amber-400/50">
+                <div>
+                    <h2 class="font-extrabold text-sm tracking-tight">Planilha Lava-Rápido <span class="text-[10px] font-mono-num bg-amber-500/20 text-amber-300 border border-amber-400/30 px-1.5 py-0.5 rounded ml-1">v1.6</span></h2>
+                    <p class="text-[11px] text-emerald-200">Controle por Folha Mensal</p>
+                </div>
+            </div>
+            <button onclick="toggleSidebar(false)" class="p-1.5 text-emerald-200 hover:text-white hover:bg-emerald-800 rounded-lg transition"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
-      </div>
+        <nav class="p-3 space-y-1.5 flex-1 overflow-y-auto">
+            <p class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">Navegação</p>
+            <button id="navBtnSheet" onclick="switchView('sheet')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 text-white transition"><i data-lucide="table" class="w-4 h-4"></i><span>Folha do Mês Atual</span></button>
+            <button id="navBtnHistory" onclick="switchView('history')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 hover:text-white transition"><i data-lucide="history" class="w-4 h-4 text-amber-400"></i><span class="flex-1 text-left">Histórico de Meses</span><span id="historyCountBadge" class="bg-slate-700 text-slate-200 text-xs px-2 py-0.5 rounded-full font-mono-num">1</span></button>
+            <div class="pt-4 pb-1 px-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Ações da Planilha</p></div>
+            <button onclick="toggleSidebar(false); openNextMonthModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-emerald-300 hover:bg-slate-800 transition"><i data-lucide="calendar-plus" class="w-4 h-4"></i><span>Abrir Próximo Mês</span></button>
+            <button onclick="toggleSidebar(false); openWorkersModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-amber-300 hover:bg-slate-800 transition"><i data-lucide="users" class="w-4 h-4"></i><span>Acerto Equipe & Vales</span></button>
+            <button onclick="toggleSidebar(false); openDriveModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-sky-300 hover:bg-slate-800 transition"><i data-lucide="cloud" class="w-4 h-4"></i><span>Backup Google Drive</span></button>
+            <button onclick="toggleSidebar(false); exportCSV();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition"><i data-lucide="download" class="w-4 h-4"></i><span>Baixar Folha (Excel/CSV)</span></button>
+        </nav>
+    </aside>
 
-      <div class="flex items-center gap-1.5 flex-wrap">
-        <button onclick="switchView('summary')" id="topSummaryBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Resumo</button>
-        <button onclick="openWorkersModal()" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Vales / Equipe</button>
-        <button onclick="openDriveModal()" id="driveStatusBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-semibold flex items-center gap-1">
-          <span id="driveDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span>Apps Script</span>
-        </button>
-        <div class="flex items-center bg-emerald-800 rounded-lg overflow-hidden">
-          <button onclick="changeSize(-1)" class="px-2 py-1.5 hover:bg-emerald-700 text-xs font-bold">A-</button>
-          <span id="sizeBadge" class="px-1.5 text-[11px] font-bold">M</span>
-          <button onclick="changeSize(1)" class="px-2 py-1.5 hover:bg-emerald-700 text-xs font-bold">A+</button>
+    <header class="bg-emerald-800 text-white shadow-md sticky top-0 z-30">
+        <div class="max-w-full mx-auto px-3 py-2.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <button onclick="toggleSidebar(true)" class="p-2 bg-emerald-700 hover:bg-emerald-600 rounded-xl transition flex items-center gap-1.5 shadow-xs"><i data-lucide="menu" class="w-5 h-5"></i><span class="text-xs font-bold hidden sm:inline">Menu</span></button>
+                <img src="./icon.svg" alt="Livro Caixa" class="w-8 h-8 rounded-xl border border-amber-400/60 shrink-0">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-bold text-sm sm:text-base tracking-tight leading-none">Planilha Lava-Rápido</h1>
+                        <span class="bg-amber-500/20 text-amber-200 border border-amber-400/40 text-[10px] font-mono-num font-bold px-1.5 py-0.5 rounded">v1.6</span>
+                        <button onclick="switchView('history')" class="bg-emerald-950/70 hover:bg-emerald-950 text-emerald-200 text-[10px] px-2 py-0.5 rounded-md font-semibold flex items-center gap-1 transition"><i data-lucide="history" class="w-3 h-3"></i> Histórico</button>
+                    </div>
+                    <p class="text-[11px] text-emerald-200 hidden sm:block mt-0.5">Folha mensal de 01 a 31 • Clique em qualquer quadro para editar</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <button onclick="openDriveModal()" class="bg-emerald-900/90 hover:bg-emerald-950 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 border border-emerald-700 transition"><i data-lucide="cloud" class="w-3.5 h-3.5 text-sky-300"></i><span class="hidden md:inline">Google Drive</span><span id="driveStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span></button>
+                <div class="flex items-center bg-emerald-900/80 border border-emerald-700 rounded-lg p-0.5">
+                    <button onclick="changeCellSize(-1)" class="px-2 py-1 hover:bg-emerald-700 rounded-md text-xs font-bold flex items-center gap-0.5 transition"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
+                    <span id="sizeLabel" class="px-1.5 text-[10px] font-mono-num text-emerald-200 font-bold">M</span>
+                    <button onclick="changeCellSize(1)" class="px-2 py-1 hover:bg-emerald-700 rounded-md text-xs font-bold flex items-center gap-0.5 transition"><i data-lucide="zoom-in" class="w-3.5 h-3.5"></i></button>
+                </div>
+                <button onclick="openColWidthModal()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1 border border-emerald-600 transition"><i data-lucide="columns-3" class="w-3.5 h-3.5"></i><span>Larguras</span></button>
+                <button onclick="openWorkersModal()" class="bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1 shadow-xs transition"><i data-lucide="users" class="w-3.5 h-3.5"></i><span>Vales</span></button>
+                <button onclick="openNextMonthModal()" class="bg-white hover:bg-emerald-50 text-emerald-900 font-bold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1 shadow-xs transition"><i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i><span>Próximo Mês</span></button>
+            </div>
         </div>
-        <button onclick="openColumnsModal()" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-semibold">Colunas</button>
-      </div>
-    </div>
-  </header>
+    </header>
 
-  <!-- Menu Lateral -->
-  <div id="sidebarOverlay" onclick="toggleSidebar()" class="fixed inset-0 bg-black/50 z-40 hidden"></div>
-  <aside id="sidebar" class="fixed top-0 left-0 bottom-0 w-72 bg-slate-900 text-white z-50 transform -translate-x-full transition-transform duration-200 flex flex-col">
-    <div class="p-4 bg-emerald-900 flex items-center justify-between">
-      <span class="font-bold">Lava-Rápido Cidão</span>
-      <button onclick="toggleSidebar()" class="text-xl px-2">✕</button>
-    </div>
-    <nav class="p-3 space-y-1.5 flex-1 overflow-y-auto text-sm">
-      <button id="navBtnSheet" onclick="switchView('sheet'); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg bg-emerald-700 font-semibold">📊 Folha do Mês</button>
-      <button id="navBtnSummary" onclick="switchView('summary'); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800">📈 Resumo de Lucro, Vales & Cartões</button>
-      <button id="navBtnHistory" onclick="switchView('history'); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800">🗂️ Histórico de Meses</button>
-      <button onclick="openNewMonthModal(); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800">📅 Encerrar / Abrir Novo Mês</button>
-      <button onclick="openWorkersModal(); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800">👥 Vales & Diaristas</button>
-      <button onclick="openDriveModal(); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800">☁️ Backup Google Drive (Script)</button>
-      <hr class="border-slate-700 my-2" />
-      <button onclick="exportCSV(); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800">📥 Exportar Excel (CSV)</button>
-      <button onclick="exportJsonBackup(); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800">💾 Baixar Backup JSON</button>
-      <label class="block w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 cursor-pointer">
-        📂 Restaurar Backup JSON
-        <input type="file" accept=".json" onchange="importJsonBackup(event); toggleSidebar();" class="hidden" />
-      </label>
-    </nav>
-  </aside>
-
-  <!-- Tela Principal: Planilha -->
-  <main id="viewSheet" class="max-w-full mx-auto p-2 sm:p-4">
-    <div class="mb-2 flex items-center justify-between flex-wrap gap-2">
-      <div class="flex items-center gap-2">
-        <select id="monthSelector" onchange="selectMonth(this.value)" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-800 shadow-sm"></select>
-        <button onclick="openNewMonthModal()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-sm">+ Próximo Mês</button>
-      </div>
-      <span class="text-[11px] text-slate-500">Dica: segure em qualquer título de coluna para renomear.</span>
-    </div>
-
-    <div class="bg-white rounded-xl shadow border border-slate-300 overflow-x-auto">
-      <table id="mainTable" class="w-full border-collapse table-fixed">
-        <thead class="bg-emerald-900 text-white">
-          <tr id="tableHeaderRow"></tr>
-        </thead>
-        <tbody id="tableBody" class="divide-y divide-slate-200"></tbody>
-        <tfoot class="bg-slate-900 text-white font-bold">
-          <tr id="tableFooterRow"></tr>
-        </tfoot>
-      </table>
-    </div>
-  </main>
-
-  <!-- Tela: Resumo Mensal (Lucro, Cartões, Despesas e Funcionários) -->
-  <section id="viewSummary" class="max-w-5xl mx-auto p-3 sm:p-5 hidden space-y-4">
-    <div class="flex items-center justify-between flex-wrap gap-2">
-      <div>
-        <h2 class="text-lg font-bold text-slate-900">Resumo Mensal — <span id="summaryMonthTitle" class="text-emerald-700"></span></h2>
-        <p class="text-xs text-slate-500">Consolidado automático de lucro, cartões, categorias de despesas e pagamentos por funcionário.</p>
-      </div>
-      <div class="flex items-center gap-2">
-        <button onclick="copySummaryWhatsApp()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold shadow-sm">Copiar p/ WhatsApp</button>
-        <button onclick="switchView('sheet')" class="px-3 py-2 bg-slate-800 text-white rounded-lg text-xs font-bold">Voltar à Planilha</button>
-      </div>
-    </div>
-
-    <!-- Cards Principais: Lucro e Cartões -->
-    <div id="summaryTopCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-
-    <!-- Resumo de Cartões + Resumo por Categoria de Despesa -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
-        <h3 class="font-bold text-sm text-indigo-900 border-b pb-1.5">Resumo Mensal de Cartões & Recebimentos</h3>
-        <div id="summaryCardsBreakdown" class="space-y-2 text-xs"></div>
-      </div>
-
-      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
-        <h3 class="font-bold text-sm text-rose-900 border-b pb-1.5">Resumo de Despesas por Categoria</h3>
-        <div id="summaryExpenseCategories" class="space-y-2 text-xs"></div>
-      </div>
-    </div>
-
-    <!-- Detalhamento por Funcionário (Vales e Pagamentos) -->
-    <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
-      <div class="flex items-center justify-between border-b pb-2 flex-wrap gap-2">
-        <h3 class="font-bold text-sm text-slate-900">Resumo Individual por Funcionário (Vales & Pagamentos de Diárias)</h3>
-        <span id="summaryStaffGrandTotal" class="text-xs font-bold bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg">Total Equipe: R$ 0,00</span>
-      </div>
-      <div id="summaryStaffList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-    </div>
-  </section>
-
-  <!-- Tela Secundária: Histórico -->
-  <section id="viewHistory" class="max-w-4xl mx-auto p-4 hidden space-y-4">
-    <div class="flex items-center justify-between">
-      <h2 class="text-lg font-bold text-slate-800">Histórico de Meses Salvos</h2>
-      <button onclick="switchView('sheet')" class="px-3 py-1.5 bg-emerald-700 text-white rounded-lg text-xs font-bold">Voltar à Planilha</button>
-    </div>
-    <div id="historyList" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
-  </section>
-
-  <!-- Modal: Lançar Despesas / Vales / Diárias -->
-  <div id="expenseModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 id="expenseModalTitle" class="font-bold text-base text-slate-800">Despesas do Dia</h3>
-        <button onclick="closeExpenseModal()" class="text-slate-500 text-xl px-2">✕</button>
-      </div>
-
-      <div class="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Categoria</label>
-          <select id="expCategory" onchange="onExpCategoryChange()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white">
-            <option value="Vale">Vale (Funcionário Fixo)</option>
-            <option value="Diária">Pagamento de Diária (Diarista)</option>
-            <option value="Despesa">Despesas (Energia/Água/Aluguel...)</option>
-            <option value="Produtos">Produtos / Limpeza</option>
-            <option value="Outros">Outros</option>
-          </select>
+    <main id="viewSheet" class="flex-1 max-w-full w-full mx-auto p-2 sm:p-4 flex flex-col gap-3">
+        <div class="bg-white border-2 border-emerald-700/30 rounded-2xl p-3 sm:px-5 sm:py-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-emerald-100 text-emerald-800 p-2.5 rounded-xl"><i data-lucide="calendar-days" class="w-6 h-6"></i></div>
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-700 block">Folha de Controle Mensal</span>
+                    <h2 id="sheetMonthYearTitle" class="text-xl sm:text-2xl font-extrabold text-slate-900 capitalize leading-tight"></h2>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <button onclick="switchView('history')" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs flex items-center gap-1.5 transition"><i data-lucide="folder-clock" class="w-4 h-4 text-amber-600"></i> Ver Histórico</button>
+                <button onclick="openNextMonthModal()" class="px-3 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 shadow-xs transition"><i data-lucide="arrow-right-circle" class="w-4 h-4"></i> Encerrar e Abrir Próximo Mês</button>
+            </div>
         </div>
-
-        <div id="expWorkerWrap" class="space-y-1.5">
-          <label id="expWorkerLabel" class="block text-xs font-bold text-slate-600 mb-1">Funcionário</label>
-          <select id="expWorkerSelect" onchange="onExpWorkerSelectChange()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white"></select>
-          <input id="expNewWorkerInput" type="text" placeholder="Digite o nome do funcionário..." class="w-full border border-emerald-400 rounded-lg px-2.5 py-2 text-sm hidden bg-white" />
+        <div id="excelContainer" class="excel-wrapper rounded-xl shadow-sm size-md">
+            <table class="excel-grid" id="sheetTable">
+                <colgroup id="sheetColGroup">
+                    <col id="col-0" style="width: 54px;"><col id="col-1" style="width: 115px;"><col id="col-2" style="width: 120px;"><col id="col-3" style="width: 215px;"><col id="col-4" style="width: 120px;"><col id="col-5" style="width: 120px;"><col id="col-6" style="width: 75px;"><col id="col-7" style="width: 100px;"><col id="col-8" style="width: 115px;"><col id="col-9" style="width: 125px;">
+                </colgroup>
+                <thead>
+                    <tr class="bg-slate-200/70 text-[10px] text-slate-500 font-mono-num text-center">
+                        <th class="py-0.5 sticky left-0 z-20 bg-slate-200">DIA</th><th class="py-0.5">A</th><th class="py-0.5">B (=Acum)</th><th class="py-0.5">C (Itens)</th><th class="py-0.5">D (=Soma)</th><th class="py-0.5">E (=A-D)</th><th class="py-0.5">F</th><th class="py-0.5">G (=Acum)</th><th class="py-0.5">H</th><th class="py-0.5">I (=Acum)</th>
+                    </tr>
+                    <tr>
+                        <th class="excel-th text-center bg-slate-100 sticky left-0 z-20" data-col="0">Dia<div class="col-resizer" data-col="0"></div></th>
+                        <th class="excel-th text-right" data-col="1">Mov. (R$)<div class="col-resizer" data-col="1"></div></th>
+                        <th class="excel-th text-right bg-blue-50/60 text-blue-900" data-col="2">Total do Mov.<div class="col-resizer" data-col="2"></div></th>
+                        <th class="excel-th text-left" data-col="3">Desp. (Diária/Vale/Água/Prod.)<div class="col-resizer" data-col="3"></div></th>
+                        <th class="excel-th text-right bg-rose-50/60 text-rose-900" data-col="4">Total de Desp.<div class="col-resizer" data-col="4"></div></th>
+                        <th class="excel-th text-right bg-emerald-50/60 text-emerald-900" data-col="5">Saldo<div class="col-resizer" data-col="5"></div></th>
+                        <th class="excel-th text-center" data-col="6">Car<div class="col-resizer" data-col="6"></div></th>
+                        <th class="excel-th text-center bg-slate-100" data-col="7">Total de Car<div class="col-resizer" data-col="7"></div></th>
+                        <th class="excel-th text-right" data-col="8">Cartões (R$)<div class="col-resizer" data-col="8"></div></th>
+                        <th class="excel-th text-right bg-indigo-50/60 text-indigo-900" data-col="9">Total de Cartões<div class="col-resizer" data-col="9"></div></th>
+                    </tr>
+                </thead>
+                <tbody id="sheetBody"></tbody>
+                <tfoot id="sheetFoot" class="bg-slate-900 text-white font-mono-num font-bold text-xs sm:text-sm"></tfoot>
+            </table>
         </div>
+    </main>
 
-        <div id="expCustomDescWrap" class="hidden">
-          <label class="block text-xs font-bold text-slate-600 mb-1">Qual é a Despesa?</label>
-          <input id="expCustomDesc" type="text" placeholder="Ex: Energia, Água, Aluguel, Internet..." class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" />
+    <main id="viewHistory" class="flex-1 max-w-5xl w-full mx-auto p-3 sm:p-6 hidden flex-col gap-4">
+        <div class="bg-white border border-slate-300 rounded-2xl p-4 sm:p-6 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-100 text-amber-700 p-3 rounded-xl"><i data-lucide="history" class="w-6 h-6"></i></div>
+                <div><h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Histórico de Folhas Mensais</h2><p class="text-xs text-slate-500">Todas as folhas salvas por mês e ano.</p></div>
+            </div>
+            <div class="flex items-center gap-2">
+                <button onclick="openNextMonthModal()" class="px-3.5 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-xl text-xs flex items-center gap-1.5 transition"><i data-lucide="calendar-plus" class="w-4 h-4"></i> Nova Folha Mensal</button>
+                <button onclick="switchView('sheet')" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs flex items-center gap-1.5 transition"><i data-lucide="arrow-left" class="w-4 h-4"></i> Voltar</button>
+            </div>
         </div>
+        <div id="historyCardsGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </main>
 
-        <div id="expNoteWrap">
-          <label class="block text-xs font-bold text-slate-600 mb-1">Observação (opcional)</label>
-          <input id="expNote" type="text" placeholder="Detalhes..." class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" />
+    <!-- Modais (Próximo Mês, Larguras, Despesas, Trabalhadores, Google Drive) -->
+    <div id="nextMonthModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+            <div class="bg-emerald-800 text-white px-4 py-3.5 flex items-center justify-between"><h3 class="font-bold text-sm">Abrir Nova Folha Mensal</h3><button onclick="closeNextMonthModal()" class="p-1 hover:bg-emerald-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <div class="p-5 space-y-4">
+                <p class="text-xs text-slate-600">A folha atual (<strong id="currentMonthLabelModal" class="capitalize"></strong>) continuará salva no Histórico.</p>
+                <input type="month" id="newSheetMonthInput" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-slate-800">
+                <div class="flex gap-2 pt-2">
+                    <button onclick="closeNextMonthModal()" class="flex-1 py-2.5 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs">Cancelar</button>
+                    <button onclick="confirmCreateMonthSheet()" class="flex-1 py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-xs">Abrir Folha</button>
+                </div>
+            </div>
         </div>
-
-        <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Valor (R$)</label>
-          <input id="expAmount" type="text" inputmode="decimal" placeholder="0,00" onkeydown="if(event.key==='Enter') addExpenseItem()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-bold" />
-        </div>
-
-        <button onclick="addExpenseItem()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-sm">+ Adicionar Lançamento</button>
-      </div>
-
-      <div>
-        <div class="flex items-center justify-between text-xs font-bold text-slate-600 mb-1.5">
-          <span>Lançamentos do Dia:</span>
-          <span id="expenseDayTotal" class="text-red-600 text-sm">R$ 0,00</span>
-        </div>
-        <div id="expenseItemsList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
-      </div>
-
-      <button onclick="closeExpenseModal()" class="w-full bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm">Concluir</button>
     </div>
-  </div>
 
-  <!-- Modal: Vales & Equipe (Fixos vs Diaristas) -->
-  <div id="workersModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-bold text-base text-slate-800">Equipe: Fixos (Vales) & Diaristas</h3>
-        <button onclick="closeWorkersModal()" class="text-slate-500 text-xl px-2">✕</button>
-      </div>
-
-      <div class="flex flex-col sm:flex-row gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-        <input id="workerNameInput" type="text" placeholder="Nome do funcionário..." onkeydown="if(event.key==='Enter') addWorker()" class="flex-1 border border-slate-300 rounded-lg px-2.5 py-2 text-sm" />
-        <select id="workerTypeInput" class="border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white font-semibold">
-          <option value="fixo">Fixo (Recebe Vale)</option>
-          <option value="diarista">Diarista (Diária)</option>
-        </select>
-        <button onclick="addWorker()" class="bg-emerald-700 text-white font-bold px-4 py-2 rounded-lg text-sm">Adicionar</button>
-      </div>
-
-      <div class="space-y-3">
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <h4 class="text-xs font-bold uppercase text-amber-700">Funcionários Fixos (Vales no Mês)</h4>
-            <span id="totalFixosBadge" class="text-xs font-bold text-amber-800 bg-amber-100 px-2 py-0.5 rounded">R$ 0,00</span>
-          </div>
-          <div id="fixosList" class="space-y-1.5"></div>
+    <div id="colWidthModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[88vh]">
+            <div class="bg-emerald-800 text-white px-4 py-3 flex items-center justify-between"><h3 class="font-bold text-sm">Largura de Cada Coluna</h3><button onclick="closeColWidthModal()" class="p-1 hover:bg-emerald-700 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <div class="p-4 overflow-y-auto space-y-3" id="colWidthControls"></div>
+            <div class="p-3 bg-slate-50 border-t flex justify-between"><button onclick="resetColWidths()" class="px-3 py-2 bg-slate-200 text-slate-700 font-bold rounded-xl text-xs">Restaurar</button><button onclick="closeColWidthModal()" class="px-4 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs">Concluir</button></div>
         </div>
+    </div>
 
-        <hr />
-
-        <div>
-          <div class="flex items-center justify-between mb-1">
-            <h4 class="text-xs font-bold uppercase text-sky-700">Diaristas (Diárias Pagas no Mês)</h4>
-            <span id="totalDiaristasBadge" class="text-xs font-bold text-sky-800 bg-sky-100 px-2 py-0.5 rounded">R$ 0,00</span>
-          </div>
-          <div id="diaristasList" class="space-y-1.5"></div>
+    <div id="expenseModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-rose-700 text-white px-4 py-3 flex items-center justify-between"><h3 class="font-bold text-sm">Despesas • <span id="modalDayLabel" class="font-mono-num"></span></h3><button onclick="closeExpenseModal()" class="p-1 hover:bg-rose-800 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <div class="p-4 overflow-y-auto space-y-3">
+                <form id="expenseForm" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+                    <div class="grid grid-cols-2 gap-2">
+                        <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Tipo</label><select id="expCategory" onchange="handleExpCategoryChange()" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold"><option value="diaria">Pagamento de Diária</option><option value="vale">Vale (Desconta no Pagto)</option><option value="energia_agua">Despesa (Especificar o que é)</option><option value="produto">Produtos (Digitar Nome)</option></select></div>
+                        <div><label class="block text-[11px] font-bold text-slate-600 mb-1">Valor (R$)</label><input type="number" step="0.01" min="0.01" id="expAmount" required placeholder="0,00" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono-num font-bold"></div>
+                    </div>
+                    <div id="workerFieldBox"><label class="block text-[11px] font-bold text-slate-600 mb-1">Trabalhador</label><select id="expWorker" class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs font-semibold"></select></div>
+                    <div id="descFieldBox" class="hidden"><label id="descFieldLabel" class="block text-[11px] font-bold text-slate-600 mb-1">Qual é a Despesa? *</label><input type="text" id="expDescription" placeholder="Ex: Energia, Água, Aluguel, Internet..." class="w-full px-2.5 py-2 bg-white border border-slate-300 rounded-lg text-xs"></div>
+                    <button type="submit" class="w-full py-2 bg-rose-600 text-white font-bold rounded-lg text-xs">Lançar Despesa neste Dia</button>
+                </form>
+                <div class="flex items-center justify-between text-xs font-bold text-slate-600"><span>Itens lançados:</span><span id="modalDayTotal" class="font-mono-num text-rose-700">R$ 0,00</span></div>
+                <div id="modalExpenseList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
+            </div>
+            <div class="p-3 bg-slate-50 border-t flex justify-end"><button onclick="closeExpenseModal()" class="px-4 py-2 bg-slate-800 text-white font-bold rounded-xl text-xs">Concluir</button></div>
         </div>
-      </div>
     </div>
-  </div>
 
-  <!-- Modal: Editar Títulos e Larguras das Colunas -->
-  <div id="columnsModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-bold text-base text-slate-800">Títulos e Larguras das Colunas</h3>
-        <button onclick="closeColumnsModal()" class="text-slate-500 text-xl px-2">✕</button>
-      </div>
-      <div id="columnsEditorList" class="space-y-2"></div>
-      <div class="flex gap-2 pt-2">
-        <button onclick="resetColumnsDefaults()" class="flex-1 bg-slate-200 text-slate-800 font-bold py-2 rounded-xl text-xs">Restaurar Padrão</button>
-        <button onclick="closeColumnsModal()" class="flex-1 bg-emerald-700 text-white font-bold py-2 rounded-xl text-sm">Salvar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Edição Rápida ao Segurar no Título -->
-  <div id="editTitleModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3">
-      <h3 class="font-bold text-base text-slate-800">Renomear Título da Coluna</h3>
-      <input id="quickTitleInput" type="text" onkeydown="if(event.key==='Enter') confirmQuickTitle()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold" />
-      <div class="flex gap-2">
-        <button onclick="closeQuickTitleModal()" class="flex-1 bg-slate-200 text-slate-800 font-bold py-2 rounded-xl text-sm">Cancelar</button>
-        <button onclick="confirmQuickTitle()" class="flex-1 bg-emerald-700 text-white font-bold py-2 rounded-xl text-sm">Salvar</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Novo Mês -->
-  <div id="newMonthModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3">
-      <h3 class="font-bold text-base text-slate-800">Abrir / Encerrar Mês</h3>
-      <div>
-        <label class="block text-xs font-bold text-slate-600 mb-1">Escolha o Mês e Ano</label>
-        <input id="newMonthInput" type="month" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
-      </div>
-      <div class="flex gap-2">
-        <button onclick="closeNewMonthModal()" class="flex-1 bg-slate-200 text-slate-800 font-bold py-2 rounded-xl text-sm">Cancelar</button>
-        <button onclick="createOrSwitchMonth()" class="flex-1 bg-emerald-700 text-white font-bold py-2 rounded-xl text-sm">Abrir Mês</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Google Apps Script -->
-  <div id="driveModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-bold text-base text-slate-800">Backup Direto no Google Drive (Apps Script)</h3>
-        <button onclick="closeDriveModal()" class="text-slate-500 text-xl px-2">✕</button>
-      </div>
-      <p class="text-xs text-slate-600">Salva o arquivo <code>backup_livro_caixa.json</code> direto no seu Google Drive sem precisar de Planilha Google.</p>
-      <div>
-        <div class="flex items-center justify-between mb-1">
-          <span class="text-xs font-bold text-slate-700">1. Código para colar em script.google.com:</span>
-          <button onclick="copyAppsScriptCode()" class="text-xs bg-slate-800 text-white px-2.5 py-1 rounded-lg font-bold">Copiar Código</button>
+    <div id="workersModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="bg-slate-900 text-white px-4 py-3 flex items-center justify-between"><h3 class="font-bold text-sm">Acerto dos Trabalhadores (<span id="workersSheetTitle" class="capitalize text-amber-300"></span>)</h3><button onclick="closeWorkersModal()" class="p-1 hover:bg-slate-800 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <div class="p-4 overflow-y-auto space-y-4">
+                <div class="flex gap-2"><input type="text" id="workerNameInput" placeholder="Nome do novo lavador..." class="flex-1 px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold"><button onclick="addWorker()" class="px-4 py-2 bg-emerald-600 text-white font-bold rounded-xl text-xs">Adicionar</button></div>
+                <div class="border border-slate-200 rounded-xl overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead class="bg-slate-100 text-slate-600 font-bold uppercase text-[10px]"><tr><th class="p-2.5">Trabalhador</th><th class="p-2.5 text-right">Diárias</th><th class="p-2.5 text-right text-amber-700">(-) Vales</th><th class="p-2.5 text-right text-emerald-700">Líquido</th><th class="p-2.5 w-10"></th></tr></thead><tbody id="workersTableBody" class="divide-y divide-slate-100"></tbody></table></div>
+            </div>
+            <div class="p-3 bg-slate-50 border-t flex justify-end"><button onclick="closeWorkersModal()" class="px-4 py-2 bg-slate-800 text-white font-bold rounded-xl text-xs">Fechar</button></div>
         </div>
-        <textarea id="appsScriptSnippet" readonly rows="5" class="w-full text-[11px] font-mono bg-slate-900 text-emerald-300 p-2.5 rounded-xl">function getBackupFile_() {
-  var fileName = 'backup_livro_caixa.json';
-  var files = DriveApp.getFilesByName(fileName);
-  if (files.hasNext()) return files.next();
-  return DriveApp.createFile(fileName, '{}', MimeType.PLAIN_TEXT);
-}
-function doPost(e) {
-  var file = getBackupFile_();
-  file.setContent(e.postData.contents);
-  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
-}
-function doGet(e) {
-  var file = getBackupFile_();
-  return ContentService.createTextOutput(file.getBlob().getDataAsString() || '{}').setMimeType(ContentService.MimeType.JSON);
-}</textarea>
-      </div>
-      <div>
-        <label class="block text-xs font-bold text-slate-700 mb-1">2. URL do App da Web (/exec):</label>
-        <input id="appsScriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono" />
-      </div>
-      <div class="flex flex-col sm:flex-row gap-2">
-        <button onclick="saveAndSyncScript()" class="flex-1 bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">Salvar URL e Enviar Backup</button>
-        <button onclick="restoreFromAppsScript()" class="flex-1 bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs">Restaurar do Google Drive</button>
-      </div>
     </div>
-  </div>
 
-  <!-- Toast -->
-  <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg z-50 hidden"></div>
+    <div id="driveModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between"><h3 class="font-bold text-sm">Backup Automático • Google Drive</h3><button onclick="closeDriveModal()" class="p-1 hover:bg-slate-800 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+            <div class="p-4 overflow-y-auto space-y-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
+                    <div><span id="driveModalStatusText" class="text-xs font-extrabold text-slate-700 block">Desconectado</span><span id="driveLastSyncText" class="text-[11px] text-slate-500 block">Nenhum envio realizado</span></div>
+                    <span id="driveModalBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">Offline</span>
+                </div>
+                <div><label class="block text-xs font-bold text-slate-700 mb-1">Google OAuth Client ID</label><input type="text" id="googleClientIdInput" placeholder="123456789-abc.apps.googleusercontent.com" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono-num"></div>
+                <button onclick="connectGoogleDrive()" id="btnConnectDrive" class="w-full py-2.5 bg-sky-600 text-white font-bold rounded-xl text-xs">Conectar Conta Google & Ativar Auto-Backup</button>
+                <div id="driveConnectedActions" class="hidden grid-cols-2 gap-2">
+                    <button onclick="syncToGoogleDrive(true)" class="py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-xs">Salvar Agora</button>
+                    <button onclick="restoreFromGoogleDrive()" class="py-2.5 bg-amber-500 text-slate-950 font-bold rounded-xl text-xs">Restaurar</button>
+                </div>
+                <div class="pt-3 border-t grid grid-cols-2 gap-2">
+                    <button onclick="downloadJsonBackup()" class="py-2 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs">Baixar JSON</button>
+                    <label class="py-2 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs text-center cursor-pointer">Restaurar JSON<input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden"></label>
+                </div>
+            </div>
+            <div class="p-3 bg-slate-50 border-t flex justify-end"><button onclick="closeDriveModal()" class="px-4 py-2 bg-slate-800 text-white font-bold rounded-xl text-xs">Fechar</button></div>
+        </div>
+    </div>
 
-  <script>
-    const STORAGE_KEY = 'livro_caixa_cidao_v4_0';
-    const DEFAULT_TITLES = ['Dia', 'Mov. (R$)', 'Total do Mov.', 'Desp. (Itens)', 'Total de Desp.', 'Saldo (R$)', 'Car', 'Total de Car', 'Cartões (R$)', 'Total de Cartões'];
-    const DEFAULT_WIDTHS = [46, 92, 102, 165, 98, 102, 64, 82, 95, 105];
+    <div id="toast" class="fixed bottom-4 right-4 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50"><span id="toastMsg">Salvo!</span></div>
 
-    let state = {
-      activeYM: new Date().toISOString().slice(0, 7),
-      sheets: {},
-      workers: [],
-      colTitles: [...DEFAULT_TITLES],
-      colWidths: [...DEFAULT_WIDTHS],
-      sizeIndex: 1,
-      scriptUrl: ''
-    };
-
-    let currentExpenseDay = null;
-    let quickEditColIdx = null;
-    let syncTimer = null;
-    let isSyncing = false;
-
-    function copyTextSafe(text) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.focus();
-      ta.select();
-      try {
-        document.execCommand('copy');
-      } catch (e) {
-        if (navigator.clipboard) navigator.clipboard.writeText(text).catch(() => {});
-      }
-      document.body.removeChild(ta);
-    }
-
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-    }
-
-    function parseMoneyToCents(raw) {
-      if (raw === null || raw === undefined || raw === '') return 0;
-      if (typeof raw === 'number') return Number.isFinite(raw) ? Math.round(raw * 100) : 0;
-      let s = String(raw).trim().replace(/[^\d,.-]/g, '');
-      if (!s) return 0;
-      const hasComma = s.includes(',');
-      const hasDot = s.includes('.');
-      if (hasComma && hasDot) {
-        if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
-          s = s.replace(/\./g, '').replace(',', '.');
-        } else {
-          s = s.replace(/,/g, '');
-        }
-      } else if (hasComma) {
-        s = s.replace(',', '.');
-      }
-      const num = parseFloat(s);
-      return Number.isFinite(num) ? Math.round(num * 100) : 0;
-    }
-
-    function parseIntSafe(raw) {
-      if (raw === null || raw === undefined || raw === '') return 0;
-      if (typeof raw === 'number') return Number.isFinite(raw) ? Math.round(raw) : 0;
-      const n = parseInt(String(raw).replace(/[^\d-]/g, ''), 10);
-      return Number.isFinite(n) ? n : 0;
-    }
-
-    function centsToStr(cents) {
-      const safe = Number.isFinite(cents) ? Math.round(cents) : 0;
-      const sign = safe < 0 ? '-' : '';
-      const abs = Math.abs(safe);
-      const reais = Math.floor(abs / 100);
-      const cent = String(abs % 100).padStart(2, '0');
-      return sign + reais.toLocaleString('pt-BR') + ',' + cent;
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('hidden');
-      clearTimeout(el._t);
-      el._t = setTimeout(() => el.classList.add('hidden'), 2800);
-    }
-
-    function createEmptyDay() {
-      return {
-        movCents: 0,
-        manualTotalMovCents: null,
-        expenses: [],
-        manualTotalDespCents: null,
-        car: 0,
-        manualTotalCar: null,
-        cartoesCents: 0,
-        manualTotalCartoesCents: null
-      };
-    }
-
-    function createEmptyMonth() {
-      const days = {};
-      for (let d = 1; d <= 31; d++) days[d] = createEmptyDay();
-      return { days };
-    }
-
-    function ensureMonth(ym) {
-      if (!state.sheets[ym] || typeof state.sheets[ym] !== 'object') {
-        state.sheets[ym] = createEmptyMonth();
-      }
-      if (!state.sheets[ym].days || typeof state.sheets[ym].days !== 'object') {
-        state.sheets[ym].days = {};
-      }
-      for (let d = 1; d <= 31; d++) {
-        if (!state.sheets[ym].days[d] || typeof state.sheets[ym].days[d] !== 'object') {
-          state.sheets[ym].days[d] = createEmptyDay();
-        }
-        const row = state.sheets[ym].days[d];
-        if (row.mov !== undefined && row.movCents === undefined) {
-          row.movCents = parseMoneyToCents(row.mov);
-          row.cartoesCents = parseMoneyToCents(row.cartoes);
-        }
-        row.movCents = Math.round(Number(row.movCents) || 0);
-        row.car = Math.round(Number(row.car) || 0);
-        row.cartoesCents = Math.round(Number(row.cartoesCents) || 0);
-        if (!Array.isArray(row.expenses)) row.expenses = [];
-        row.expenses = row.expenses.map(exp => ({
-          id: exp.id || (Date.now() + Math.random()),
-          category: String(exp.category || 'Despesa'),
-          worker: String(exp.worker || ''),
-          label: String(exp.label || exp.category || 'Despesa'),
-          amountCents: exp.amountCents !== undefined ? Math.round(Number(exp.amountCents) || 0) : parseMoneyToCents(exp.amount)
-        }));
-      }
-      return state.sheets[ym];
-    }
-
-    function sanitizeAndMergeState(parsed) {
-      if (!parsed || typeof parsed !== 'object') return;
-      if (typeof parsed.activeYM === 'string' && /^\d{4}-\d{2}$/.test(parsed.activeYM)) {
-        state.activeYM = parsed.activeYM;
-      }
-      if (parsed.sheets && typeof parsed.sheets === 'object') {
-        state.sheets = parsed.sheets;
-      }
-      if (Array.isArray(parsed.workers)) {
-        state.workers = parsed.workers
-          .map(w => typeof w === 'string'
-            ? { name: w.trim(), type: 'fixo' }
-            : { name: String(w?.name || '').trim(), type: w?.type === 'diarista' ? 'diarista' : 'fixo' })
-          .filter(w => w.name.length > 0);
-      }
-      if (Array.isArray(parsed.colTitles) && parsed.colTitles.length === 10) {
-        state.colTitles = parsed.colTitles.map((t, i) => String(t ?? DEFAULT_TITLES[i]));
-      }
-      if (Array.isArray(parsed.colWidths) && parsed.colWidths.length === 10) {
-        state.colWidths = parsed.colWidths.map((w, i) => Math.max(42, Math.min(400, parseInt(w, 10) || DEFAULT_WIDTHS[i])));
-      }
-      if (Number.isInteger(parsed.sizeIndex) && parsed.sizeIndex >= 0 && parsed.sizeIndex <= 2) {
-        state.sizeIndex = parsed.sizeIndex;
-      }
-      if (typeof parsed.scriptUrl === 'string') {
-        state.scriptUrl = parsed.scriptUrl.trim();
-      }
-      Object.keys(state.sheets).forEach(ym => ensureMonth(ym));
-      ensureMonth(state.activeYM);
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY)
-          || localStorage.getItem('livro_caixa_cidao_v3_9')
-          || localStorage.getItem('livro_caixa_cidao_v3_8')
-          || localStorage.getItem('livro_caixa_cidao_v3_7')
-          || localStorage.getItem('livro_caixa_cidao_v3_6')
-          || localStorage.getItem('livro_caixa_cidao_v3_5')
-          || localStorage.getItem('livro_caixa_cidao_v3_4')
-          || localStorage.getItem('livro_caixa_cidao_v3_3')
-          || localStorage.getItem('livro_caixa_cidao_v3_2')
-          || localStorage.getItem('livro_caixa_cidao_v3_1');
-        if (raw) sanitizeAndMergeState(JSON.parse(raw));
-      } catch (e) { console.error(e); }
-      ensureMonth(state.activeYM);
-    }
-
-    function saveState(skipCloud) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {
-        showToast('Memória local cheia! Salve um backup JSON ou no Drive.');
-      }
-      if (!skipCloud && state.scriptUrl) {
-        clearTimeout(syncTimer);
-        syncTimer = setTimeout(() => pushToAppsScript(true), 1800);
-      }
-    }
-
-    function computeMonthRows(ym) {
-      const sheet = ensureMonth(ym);
-      const rows = [];
-      let accMovCents = 0;
-      let sumMovCents = 0;
-      let sumDespCents = 0;
-      let accCar = 0;
-      let sumCar = 0;
-      let accCartoesCents = 0;
-      let sumCartoesCents = 0;
-
-      for (let d = 1; d <= 31; d++) {
-        const r = sheet.days[d];
-        const movCents = Math.round(r.movCents || 0);
-        sumMovCents += movCents;
-
-        if (r.manualTotalMovCents !== null && r.manualTotalMovCents !== undefined) {
-          accMovCents = Math.round(r.manualTotalMovCents);
-        } else {
-          accMovCents += movCents;
-        }
-
-        const itemsDespCents = r.expenses.reduce((acc, item) => acc + Math.round(item.amountCents || 0), 0);
-        const hasManualDesp = r.manualTotalDespCents !== null && r.manualTotalDespCents !== undefined;
-        const totalDespCents = hasManualDesp ? Math.round(r.manualTotalDespCents) : itemsDespCents;
-        sumDespCents += totalDespCents;
-
-        const saldoCents = accMovCents - totalDespCents;
-
-        const car = Math.round(r.car || 0);
-        sumCar += car;
-        if (r.manualTotalCar !== null && r.manualTotalCar !== undefined) {
-          accCar = Math.round(r.manualTotalCar);
-        } else {
-          accCar += car;
-        }
-
-        const cartoesCents = Math.round(r.cartoesCents || 0);
-        sumCartoesCents += cartoesCents;
-        if (r.manualTotalCartoesCents !== null && r.manualTotalCartoesCents !== undefined) {
-          accCartoesCents = Math.round(r.manualTotalCartoesCents);
-        } else {
-          accCartoesCents += cartoesCents;
-        }
-
-        rows.push({
-          day: d,
-          movCents,
-          totalMovCents: accMovCents,
-          expenses: r.expenses,
-          hasManualDesp,
-          totalDespCents,
-          saldoCents,
-          car,
-          totalCar: accCar,
-          cartoesCents,
-          totalCartoesCents: accCartoesCents
-        });
-      }
-
-      return {
-        rows,
-        totals: {
-          sumMovCents,
-          finalTotalMovCents: accMovCents,
-          sumDespCents,
-          finalSaldoCents: accMovCents - sumDespCents,
-          sumCar,
-          finalTotalCar: accCar,
-          sumCartoesCents,
-          finalTotalCartoesCents: accCartoesCents
-        }
-      };
-    }
-
-    function buildMonthSummaryData(ym) {
-      const { rows, totals } = computeMonthRows(ym);
-      const byCategory = {
-        Vale: 0,
-        'Diária': 0,
-        Despesa: 0,
-        Produtos: 0,
-        Outros: 0,
-        'Ajuste Manual': 0
-      };
-      const fixedExpenseItems = [];
-      const staffMap = {};
-
-      state.workers.forEach(w => {
-        staffMap[w.name] = {
-          name: w.name,
-          type: w.type,
-          valeCents: 0,
-          diariaCents: 0,
-          entries: []
-        };
-      });
-
-      rows.forEach(r => {
-        if (r.hasManualDesp && r.expenses.length === 0 && r.totalDespCents > 0) {
-          byCategory['Ajuste Manual'] += r.totalDespCents;
-        }
-        r.expenses.forEach(exp => {
-          const amt = Math.round(exp.amountCents || 0);
-          if (byCategory[exp.category] !== undefined) byCategory[exp.category] += amt;
-          else byCategory.Outros += amt;
-
-          if (exp.category === 'Despesa' || exp.category === 'Produtos' || exp.category === 'Outros') {
-            fixedExpenseItems.push({ day: r.day, label: exp.label, amountCents: amt });
-          }
-
-          if (exp.worker) {
-            if (!staffMap[exp.worker]) {
-              staffMap[exp.worker] = {
-                name: exp.worker,
-                type: exp.category === 'Diária' ? 'diarista' : 'fixo',
-                valeCents: 0,
-                diariaCents: 0,
-                entries: []
-              };
-            }
-            if (exp.category === 'Vale') staffMap[exp.worker].valeCents += amt;
-            if (exp.category === 'Diária') staffMap[exp.worker].diariaCents += amt;
-            staffMap[exp.worker].entries.push({
-              day: r.day,
-              category: exp.category,
-              label: exp.label,
-              amountCents: amt
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
             });
-          }
+        }
+        const STORAGE_KEY = 'lava_rapido_monthly_sheets_v1';
+        const SIZE_CLASSES = ['size-xs', 'size-sm', 'size-md', 'size-lg', 'size-xl'];
+        const SIZE_LABELS = ['PP', 'P', 'M', 'G', 'GG'];
+        const DEFAULT_COL_WIDTHS = [54, 115, 120, 215, 120, 120, 75, 100, 115, 125];
+        const COL_NAMES = ['Dia (01-31)', 'Mov. (R$)', 'Total do Mov.', 'Desp. (Itens)', 'Total de Desp.', 'Saldo', 'Car', 'Total de Car', 'Cartões (R$)', 'Total de Cartões'];
+
+        function createEmptyMonthRows() {
+            const rows = [];
+            for (let d = 1; d <= 31; d++) {
+                rows.push({ day: String(d).padStart(2, '0'), mov: 0, manualTotalMov: null, expenses: [], manualTotalDesp: null, manualSaldo: null, car: 0, manualTotalCar: null, cartoes: 0, manualTotalCartoes: null });
+            }
+            return rows;
+        }
+        function getCurrentYearMonth() { const now = new Date(); return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`; }
+        function formatYearMonthTitle(ym) { if (!ym || !ym.includes('-')) return ym || ''; const [y, m] = ym.split('-'); return new Date(Number(y), Number(m) - 1, 1).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' }); }
+
+        let appState = null;
+        try { appState = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { appState = null; }
+        if (!appState || !appState.sheets) {
+            const initialYM = getCurrentYearMonth();
+            appState = { activeYM: initialYM, sheets: { [initialYM]: createEmptyMonthRows() }, workers: [{ id: 'w1', name: 'Carlos Silva' }], sizeIndex: 2, colWidths: [...DEFAULT_COL_WIDTHS], googleClientId: '' };
+        }
+        let sheets = appState.sheets, activeYM = appState.activeYM || Object.keys(sheets)[0] || getCurrentYearMonth();
+        if (!sheets[activeYM]) sheets[activeYM] = createEmptyMonthRows();
+        let workers = appState.workers || [], sizeIndex = typeof appState.sizeIndex === 'number' ? appState.sizeIndex : 2;
+        let colWidths = Array.isArray(appState.colWidths) && appState.colWidths.length === 10 ? appState.colWidths : [...DEFAULT_COL_WIDTHS];
+        let editingDayIndex = null, saveTimer = null, driveSyncTimer = null, googleAccessToken = null, googleTokenClient = null, sheetBuilt = false;
+
+        function persistStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {} }
+        function saveData(immediate = false) {
+            appState = { activeYM, sheets, workers, sizeIndex, colWidths, googleClientId: appState.googleClientId || '' };
+            if (immediate) { clearTimeout(saveTimer); persistStorage(); } else { clearTimeout(saveTimer); saveTimer = setTimeout(persistStorage, 250); }
+            updateHistoryBadge();
+            if (googleAccessToken) { clearTimeout(driveSyncTimer); driveSyncTimer = setTimeout(() => syncToGoogleDrive(false), 2500); }
+        }
+        function fmtNum(val) { return Number(val || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+        function fmtInt(val) { return Number(val || 0).toLocaleString('pt-BR', { maximumFractionDigits: 0 }); }
+        function parseInputNum(str) {
+            if (typeof str === 'number') return str; if (!str) return 0;
+            let clean = String(str).trim().replace(/[R$\s]/g, '');
+            if (clean.includes(',') && clean.includes('.')) clean = clean.replace(/\./g, '').replace(',', '.');
+            else if (clean.includes(',')) clean = clean.replace(',', '.');
+            const parsed = parseFloat(clean); return isNaN(parsed) ? 0 : parsed;
+        }
+        function getWorkerName(id) { const w = workers.find(x => x.id === id); return w ? w.name : 'Trabalhador'; }
+        function getCategoryShortTag(exp) {
+            if (exp.category === 'diaria') return `Diária (${getWorkerName(exp.workerId).split(' ')[0]})`;
+            if (exp.category === 'vale') return `Vale (${getWorkerName(exp.workerId).split(' ')[0]})`;
+            if (exp.category === 'energia_agua') return exp.description ? exp.description : 'Despesa';
+            return exp.description || 'Produto';
+        }
+        function applyCellSize() { const c = document.getElementById('excelContainer'); if (c) { SIZE_CLASSES.forEach(cls => c.classList.remove(cls)); c.classList.add(SIZE_CLASSES[sizeIndex]); } const l = document.getElementById('sizeLabel'); if (l) l.textContent = SIZE_LABELS[sizeIndex]; }
+        function changeCellSize(d) { const n = sizeIndex + d; if (n >= 0 && n < SIZE_CLASSES.length) { sizeIndex = n; applyCellSize(); saveData(); } }
+        function applyColWidths() { colWidths.forEach((w, i) => { const c = document.getElementById(`col-${i}`); if (c) c.style.width = `${w}px`; }); }
+        function openColWidthModal() {
+            const c = document.getElementById('colWidthControls'); c.innerHTML = '';
+            COL_NAMES.forEach((n, i) => {
+                const div = document.createElement('div'); div.className = 'bg-slate-50 border border-slate-200 rounded-xl p-2.5';
+                div.innerHTML = `<div class="flex justify-between text-xs font-bold mb-1"><span>${n}</span><span id="colWidthVal-${i}">${colWidths[i]}px</span></div><input type="range" min="45" max="360" value="${colWidths[i]}" oninput="setSingleColWidth(${i}, this.value)" class="w-full accent-emerald-600">`;
+                c.appendChild(div);
+            });
+            document.getElementById('colWidthModal').classList.replace('hidden', 'flex');
+        }
+        function closeColWidthModal() { document.getElementById('colWidthModal').classList.replace('flex', 'hidden'); }
+        function setSingleColWidth(i, v) { const w = Math.max(45, Math.min(400, Number(v))); colWidths[i] = w; const l = document.getElementById(`colWidthVal-${i}`); if (l) l.textContent = `${w}px`; applyColWidths(); saveData(); }
+        function resetColWidths() { colWidths = [...DEFAULT_COL_WIDTHS]; applyColWidths(); saveData(); openColWidthModal(); }
+        function initColumnResizers() {
+            document.querySelectorAll('.col-resizer').forEach(r => {
+                const i = Number(r.dataset.col); let sx = 0, sw = 0;
+                const move = (cx) => { colWidths[i] = Math.max(45, Math.min(420, sw + (cx - sx))); const c = document.getElementById(`col-${i}`); if (c) c.style.width = `${colWidths[i]}px`; };
+                r.addEventListener('mousedown', (e) => { e.preventDefault(); sx = e.clientX; sw = colWidths[i]; const mm = (ev) => move(ev.clientX); const mu = () => { saveData(); document.removeEventListener('mousemove', mm); document.removeEventListener('mouseup', mu); }; document.addEventListener('mousemove', mm); document.addEventListener('mouseup', mu); });
+            });
+        }
+        function toggleSidebar(o) { const d = document.getElementById('sidebarDrawer'), ov = document.getElementById('sidebarOverlay'); if (o) { d.classList.remove('-translate-x-full'); ov.classList.remove('hidden'); } else { d.classList.add('-translate-x-full'); ov.classList.add('hidden'); } }
+        function switchView(v) {
+            toggleSidebar(false);
+            const vs = document.getElementById('viewSheet'), vh = document.getElementById('viewHistory');
+            if (v === 'history') { vs.classList.add('hidden'); vh.classList.remove('hidden'); vh.classList.add('flex'); renderHistory(); }
+            else { vh.classList.add('hidden'); vh.classList.remove('flex'); vs.classList.remove('hidden'); renderSheet(); }
+        }
+        function updateHistoryBadge() { const b = document.getElementById('historyCountBadge'); if (b) b.textContent = Object.keys(sheets).length; }
+        function openNextMonthModal() { document.getElementById('currentMonthLabelModal').textContent = formatYearMonthTitle(activeYM); const [y, m] = activeYM.split('-').map(Number); const nd = new Date(y, m, 1); document.getElementById('newSheetMonthInput').value = `${nd.getFullYear()}-${String(nd.getMonth() + 1).padStart(2, '0')}`; document.getElementById('nextMonthModal').classList.replace('hidden', 'flex'); }
+        function closeNextMonthModal() { document.getElementById('nextMonthModal').classList.replace('flex', 'hidden'); }
+        function confirmCreateMonthSheet() { const ym = document.getElementById('newSheetMonthInput').value; if (!ym) return; if (!sheets[ym]) sheets[ym] = createEmptyMonthRows(); activeYM = ym; saveData(true); closeNextMonthModal(); switchView('sheet'); }
+        function selectMonthSheet(ym) { if (!sheets[ym]) return; activeYM = ym; saveData(true); switchView('sheet'); }
+        function deleteMonthSheet(ym, e) { e.stopPropagation(); if (Object.keys(sheets).length <= 1) return; delete sheets[ym]; if (activeYM === ym) activeYM = Object.keys(sheets).sort().reverse()[0]; saveData(true); renderHistory(); }
+        function calculateMonthSummary(rows) {
+            let accMov = 0, accCar = 0, accCartoes = 0, sumMov = 0, sumDesp = 0, sumSaldo = 0, sumCar = 0, sumCartoes = 0;
+            const computed = rows.map(row => {
+                const movVal = Number(row.mov) || 0, autoDesp = (row.expenses || []).reduce((s, e) => s + (Number(e.amount) || 0), 0);
+                const despVal = row.manualTotalDesp !== null && row.manualTotalDesp !== undefined ? Number(row.manualTotalDesp) : autoDesp;
+                const saldoVal = row.manualSaldo !== null && row.manualSaldo !== undefined ? Number(row.manualSaldo) : (movVal - despVal);
+                const carVal = Number(row.car) || 0, cartoesVal = Number(row.cartoes) || 0;
+                accMov = row.manualTotalMov !== null && row.manualTotalMov !== undefined ? Number(row.manualTotalMov) : (accMov + movVal);
+                accCar = row.manualTotalCar !== null && row.manualTotalCar !== undefined ? Number(row.manualTotalCar) : (accCar + carVal);
+                accCartoes = row.manualTotalCartoes !== null && row.manualTotalCartoes !== undefined ? Number(row.manualTotalCartoes) : (accCartoes + cartoesVal);
+                sumMov += movVal; sumDesp += despVal; sumSaldo += saldoVal; sumCar += carVal; sumCartoes += cartoesVal;
+                return { ...row, movVal, despVal, saldoVal, carVal, cartoesVal, dispTotalMov: accMov, dispTotalCar: accCar, dispTotalCartoes: accCartoes };
+            });
+            return { computed, totals: { sumMov, accMov, sumDesp, sumSaldo, sumCar, accCar, sumCartoes, accCartoes } };
+        }
+        function buildSheetSkeleton() {
+            const tbody = document.getElementById('sheetBody'); tbody.innerHTML = '';
+            for (let idx = 0; idx < 31; idx++) {
+                const tr = document.createElement('tr'); tr.className = idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40';
+                tr.innerHTML = `<td class="excel-cell text-center font-mono-num text-xs font-extrabold text-slate-700 bg-slate-100 sticky left-0 z-10">${String(idx + 1).padStart(2, '0')}</td>
+                <td class="excel-cell"><input id="inp-mov-${idx}" type="text" inputmode="decimal" onfocus="this.select()" onblur="updateCell(${idx},'mov',this.value)" onkeydown="handleCellKey(event,${idx},'mov')" class="excel-input font-mono-num text-right font-semibold"></td>
+                <td class="excel-cell bg-blue-50/30"><input id="inp-totalMov-${idx}" type="text" inputmode="decimal" onfocus="this.select()" onblur="updateCell(${idx},'totalMov',this.value)" onkeydown="handleCellKey(event,${idx},'totalMov')" class="excel-input font-mono-num text-right font-bold text-blue-900"></td>
+                <td class="excel-cell px-1.5"><div class="flex items-center justify-between gap-1.5 h-full"><div id="desp-tags-${idx}" class="flex items-center gap-1 overflow-x-auto py-0.5 flex-1"></div><button onclick="openExpenseModal(${idx})" class="desp-btn shrink-0 bg-rose-100 text-rose-800 font-bold rounded-md flex items-center gap-0.5">+ Desp</button></div></td>
+                <td class="excel-cell bg-rose-50/30"><input id="inp-totalDesp-${idx}" type="text" inputmode="decimal" onfocus="this.select()" onblur="updateCell(${idx},'totalDesp',this.value)" onkeydown="handleCellKey(event,${idx},'totalDesp')" class="excel-input font-mono-num text-right font-bold"></td>
+                <td class="excel-cell bg-emerald-50/20"><input id="inp-saldo-${idx}" type="text" inputmode="decimal" onfocus="this.select()" onblur="updateCell(${idx},'saldo',this.value)" onkeydown="handleCellKey(event,${idx},'saldo')" class="excel-input font-mono-num text-right font-bold"></td>
+                <td class="excel-cell"><input id="inp-car-${idx}" type="text" inputmode="numeric" onfocus="this.select()" onblur="updateCell(${idx},'car',this.value)" onkeydown="handleCellKey(event,${idx},'car')" class="excel-input font-mono-num text-center font-semibold"></td>
+                <td class="excel-cell bg-slate-100/70"><input id="inp-totalCar-${idx}" type="text" inputmode="numeric" onfocus="this.select()" onblur="updateCell(${idx},'totalCar',this.value)" onkeydown="handleCellKey(event,${idx},'totalCar')" class="excel-input font-mono-num text-center font-bold text-slate-700"></td>
+                <td class="excel-cell"><input id="inp-cartoes-${idx}" type="text" inputmode="decimal" onfocus="this.select()" onblur="updateCell(${idx},'cartoes',this.value)" onkeydown="handleCellKey(event,${idx},'cartoes')" class="excel-input font-mono-num text-right font-semibold"></td>
+                <td class="excel-cell bg-indigo-50/30"><input id="inp-totalCartoes-${idx}" type="text" inputmode="decimal" onfocus="this.select()" onblur="updateCell(${idx},'totalCartoes',this.value)" onkeydown="handleCellKey(event,${idx},'totalCartoes')" class="excel-input font-mono-num text-right font-bold text-indigo-900"></td>`;
+                tbody.appendChild(tr);
+            }
+            sheetBuilt = true;
+        }
+        function renderSheet() {
+            if (!sheetBuilt) buildSheetSkeleton();
+            document.getElementById('sheetMonthYearTitle').textContent = formatYearMonthTitle(activeYM);
+            const { computed, totals } = calculateMonthSummary(sheets[activeYM]);
+            computed.forEach((row, idx) => {
+                const setVal = (id, val) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = val; };
+                setVal(`inp-mov-${idx}`, row.movVal === 0 ? '' : fmtNum(row.movVal));
+                setVal(`inp-totalMov-${idx}`, fmtNum(row.dispTotalMov));
+                const tags = document.getElementById(`desp-tags-${idx}`);
+                if (tags) tags.innerHTML = (row.expenses || []).length === 0 ? '<span class="text-[11px] text-slate-300 italic">Sem despesas</span>' : row.expenses.map(e => `<span class="px-1.5 py-0.5 rounded text-[10px] font-semibold bg-slate-100 text-slate-700 whitespace-nowrap">${getCategoryShortTag(e)}: ${fmtNum(e.amount)}</span>`).join('');
+                setVal(`inp-totalDesp-${idx}`, fmtNum(row.despVal));
+                setVal(`inp-saldo-${idx}`, fmtNum(row.saldoVal));
+                setVal(`inp-car-${idx}`, row.carVal === 0 ? '' : fmtInt(row.carVal));
+                setVal(`inp-totalCar-${idx}`, fmtInt(row.dispTotalCar));
+                setVal(`inp-cartoes-${idx}`, row.cartoesVal === 0 ? '' : fmtNum(row.cartoesVal));
+                setVal(`inp-totalCartoes-${idx}`, fmtNum(row.dispTotalCartoes));
+            });
+            document.getElementById('sheetFoot').innerHTML = `<tr><td class="py-2.5 px-1 text-center text-[10px] text-emerald-400 sticky left-0 z-20 bg-slate-900">TOTAL</td><td class="py-2.5 px-2 text-right">${fmtNum(totals.sumMov)}</td><td class="py-2.5 px-2 text-right text-blue-300 bg-slate-800">${fmtNum(totals.accMov)}</td><td class="py-2.5 px-2 text-slate-400 text-[11px] font-sans">Resumo</td><td class="py-2.5 px-2 text-right text-rose-300 bg-slate-800">${fmtNum(totals.sumDesp)}</td><td class="py-2.5 px-2 text-right text-emerald-400 bg-slate-800">${fmtNum(totals.sumSaldo)}</td><td class="py-2.5 px-2 text-center">${fmtInt(totals.sumCar)}</td><td class="py-2.5 px-2 text-center bg-slate-800">${fmtInt(totals.accCar)}</td><td class="py-2.5 px-2 text-right">${fmtNum(totals.sumCartoes)}</td><td class="py-2.5 px-2 text-right text-indigo-300 bg-slate-800">${fmtNum(totals.accCartoes)}</td></tr>`;
+            updateHistoryBadge();
+        }
+        function renderHistory() {
+            const grid = document.getElementById('historyCardsGrid'); grid.innerHTML = '';
+            Object.keys(sheets).sort().reverse().forEach(ym => {
+                const { totals } = calculateMonthSummary(sheets[ym]);
+                const div = document.createElement('div'); div.className = 'bg-white rounded-2xl p-4 border-2 border-slate-200 space-y-3';
+                div.innerHTML = `<div class="flex justify-between"><h3 class="text-lg font-extrabold capitalize">${formatYearMonthTitle(ym)}</h3><button onclick="deleteMonthSheet('${ym}',event)" class="text-slate-400 hover:text-rose-600"><i data-lucide="trash-2" class="w-4 h-4"></i></button></div><div class="text-xs space-y-1"><p>Mov: <strong>R$ ${fmtNum(totals.accMov)}</strong></p><p>Desp: <strong>R$ ${fmtNum(totals.sumDesp)}</strong></p><p>Saldo: <strong>R$ ${fmtNum(totals.sumSaldo)}</strong></p></div><button onclick="selectMonthSheet('${ym}')" class="w-full py-2 bg-slate-800 text-white font-bold rounded-lg text-xs">Abrir Folha</button>`;
+                grid.appendChild(div);
+            });
+            if (typeof lucide !== 'undefined') lucide.createIcons({ root: grid });
+        }
+        function updateCell(idx, field, val) {
+            const r = sheets[activeYM][idx]; if (!r) return; const t = String(val).trim();
+            if (field === 'mov') { r.mov = parseInputNum(t); r.manualSaldo = null; }
+            else if (field === 'car') r.car = Math.max(0, Math.round(parseInputNum(t)));
+            else if (field === 'cartoes') r.cartoes = parseInputNum(t);
+            else if (field === 'totalMov') r.manualTotalMov = t === '' ? null : parseInputNum(t);
+            else if (field === 'totalDesp') { r.manualTotalDesp = t === '' ? null : parseInputNum(t); r.manualSaldo = null; }
+            else if (field === 'saldo') r.manualSaldo = t === '' ? null : parseInputNum(t);
+            else if (field === 'totalCar') r.manualTotalCar = t === '' ? null : Math.round(parseInputNum(t));
+            else if (field === 'totalCartoes') r.manualTotalCartoes = t === '' ? null : parseInputNum(t);
+            saveData(); renderSheet();
+        }
+        function handleCellKey(e, idx, field) { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); const n = document.getElementById(`inp-${field}-${idx + 1}`); if (n) n.focus(); } }
+        function openExpenseModal(idx) {
+            editingDayIndex = idx; document.getElementById('modalDayLabel').textContent = `Dia ${sheets[activeYM][idx].day}`;
+            document.getElementById('expWorker').innerHTML = workers.map(w => `<option value="${w.id}">${w.name}</option>`).join('');
+            handleExpCategoryChange(); renderModalExpenseList(); document.getElementById('expenseModal').classList.replace('hidden', 'flex');
+        }
+        function closeExpenseModal() { document.getElementById('expenseModal').classList.replace('flex', 'hidden'); editingDayIndex = null; renderSheet(); }
+        function handleExpCategoryChange() {
+            const c = document.getElementById('expCategory').value;
+            const descLabel = document.getElementById('descFieldLabel');
+            const descInp = document.getElementById('expDescription');
+            document.getElementById('workerFieldBox').classList.toggle('hidden', c !== 'diaria' && c !== 'vale');
+            document.getElementById('descFieldBox').classList.toggle('hidden', c === 'diaria' || c === 'vale');
+            if (c === 'energia_agua') {
+                if (descLabel) descLabel.textContent = 'Qual é a Despesa? *';
+                if (descInp) { descInp.placeholder = 'Ex: Energia, Água, Aluguel, Internet...'; descInp.required = true; }
+            } else if (c === 'produto') {
+                if (descLabel) descLabel.textContent = 'Nome do Produto *';
+                if (descInp) { descInp.placeholder = 'Ex: Shampoo, Pretinho, Cera...'; descInp.required = true; }
+            } else if (descInp) {
+                descInp.required = false;
+            }
+        }
+        document.getElementById('expenseForm').addEventListener('submit', (e) => {
+            e.preventDefault(); if (editingDayIndex === null) return;
+            const category = document.getElementById('expCategory').value, amount = parseFloat(document.getElementById('expAmount').value);
+            const description = document.getElementById('expDescription').value.trim();
+            if (isNaN(amount) || amount <= 0) return;
+            if ((category === 'energia_agua' || category === 'produto') && !description) {
+                document.getElementById('expDescription').focus();
+                return;
+            }
+            const r = sheets[activeYM][editingDayIndex]; r.expenses.push({ id: 'exp_' + Date.now(), category, workerId: document.getElementById('expWorker').value, description, amount });
+            r.manualTotalDesp = null; r.manualSaldo = null; document.getElementById('expAmount').value = ''; document.getElementById('expDescription').value = ''; saveData(); renderModalExpenseList(); renderSheet();
         });
-      });
-
-      const staffList = Object.values(staffMap).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-      const totalStaffCents = staffList.reduce((acc, s) => acc + s.valeCents + s.diariaCents, 0);
-      const movTotal = totals.finalTotalMovCents;
-      const cardsTotal = totals.finalTotalCartoesCents;
-      const cashPixCents = movTotal - cardsTotal;
-      const cardSharePct = movTotal > 0 ? ((cardsTotal / movTotal) * 100).toFixed(1).replace('.', ',') : '0,0';
-
-      return {
-        ym,
-        totals,
-        byCategory,
-        fixedExpenseItems,
-        staffList,
-        totalStaffCents,
-        cashPixCents,
-        cardSharePct
-      };
-    }
-
-    function renderSummaryView() {
-      const data = buildMonthSummaryData(state.activeYM);
-      const { totals, byCategory, fixedExpenseItems, staffList, totalStaffCents, cashPixCents, cardSharePct } = data;
-      document.getElementById('summaryMonthTitle').textContent = state.activeYM;
-
-      const profitPositive = totals.finalSaldoCents >= 0;
-      document.getElementById('summaryTopCards').innerHTML = `
-        <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase text-emerald-700">Movimento Bruto</p>
-          <p class="text-xl font-extrabold text-emerald-950 mt-1">R$ ${centsToStr(totals.finalTotalMovCents)}</p>
-          <p class="text-[11px] text-slate-500 mt-1">${totals.finalTotalCar} carros lavados no mês</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase text-rose-700">Total de Despesas</p>
-          <p class="text-xl font-extrabold text-rose-700 mt-1">R$ ${centsToStr(totals.sumDespCents)}</p>
-          <p class="text-[11px] text-slate-500 mt-1">Vales + Diárias + Contas</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border ${profitPositive ? 'border-emerald-400 bg-emerald-50/40' : 'border-rose-400 bg-rose-50/40'} shadow-sm">
-          <p class="text-[11px] font-bold uppercase ${profitPositive ? 'text-emerald-800' : 'text-rose-800'}">Lucro Líquido do Mês</p>
-          <p class="text-xl font-extrabold ${profitPositive ? 'text-emerald-700' : 'text-rose-700'} mt-1">R$ ${centsToStr(totals.finalSaldoCents)}</p>
-          <p class="text-[11px] text-slate-500 mt-1">Movimento menos Despesas</p>
-        </div>
-        <div class="bg-white p-4 rounded-2xl border border-indigo-200 shadow-sm">
-          <p class="text-[11px] font-bold uppercase text-indigo-700">Total em Cartões</p>
-          <p class="text-xl font-extrabold text-indigo-900 mt-1">R$ ${centsToStr(totals.finalTotalCartoesCents)}</p>
-          <p class="text-[11px] text-indigo-600 font-semibold mt-1">${cardSharePct}% do movimento</p>
-        </div>
-      `;
-
-      document.getElementById('summaryCardsBreakdown').innerHTML = `
-        <div class="flex justify-between py-1.5 border-b border-slate-100">
-          <span class="text-slate-600">Total Recebido em Cartões:</span>
-          <span class="font-bold text-indigo-800">R$ ${centsToStr(totals.finalTotalCartoesCents)} (${cardSharePct}%)</span>
-        </div>
-        <div class="flex justify-between py-1.5 border-b border-slate-100">
-          <span class="text-slate-600">Restante (Dinheiro / PIX / Espécie):</span>
-          <span class="font-bold text-emerald-800">R$ ${centsToStr(cashPixCents)}</span>
-        </div>
-        <div class="flex justify-between py-1.5 border-b border-slate-100">
-          <span class="text-slate-600">Carros Lavados no Mês:</span>
-          <span class="font-bold text-sky-900">${totals.finalTotalCar} veículos</span>
-        </div>
-        <div class="flex justify-between py-1.5">
-          <span class="text-slate-600">Ticket Médio por Carro:</span>
-          <span class="font-bold text-slate-800">R$ ${totals.finalTotalCar > 0 ? centsToStr(Math.round(totals.finalTotalMovCents / totals.finalTotalCar)) : '0,00'}</span>
-        </div>
-      `;
-
-      const catRows = [
-        { name: 'Vales (Funcionários Fixos)', val: byCategory.Vale, color: 'text-amber-700' },
-        { name: 'Pagamentos de Diárias (Diaristas)', val: byCategory['Diária'], color: 'text-sky-700' },
-        { name: 'Despesas (Energia / Água / Aluguel...)', val: byCategory.Despesa, color: 'text-rose-700' },
-        { name: 'Produtos / Limpeza', val: byCategory.Produtos, color: 'text-purple-700' },
-        { name: 'Outros / Ajustes Manuais', val: byCategory.Outros + byCategory['Ajuste Manual'], color: 'text-slate-700' }
-      ];
-
-      let catHtml = catRows.map(c => `
-        <div class="flex justify-between py-1.5 border-b border-slate-100">
-          <span class="text-slate-600">${c.name}:</span>
-          <span class="font-bold ${c.color}">R$ ${centsToStr(c.val)}</span>
-        </div>
-      `).join('');
-
-      if (fixedExpenseItems.length) {
-        catHtml += `<div class="pt-2"><p class="text-[11px] font-bold text-slate-500 mb-1">Detalhamento de Contas / Produtos:</p><div class="max-h-28 overflow-y-auto space-y-1">`;
-        catHtml += fixedExpenseItems.map(it => `
-          <div class="flex justify-between text-[11px] bg-slate-50 px-2 py-1 rounded">
-            <span class="truncate pr-2">Dia ${String(it.day).padStart(2, '0')} — ${escapeHtml(it.label)}</span>
-            <span class="font-bold text-rose-700 shrink-0">R$ ${centsToStr(it.amountCents)}</span>
-          </div>
-        `).join('');
-        catHtml += `</div></div>`;
-      }
-      document.getElementById('summaryExpenseCategories').innerHTML = catHtml;
-
-      document.getElementById('summaryStaffGrandTotal').textContent = 'Total Equipe: R$ ' + centsToStr(totalStaffCents);
-      const staffContainer = document.getElementById('summaryStaffList');
-      if (!staffList.length) {
-        staffContainer.innerHTML = '<p class="text-xs text-slate-400 col-span-2 py-4 text-center">Nenhum funcionário cadastrado ou com vale/diária neste mês.</p>';
-      } else {
-        staffContainer.innerHTML = staffList.map(s => {
-          const isFixo = s.type === 'fixo';
-          const totalPerson = s.valeCents + s.diariaCents;
-          const badgeClass = isFixo ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800';
-          const cardBorder = isFixo ? 'border-amber-200 bg-amber-50/30' : 'border-sky-200 bg-sky-50/30';
-          const entriesHtml = s.entries.length
-            ? s.entries.map(e => `
-                <div class="flex justify-between text-[11px] py-0.5 border-b border-slate-100 last:border-none">
-                  <span class="text-slate-600">Dia ${String(e.day).padStart(2, '0')} • ${escapeHtml(e.label)}</span>
-                  <span class="font-bold text-slate-800">R$ ${centsToStr(e.amountCents)}</span>
-                </div>
-              `).join('')
-            : '<p class="text-[11px] text-slate-400 italic">Sem retiradas ou diárias neste mês.</p>';
-
-          return `
-            <div class="p-3 rounded-xl border ${cardBorder} space-y-2">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                  <span class="font-bold text-sm text-slate-900">${escapeHtml(s.name)}</span>
-                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeClass}">${isFixo ? 'Fixo' : 'Diarista'}</span>
-                </div>
-                <span class="font-extrabold text-sm ${isFixo ? 'text-amber-800' : 'text-sky-800'}">R$ ${centsToStr(totalPerson)}</span>
-              </div>
-              <div class="bg-white rounded-lg p-2 border border-slate-100 max-h-36 overflow-y-auto">
-                ${entriesHtml}
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-
-    function copySummaryWhatsApp() {
-      const data = buildMonthSummaryData(state.activeYM);
-      const { totals, byCategory, staffList, totalStaffCents, cashPixCents, cardSharePct } = data;
-      const lines = [
-        `*RESUMO MENSAL — LAVA-RÁPIDO CIDÃO (${state.activeYM})*`,
-        ``,
-        `*MOVIMENTO & LUCRO:*`,
-        `• Movimento Bruto: R$ ${centsToStr(totals.finalTotalMovCents)}`,
-        `• Total de Despesas: R$ ${centsToStr(totals.sumDespCents)}`,
-        `• *Lucro Líquido: R$ ${centsToStr(totals.finalSaldoCents)}*`,
-        `• Carros Lavados: ${totals.finalTotalCar}`,
-        ``,
-        `*CARTÕES & RECEBIMENTOS:*`,
-        `• Cartões: R$ ${centsToStr(totals.finalTotalCartoesCents)} (${cardSharePct}%)`,
-        `• Dinheiro / PIX: R$ ${centsToStr(cashPixCents)}`,
-        ``,
-        `*DESPESAS POR CATEGORIA:*`,
-        `• Vales (Fixos): R$ ${centsToStr(byCategory.Vale)}`,
-        `• Diárias (Diaristas): R$ ${centsToStr(byCategory['Diária'])}`,
-        `• Despesas Fixas: R$ ${centsToStr(byCategory.Despesa)}`,
-        `• Produtos / Outros: R$ ${centsToStr(byCategory.Produtos + byCategory.Outros + byCategory['Ajuste Manual'])}`,
-        ``,
-        `*FUNCIONÁRIOS (Total: R$ ${centsToStr(totalStaffCents)}):*`
-      ];
-
-      staffList.forEach(s => {
-        const totalP = s.valeCents + s.diariaCents;
-        lines.push(`• *${s.name}* (${s.type === 'fixo' ? 'Fixo' : 'Diarista'}): R$ ${centsToStr(totalP)}`);
-        s.entries.forEach(e => {
-          lines.push(`   - Dia ${String(e.day).padStart(2, '0')}: ${e.label} — R$ ${centsToStr(e.amountCents)}`);
-        });
-      });
-
-      copyTextSafe(lines.join('\n'));
-      showToast('Resumo copiado! Cole no WhatsApp.');
-    }
-
-    function renderHeader() {
-      const tr = document.getElementById('tableHeaderRow');
-      tr.innerHTML = '';
-      state.colTitles.forEach((title, idx) => {
-        const th = document.createElement('th');
-        th.style.width = state.colWidths[idx] + 'px';
-        th.className = 'border-r border-emerald-800 px-1 py-2 text-center ' + (idx === 0 ? 'sticky-col bg-emerald-900' : '');
-
-        const inp = document.createElement('input');
-        inp.type = 'text';
-        inp.value = title;
-        inp.className = 'th-input';
-        inp.oninput = (e) => {
-          state.colTitles[idx] = e.target.value;
-          saveState();
-        };
-        inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); };
-
-        let pressTimer = null;
-        let startX = 0;
-        let startY = 0;
-        const startPress = (e) => {
-          if (e.touches && e.touches[0]) {
-            startX = e.touches[0].clientX;
-            startY = e.touches[0].clientY;
-          }
-          pressTimer = setTimeout(() => {
-            quickEditColIdx = idx;
-            document.getElementById('quickTitleInput').value = state.colTitles[idx];
-            document.getElementById('editTitleModal').classList.remove('hidden');
-          }, 500);
-        };
-        const movePress = (e) => {
-          if (!pressTimer || !e.touches || !e.touches[0]) return;
-          if (Math.abs(e.touches[0].clientX - startX) > 8 || Math.abs(e.touches[0].clientY - startY) > 8) {
-            clearTimeout(pressTimer);
-            pressTimer = null;
-          }
-        };
-        const cancelPress = () => {
-          clearTimeout(pressTimer);
-          pressTimer = null;
-        };
-        th.addEventListener('touchstart', startPress, { passive: true });
-        th.addEventListener('touchmove', movePress, { passive: true });
-        th.addEventListener('touchend', cancelPress);
-        th.addEventListener('contextmenu', (e) => {
-          e.preventDefault();
-          quickEditColIdx = idx;
-          document.getElementById('quickTitleInput').value = state.colTitles[idx];
-          document.getElementById('editTitleModal').classList.remove('hidden');
-        });
-
-        const resizer = document.createElement('div');
-        resizer.className = 'col-resizer';
-        resizer.onmousedown = (e) => initResize(e, idx, th);
-
-        th.appendChild(inp);
-        th.appendChild(resizer);
-        tr.appendChild(th);
-      });
-    }
-
-    function initResize(e, idx, th) {
-      e.stopPropagation();
-      const startX = e.clientX;
-      const startW = state.colWidths[idx];
-      const onMove = (ev) => {
-        const w = Math.max(42, Math.min(400, startW + (ev.clientX - startX)));
-        state.colWidths[idx] = w;
-        th.style.width = w + 'px';
-      };
-      const onUp = () => {
-        window.removeEventListener('mousemove', onMove);
-        window.removeEventListener('mouseup', onUp);
-        saveState();
-      };
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onUp);
-    }
-
-    function bindTableDelegation() {
-      const tbody = document.getElementById('tableBody');
-      tbody.addEventListener('focusin', (e) => {
-        const inp = e.target;
-        if (!inp.classList.contains('cell-input')) return;
-        if (inp.value === '0,00' || inp.value === '0') inp.value = '';
-        else inp.select();
-      });
-      tbody.addEventListener('change', (e) => {
-        if (e.target.classList.contains('cell-input')) commitCellInput(e.target);
-      });
-      tbody.addEventListener('focusout', (e) => {
-        const inp = e.target;
-        if (inp.classList.contains('cell-input') && inp.value.trim() === '') commitCellInput(inp);
-      });
-      tbody.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && e.target.classList.contains('cell-input')) e.target.blur();
-      });
-    }
-
-    function renderSheet() {
-      const activeEl = document.activeElement;
-      const focusDay = activeEl && activeEl.dataset ? activeEl.dataset.day : null;
-      const focusField = activeEl && activeEl.dataset ? activeEl.dataset.field : null;
-
-      const { rows, totals } = computeMonthRows(state.activeYM);
-      const tbody = document.getElementById('tableBody');
-
-      tbody.innerHTML = rows.map((r) => {
-        const expSummary = r.expenses.length
-          ? r.expenses.map(x => `${x.label}: R$${centsToStr(x.amountCents)}`).join(' • ')
-          : (r.hasManualDesp ? '(Ajuste manual)' : '0');
-        const safeExpSummary = escapeHtml(expSummary);
-
-        return `
-          <tr class="${r.day % 2 === 0 ? 'bg-slate-50' : 'bg-white'}">
-            <td class="sticky-col font-bold text-center border-r border-slate-200 text-slate-700">${String(r.day).padStart(2, '0')}</td>
-            <td class="border-r border-slate-200"><input data-day="${r.day}" data-field="mov" type="text" inputmode="decimal" value="${centsToStr(r.movCents)}" class="cell-input font-semibold ${r.movCents === 0 ? 'text-slate-400' : 'text-emerald-800'}" /></td>
-            <td class="border-r border-slate-200 bg-emerald-50/50"><input data-day="${r.day}" data-field="totalMov" type="text" inputmode="decimal" value="${centsToStr(r.totalMovCents)}" class="cell-input font-bold ${r.totalMovCents === 0 ? 'text-slate-400' : 'text-emerald-950'}" /></td>
-            <td class="border-r border-slate-200 px-1.5">
-              <div class="flex items-center justify-between gap-1">
-                <span class="truncate ${r.expenses.length || r.hasManualDesp ? 'text-slate-600' : 'text-slate-400'} text-[11px]" title="${safeExpSummary}">${safeExpSummary}</span>
-                <button onclick="openExpenseModal(${r.day})" class="shrink-0 px-1.5 py-0.5 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded text-[11px]">+ Desp</button>
-              </div>
-            </td>
-            <td class="border-r border-slate-200 bg-rose-50/40"><input data-day="${r.day}" data-field="totalDesp" type="text" inputmode="decimal" value="${centsToStr(r.totalDespCents)}" class="cell-input font-bold ${r.totalDespCents === 0 ? 'text-slate-400' : 'text-rose-700'}" /></td>
-            <td class="border-r border-slate-200 text-right px-2 font-bold ${r.saldoCents < 0 ? 'text-rose-600' : (r.saldoCents === 0 ? 'text-slate-400' : 'text-slate-900')}">${centsToStr(r.saldoCents)}</td>
-            <td class="border-r border-slate-200"><input data-day="${r.day}" data-field="car" type="text" inputmode="numeric" value="${r.car}" class="cell-input text-center ${r.car === 0 ? 'text-slate-400' : 'text-slate-800'}" /></td>
-            <td class="border-r border-slate-200 bg-sky-50/50"><input data-day="${r.day}" data-field="totalCar" type="text" inputmode="numeric" value="${r.totalCar}" class="cell-input text-center font-bold ${r.totalCar === 0 ? 'text-slate-400' : 'text-sky-900'}" /></td>
-            <td class="border-r border-slate-200"><input data-day="${r.day}" data-field="cartoes" type="text" inputmode="decimal" value="${centsToStr(r.cartoesCents)}" class="cell-input ${r.cartoesCents === 0 ? 'text-slate-400' : 'text-indigo-800'}" /></td>
-            <td class="bg-indigo-50/50"><input data-day="${r.day}" data-field="totalCartoes" type="text" inputmode="decimal" value="${centsToStr(r.totalCartoesCents)}" class="cell-input font-bold ${r.totalCartoesCents === 0 ? 'text-slate-400' : 'text-indigo-950'}" /></td>
-          </tr>
-        `;
-      }).join('');
-
-      document.getElementById('tableFooterRow').innerHTML = `
-        <td class="sticky-col bg-slate-900 text-center py-2.5 border-r border-slate-700">TOT</td>
-        <td class="text-right px-2 border-r border-slate-700 text-emerald-300">${centsToStr(totals.sumMovCents)}</td>
-        <td class="text-right px-2 border-r border-slate-700 text-emerald-400">${centsToStr(totals.finalTotalMovCents)}</td>
-        <td class="text-center px-2 border-r border-slate-700 text-slate-400 text-xs">Soma Desp.</td>
-        <td class="text-right px-2 border-r border-slate-700 text-rose-400">${centsToStr(totals.sumDespCents)}</td>
-        <td class="text-right px-2 border-r border-slate-700 ${totals.finalSaldoCents < 0 ? 'text-rose-400' : 'text-amber-300'}">${centsToStr(totals.finalSaldoCents)}</td>
-        <td class="text-center px-2 border-r border-slate-700 text-sky-300">${totals.sumCar}</td>
-        <td class="text-center px-2 border-r border-slate-700 text-sky-400">${totals.finalTotalCar}</td>
-        <td class="text-right px-2 border-r border-slate-700 text-indigo-300">${centsToStr(totals.sumCartoesCents)}</td>
-        <td class="text-right px-2 text-indigo-400">${centsToStr(totals.finalTotalCartoesCents)}</td>
-      `;
-
-      if (focusDay && focusField) {
-        const nextInp = tbody.querySelector(`input[data-day="${focusDay}"][data-field="${focusField}"]`);
-        if (nextInp) nextInp.focus();
-      }
-    }
-
-    function commitCellInput(inp) {
-      const day = Number(inp.dataset.day);
-      const field = inp.dataset.field;
-      const raw = inp.value.trim();
-      const sheet = ensureMonth(state.activeYM);
-      const row = sheet.days[day];
-
-      if (field === 'mov') {
-        row.movCents = parseMoneyToCents(raw);
-        row.manualTotalMovCents = null;
-      } else if (field === 'totalMov') {
-        row.manualTotalMovCents = raw === '' ? null : parseMoneyToCents(raw);
-      } else if (field === 'totalDesp') {
-        row.manualTotalDespCents = raw === '' ? null : parseMoneyToCents(raw);
-      } else if (field === 'car') {
-        row.car = parseIntSafe(raw);
-        row.manualTotalCar = null;
-      } else if (field === 'totalCar') {
-        row.manualTotalCar = raw === '' ? null : parseIntSafe(raw);
-      } else if (field === 'cartoes') {
-        row.cartoesCents = parseMoneyToCents(raw);
-        row.manualTotalCartoesCents = null;
-      } else if (field === 'totalCartoes') {
-        row.manualTotalCartoesCents = raw === '' ? null : parseMoneyToCents(raw);
-      }
-
-      saveState();
-      renderSheet();
-    }
-
-    // --- Despesas / Vales / Diárias ---
-    function openExpenseModal(day) {
-      currentExpenseDay = day;
-      document.getElementById('expenseModalTitle').textContent = `Despesas — Dia ${String(day).padStart(2, '0')}/${state.activeYM}`;
-      document.getElementById('expAmount').value = '';
-      document.getElementById('expNote').value = '';
-      document.getElementById('expCustomDesc').value = '';
-      document.getElementById('expNewWorkerInput').value = '';
-      onExpCategoryChange();
-      renderExpenseDayItems();
-      document.getElementById('expenseModal').classList.remove('hidden');
-    }
-
-    function closeExpenseModal() {
-      document.getElementById('expenseModal').classList.add('hidden');
-      currentExpenseDay = null;
-    }
-
-    function onExpCategoryChange() {
-      const cat = document.getElementById('expCategory').value;
-      const workerWrap = document.getElementById('expWorkerWrap');
-      const customWrap = document.getElementById('expCustomDescWrap');
-      const sel = document.getElementById('expWorkerSelect');
-      const newInp = document.getElementById('expNewWorkerInput');
-
-      if (cat === 'Vale' || cat === 'Diária') {
-        workerWrap.classList.remove('hidden');
-        customWrap.classList.add('hidden');
-        const targetType = cat === 'Vale' ? 'fixo' : 'diarista';
-        const filtered = state.workers
-          .filter(w => w.type === targetType)
-          .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-        const opts = filtered.map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`);
-        opts.push(`<option value="__NEW__">+ Novo ${targetType === 'fixo' ? 'fixo' : 'diarista'}...</option>`);
-        sel.innerHTML = opts.join('');
-        onExpWorkerSelectChange();
-      } else if (cat === 'Despesa') {
-        workerWrap.classList.add('hidden');
-        customWrap.classList.remove('hidden');
-        newInp.classList.add('hidden');
-      } else {
-        workerWrap.classList.add('hidden');
-        customWrap.classList.add('hidden');
-        newInp.classList.add('hidden');
-      }
-    }
-
-    function onExpWorkerSelectChange() {
-      const sel = document.getElementById('expWorkerSelect');
-      const newInp = document.getElementById('expNewWorkerInput');
-      if (sel.value === '__NEW__') {
-        newInp.classList.remove('hidden');
-        newInp.focus();
-      } else {
-        newInp.classList.add('hidden');
-      }
-    }
-
-    function addExpenseItem() {
-      if (!currentExpenseDay) return;
-      const cat = document.getElementById('expCategory').value;
-      const amountCents = parseMoneyToCents(document.getElementById('expAmount').value);
-      if (amountCents <= 0) {
-        showToast('Digite um valor maior que zero.');
-        return;
-      }
-
-      let label = cat;
-      let workerName = '';
-      const note = document.getElementById('expNote').value.trim();
-
-      if (cat === 'Vale' || cat === 'Diária') {
-        const selVal = document.getElementById('expWorkerSelect').value;
-        if (selVal === '__NEW__') {
-          workerName = document.getElementById('expNewWorkerInput').value.trim();
-          if (!workerName) {
-            showToast('Digite o nome do funcionário.');
-            return;
-          }
-          const targetType = cat === 'Vale' ? 'fixo' : 'diarista';
-          if (!state.workers.some(w => w.name.toLowerCase() === workerName.toLowerCase())) {
-            state.workers.push({ name: workerName, type: targetType });
-          }
-          document.getElementById('expNewWorkerInput').value = '';
-          onExpCategoryChange();
-          document.getElementById('expWorkerSelect').value = workerName;
-          onExpWorkerSelectChange();
-        } else {
-          workerName = selVal;
+        function removeExpenseItem(id) { const r = sheets[activeYM][editingDayIndex]; r.expenses = r.expenses.filter(e => e.id !== id); r.manualTotalDesp = null; r.manualSaldo = null; saveData(); renderModalExpenseList(); renderSheet(); }
+        function renderModalExpenseList() {
+            const r = sheets[activeYM][editingDayIndex], list = document.getElementById('modalExpenseList');
+            document.getElementById('modalDayTotal').textContent = `R$ ${fmtNum(r.expenses.reduce((s, e) => s + e.amount, 0))}`;
+            list.innerHTML = r.expenses.map(e => `<div class="flex justify-between bg-white border p-2 rounded-xl text-xs"><span>${getCategoryShortTag(e)}</span><button onclick="removeExpenseItem('${e.id}')" class="text-rose-600 font-bold">R$ ${fmtNum(e.amount)} (X)</button></div>`).join('');
         }
-        label = `${cat} (${workerName})${note ? ' - ' + note : ''}`;
-      } else if (cat === 'Despesa') {
-        const custom = document.getElementById('expCustomDesc').value.trim() || 'Despesa';
-        label = `${custom}${note ? ' - ' + note : ''}`;
-      } else {
-        label = `${cat}${note ? ' - ' + note : ''}`;
-      }
-
-      const sheet = ensureMonth(state.activeYM);
-      const row = sheet.days[currentExpenseDay];
-      row.expenses.push({
-        id: Date.now() + Math.random(),
-        category: cat,
-        worker: workerName,
-        label,
-        amountCents
-      });
-      row.manualTotalDespCents = null;
-
-      document.getElementById('expAmount').value = '';
-      document.getElementById('expNote').value = '';
-      saveState();
-      renderExpenseDayItems();
-      renderSheet();
-      if (!document.getElementById('workersModal').classList.contains('hidden')) renderWorkersModal();
-      if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
-    }
-
-    function removeExpenseItem(idx) {
-      if (!currentExpenseDay) return;
-      const sheet = ensureMonth(state.activeYM);
-      const row = sheet.days[currentExpenseDay];
-      row.expenses.splice(idx, 1);
-      row.manualTotalDespCents = null;
-      saveState();
-      renderExpenseDayItems();
-      renderSheet();
-      if (!document.getElementById('workersModal').classList.contains('hidden')) renderWorkersModal();
-      if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
-    }
-
-    function renderExpenseDayItems() {
-      if (!currentExpenseDay) return;
-      const sheet = ensureMonth(state.activeYM);
-      const row = sheet.days[currentExpenseDay];
-      const list = document.getElementById('expenseItemsList');
-      let sumCents = 0;
-
-      if (!row.expenses.length) {
-        list.innerHTML = '<p class="text-xs text-slate-400 text-center py-3">Nenhum lançamento neste dia (0,00).</p>';
-      } else {
-        list.innerHTML = row.expenses.map((item, idx) => {
-          sumCents += Math.round(item.amountCents || 0);
-          return `
-            <div class="flex items-center justify-between bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs">
-              <span class="font-medium text-slate-800 truncate pr-2">${escapeHtml(item.label)}</span>
-              <div class="flex items-center gap-2 shrink-0">
-                <span class="font-bold text-rose-700">R$ ${centsToStr(item.amountCents)}</span>
-                <button onclick="removeExpenseItem(${idx})" class="text-rose-600 font-bold px-1.5">✕</button>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-      document.getElementById('expenseDayTotal').textContent = 'R$ ' + centsToStr(sumCents);
-    }
-
-    // --- Equipe: Fixos e Diaristas ---
-    function openWorkersModal() {
-      renderWorkersModal();
-      document.getElementById('workersModal').classList.remove('hidden');
-    }
-
-    function closeWorkersModal() {
-      document.getElementById('workersModal').classList.add('hidden');
-    }
-
-    function addWorker() {
-      const inp = document.getElementById('workerNameInput');
-      const name = inp.value.trim();
-      const type = document.getElementById('workerTypeInput').value;
-      if (!name) return;
-      if (state.workers.some(w => w.name.toLowerCase() === name.toLowerCase())) {
-        showToast('Funcionário já cadastrado.');
-        return;
-      }
-      state.workers.push({ name, type });
-      inp.value = '';
-      saveState();
-      renderWorkersModal();
-      if (!document.getElementById('expenseModal').classList.contains('hidden')) onExpCategoryChange();
-      if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
-    }
-
-    function toggleWorkerType(idx) {
-      state.workers[idx].type = state.workers[idx].type === 'fixo' ? 'diarista' : 'fixo';
-      saveState();
-      renderWorkersModal();
-      if (!document.getElementById('expenseModal').classList.contains('hidden')) onExpCategoryChange();
-      if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
-    }
-
-    function removeWorker(idx) {
-      state.workers.splice(idx, 1);
-      saveState();
-      renderWorkersModal();
-      if (!document.getElementById('expenseModal').classList.contains('hidden')) onExpCategoryChange();
-      if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
-    }
-
-    function renderWorkersModal() {
-      const sheet = ensureMonth(state.activeYM);
-      const fixosEl = document.getElementById('fixosList');
-      const diaristasEl = document.getElementById('diaristasList');
-
-      const totalsByWorker = {};
-      for (let d = 1; d <= 31; d++) {
-        sheet.days[d].expenses.forEach(exp => {
-          if (exp.worker) {
-            if (!totalsByWorker[exp.worker]) totalsByWorker[exp.worker] = { valeCents: 0, diariaCents: 0 };
-            if (exp.category === 'Vale') totalsByWorker[exp.worker].valeCents += Math.round(exp.amountCents || 0);
-            if (exp.category === 'Diária') totalsByWorker[exp.worker].diariaCents += Math.round(exp.amountCents || 0);
-          }
-        });
-      }
-
-      let totalFixosCents = 0;
-      let totalDiaristasCents = 0;
-      const fixosHtml = [];
-      const diaristasHtml = [];
-
-      state.workers.forEach((w, idx) => {
-        const stats = totalsByWorker[w.name] || { valeCents: 0, diariaCents: 0 };
-        const safeName = escapeHtml(w.name);
-        if (w.type === 'fixo') {
-          totalFixosCents += stats.valeCents;
-          fixosHtml.push(`
-            <div class="flex items-center justify-between bg-amber-50 border border-amber-200 px-3 py-2 rounded-xl text-xs">
-              <div>
-                <p class="font-bold text-slate-900">${safeName}</p>
-                <p class="text-amber-800 font-semibold">Vales no mês: R$ ${centsToStr(stats.valeCents)}${stats.diariaCents ? ` • Diárias ant.: R$ ${centsToStr(stats.diariaCents)}` : ''}</p>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="toggleWorkerType(${idx})" class="px-2 py-1 bg-white border border-slate-300 rounded-lg text-[11px]">Mover p/ Diarista</button>
-                <button onclick="removeWorker(${idx})" class="px-2 py-1 text-rose-600 font-bold">✕</button>
-              </div>
-            </div>
-          `);
-        } else {
-          totalDiaristasCents += stats.diariaCents;
-          diaristasHtml.push(`
-            <div class="flex items-center justify-between bg-sky-50 border border-sky-200 px-3 py-2 rounded-xl text-xs">
-              <div>
-                <p class="font-bold text-slate-900">${safeName}</p>
-                <p class="text-sky-800 font-semibold">Diárias no mês: R$ ${centsToStr(stats.diariaCents)}${stats.valeCents ? ` • Vales ant.: R$ ${centsToStr(stats.valeCents)}` : ''}</p>
-              </div>
-              <div class="flex items-center gap-1.5">
-                <button onclick="toggleWorkerType(${idx})" class="px-2 py-1 bg-white border border-slate-300 rounded-lg text-[11px]">Mover p/ Fixo</button>
-                <button onclick="removeWorker(${idx})" class="px-2 py-1 text-rose-600 font-bold">✕</button>
-              </div>
-            </div>
-          `);
+        function openWorkersModal() { document.getElementById('workersSheetTitle').textContent = formatYearMonthTitle(activeYM); renderWorkersTable(); document.getElementById('workersModal').classList.replace('hidden', 'flex'); }
+        function closeWorkersModal() { document.getElementById('workersModal').classList.replace('flex', 'hidden'); }
+        function addWorker() { const i = document.getElementById('workerNameInput'); if (!i.value.trim()) return; workers.push({ id: 'w_' + Date.now(), name: i.value.trim() }); i.value = ''; saveData(true); renderWorkersTable(); }
+        function removeWorker(id) { workers = workers.filter(w => w.id !== id); saveData(true); renderWorkersTable(); }
+        function renderWorkersTable() {
+            const tb = document.getElementById('workersTableBody'), rows = sheets[activeYM];
+            tb.innerHTML = workers.map(w => {
+                let d = 0, v = 0; rows.forEach(r => r.expenses.forEach(e => { if (e.workerId === w.id) { if (e.category === 'diaria') d += e.amount; if (e.category === 'vale') v += e.amount; } }));
+                return `<tr><td class="p-2.5 font-bold">${w.name}</td><td class="p-2.5 text-right">R$ ${fmtNum(d)}</td><td class="p-2.5 text-right text-amber-700">- R$ ${fmtNum(v)}</td><td class="p-2.5 text-right font-bold text-emerald-700">R$ ${fmtNum(d - v)}</td><td class="p-2.5"><button onclick="removeWorker('${w.id}')" class="text-rose-600">X</button></td></tr>`;
+            }).join('');
         }
-      });
-
-      fixosEl.innerHTML = fixosHtml.length ? fixosHtml.join('') : '<p class="text-xs text-slate-400">Nenhum funcionário fixo cadastrado.</p>';
-      diaristasEl.innerHTML = diaristasHtml.length ? diaristasHtml.join('') : '<p class="text-xs text-slate-400">Nenhum diarista cadastrado.</p>';
-      document.getElementById('totalFixosBadge').textContent = 'R$ ' + centsToStr(totalFixosCents);
-      document.getElementById('totalDiaristasBadge').textContent = 'R$ ' + centsToStr(totalDiaristasCents);
-    }
-
-    // --- Colunas & Títulos ---
-    function openColumnsModal() {
-      const list = document.getElementById('columnsEditorList');
-      list.innerHTML = state.colTitles.map((t, i) => `
-        <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-          <span class="text-xs font-bold text-slate-500 w-5">${i + 1}</span>
-          <input type="text" value="${escapeHtml(t)}" oninput="updateColFromModal(${i}, this.value, null)" class="flex-1 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold" />
-          <input type="number" min="42" max="400" value="${state.colWidths[i]}" oninput="updateColFromModal(${i}, null, this.value)" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-xs text-center" />
-        </div>
-      `).join('');
-      document.getElementById('columnsModal').classList.remove('hidden');
-    }
-
-    function updateColFromModal(idx, title, width) {
-      if (title !== null) state.colTitles[idx] = title;
-      if (width !== null) state.colWidths[idx] = Math.max(42, Math.min(400, parseInt(width, 10) || DEFAULT_WIDTHS[idx]));
-      saveState();
-      renderHeader();
-    }
-
-    function resetColumnsDefaults() {
-      state.colTitles = [...DEFAULT_TITLES];
-      state.colWidths = [...DEFAULT_WIDTHS];
-      saveState();
-      renderHeader();
-      openColumnsModal();
-    }
-
-    function closeColumnsModal() {
-      document.getElementById('columnsModal').classList.add('hidden');
-    }
-
-    function closeQuickTitleModal() {
-      document.getElementById('editTitleModal').classList.add('hidden');
-      quickEditColIdx = null;
-    }
-
-    function confirmQuickTitle() {
-      if (quickEditColIdx !== null) {
-        const val = document.getElementById('quickTitleInput').value.trim();
-        if (val) {
-          state.colTitles[quickEditColIdx] = val;
-          saveState();
-          renderHeader();
+        function openDriveModal() { document.getElementById('googleClientIdInput').value = appState.googleClientId || ''; document.getElementById('driveModal').classList.replace('hidden', 'flex'); }
+        function closeDriveModal() { document.getElementById('driveModal').classList.replace('flex', 'hidden'); }
+        function connectGoogleDrive() {
+            const cid = document.getElementById('googleClientIdInput').value.trim(); if (!cid) return;
+            appState.googleClientId = cid; saveData(true);
+            googleTokenClient = google.accounts.oauth2.initTokenClient({ client_id: cid, scope: 'https://www.googleapis.com/auth/drive.file', callback: (res) => { if (res && res.access_token) { googleAccessToken = res.access_token; syncToGoogleDrive(true); } } });
+            googleTokenClient.requestAccessToken({ prompt: 'consent' });
         }
-      }
-      closeQuickTitleModal();
-    }
-
-    // --- Meses, Histórico e Navegação ---
-    function updateMonthSelector() {
-      const sel = document.getElementById('monthSelector');
-      const keys = Object.keys(state.sheets).sort().reverse();
-      sel.innerHTML = keys.map(ym => `<option value="${ym}" ${ym === state.activeYM ? 'selected' : ''}>${ym}</option>`).join('');
-      document.getElementById('activeMonthLabel').textContent = 'Mês ativo: ' + state.activeYM;
-    }
-
-    function selectMonth(ym) {
-      state.activeYM = ym;
-      ensureMonth(ym);
-      saveState();
-      updateMonthSelector();
-      renderSheet();
-      if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
-    }
-
-    function openNewMonthModal() {
-      const [y, m] = state.activeYM.split('-').map(Number);
-      const nextDate = new Date(y, m, 1);
-      document.getElementById('newMonthInput').value = nextDate.toISOString().slice(0, 7);
-      document.getElementById('newMonthModal').classList.remove('hidden');
-    }
-
-    function closeNewMonthModal() {
-      document.getElementById('newMonthModal').classList.add('hidden');
-    }
-
-    function createOrSwitchMonth() {
-      const ym = document.getElementById('newMonthInput').value;
-      if (!ym) return;
-      ensureMonth(ym);
-      state.activeYM = ym;
-      saveState();
-      updateMonthSelector();
-      renderSheet();
-      if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
-      closeNewMonthModal();
-      showToast('Mês ' + ym + ' aberto!');
-    }
-
-    function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('-translate-x-full');
-      document.getElementById('sidebarOverlay').classList.toggle('hidden');
-    }
-
-    function switchView(view) {
-      document.getElementById('viewSheet').classList.toggle('hidden', view !== 'sheet');
-      document.getElementById('viewSummary').classList.toggle('hidden', view !== 'summary');
-      document.getElementById('viewHistory').classList.toggle('hidden', view !== 'history');
-
-      document.getElementById('navBtnSheet').className = 'w-full text-left px-3 py-2.5 rounded-lg ' + (view === 'sheet' ? 'bg-emerald-700 font-semibold' : 'hover:bg-slate-800');
-      document.getElementById('navBtnSummary').className = 'w-full text-left px-3 py-2.5 rounded-lg ' + (view === 'summary' ? 'bg-emerald-700 font-semibold' : 'hover:bg-slate-800');
-      document.getElementById('navBtnHistory').className = 'w-full text-left px-3 py-2.5 rounded-lg ' + (view === 'history' ? 'bg-emerald-700 font-semibold' : 'hover:bg-slate-800');
-
-      if (view === 'summary') renderSummaryView();
-      if (view === 'history') renderHistory();
-    }
-
-    function renderHistory() {
-      const list = document.getElementById('historyList');
-      const keys = Object.keys(state.sheets).sort().reverse();
-      list.innerHTML = keys.map(ym => {
-        const { totals } = computeMonthRows(ym);
-        return `
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between gap-2">
-            <div>
-              <p class="font-bold text-base text-slate-900">${ym}</p>
-              <p class="text-xs text-emerald-700 font-semibold">Mov: R$ ${centsToStr(totals.finalTotalMovCents)} • Desp: R$ ${centsToStr(totals.sumDespCents)}</p>
-              <p class="text-xs font-bold ${totals.finalSaldoCents < 0 ? 'text-rose-600' : 'text-slate-700'}">Saldo: R$ ${centsToStr(totals.finalSaldoCents)}</p>
-            </div>
-            <div class="flex flex-col gap-1.5">
-              <button onclick="selectMonth('${ym}'); switchView('sheet');" class="px-3 py-1.5 bg-emerald-700 text-white rounded-lg text-xs font-bold">Planilha</button>
-              <button onclick="selectMonth('${ym}'); switchView('summary');" class="px-3 py-1.5 bg-sky-600 text-white rounded-lg text-xs font-bold">Resumo</button>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function changeSize(delta) {
-      state.sizeIndex = Math.max(0, Math.min(2, state.sizeIndex + delta));
-      applySize();
-      saveState();
-    }
-
-    function applySize() {
-      document.body.classList.remove('sz-0', 'sz-1', 'sz-2');
-      document.body.classList.add('sz-' + state.sizeIndex);
-      document.getElementById('sizeBadge').textContent = ['P', 'M', 'G'][state.sizeIndex];
-    }
-
-    // --- Exportação CSV e JSON ---
-    function exportCSV() {
-      const { rows, totals } = computeMonthRows(state.activeYM);
-      const sep = ';';
-      const lines = [state.colTitles.join(sep)];
-      rows.forEach(r => {
-        const expText = r.expenses.length
-          ? r.expenses.map(e => `${e.label} (${centsToStr(e.amountCents)})`).join(' | ')
-          : (r.hasManualDesp ? 'Ajuste manual' : '');
-        lines.push([
-          r.day,
-          centsToStr(r.movCents),
-          centsToStr(r.totalMovCents),
-          `"${expText.replace(/"/g, '""')}"`,
-          centsToStr(r.totalDespCents),
-          centsToStr(r.saldoCents),
-          r.car,
-          r.totalCar,
-          centsToStr(r.cartoesCents),
-          centsToStr(r.totalCartoesCents)
-        ].join(sep));
-      });
-      lines.push([
-        'TOTAL',
-        centsToStr(totals.sumMovCents),
-        centsToStr(totals.finalTotalMovCents),
-        '',
-        centsToStr(totals.sumDespCents),
-        centsToStr(totals.finalSaldoCents),
-        totals.sumCar,
-        totals.finalTotalCar,
-        centsToStr(totals.sumCartoesCents),
-        centsToStr(totals.finalTotalCartoesCents)
-      ].join(sep));
-
-      const blob = new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `livro_caixa_${state.activeYM}.csv`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function exportJsonBackup() {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `backup_livro_caixa_${state.activeYM}.json`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }
-
-    function importJsonBackup(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        try {
-          const data = JSON.parse(e.target.result);
-          if (!data || !data.sheets) throw new Error('Arquivo inválido');
-          sanitizeAndMergeState(data);
-          saveState();
-          applySize();
-          updateMonthSelector();
-          renderHeader();
-          renderSheet();
-          if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
-          if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistory();
-          showToast('Backup restaurado com sucesso!');
-        } catch (err) {
-          showToast('Erro ao ler arquivo JSON.');
-        } finally {
-          event.target.value = '';
+        async function syncToGoogleDrive() {
+            if (!googleAccessToken) return;
+            const payload = JSON.stringify({ activeYM, sheets, workers, sizeIndex, colWidths });
+            const q = encodeURIComponent("name='backup_lava_rapido.json' and trashed=false");
+            const search = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}`, { headers: { Authorization: `Bearer ${googleAccessToken}` } })).json();
+            const id = search.files && search.files[0] ? search.files[0].id : null;
+            const boundary = '-------lava_rapido';
+            const body = `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({ name: 'backup_lava_rapido.json' })}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${boundary}--`;
+            await fetch(id ? `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=multipart` : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', { method: id ? 'PATCH' : 'POST', headers: { Authorization: `Bearer ${googleAccessToken}`, 'Content-Type': `multipart/related; boundary=${boundary}` }, body });
         }
-      };
-      reader.readAsText(file);
-    }
-
-    // --- Google Apps Script ---
-    function openDriveModal() {
-      document.getElementById('appsScriptUrlInput').value = state.scriptUrl || '';
-      document.getElementById('driveModal').classList.remove('hidden');
-    }
-
-    function closeDriveModal() {
-      document.getElementById('driveModal').classList.add('hidden');
-    }
-
-    function copyAppsScriptCode() {
-      const ta = document.getElementById('appsScriptSnippet');
-      copyTextSafe(ta.value);
-      showToast('Código Apps Script copiado!');
-    }
-
-    function updateDriveDot(status) {
-      const dot = document.getElementById('driveDot');
-      if (status === 'ok') dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-      else if (status === 'err') dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-      else if (state.scriptUrl) dot.className = 'w-2 h-2 rounded-full bg-sky-400';
-      else dot.className = 'w-2 h-2 rounded-full bg-amber-400';
-    }
-
-    async function saveAndSyncScript() {
-      const url = document.getElementById('appsScriptUrlInput').value.trim();
-      if (!url || !url.includes('script.google.com') || !url.endsWith('/exec')) {
-        showToast('Cole uma URL válida terminada em /exec');
-        return;
-      }
-      state.scriptUrl = url;
-      saveState(true);
-      await pushToAppsScript(false);
-    }
-
-    async function pushToAppsScript(silent) {
-      if (!state.scriptUrl || isSyncing) return;
-      isSyncing = true;
-      try {
-        const res = await fetch(state.scriptUrl, {
-          method: 'POST',
-          redirect: 'follow',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(state)
-        });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        updateDriveDot('ok');
-        if (!silent) showToast('Backup salvo no Google Drive!');
-      } catch (e) {
-        updateDriveDot('err');
-        if (!silent) showToast('Erro de rede/permissão no Apps Script.');
-      } finally {
-        isSyncing = false;
-      }
-    }
-
-    async function restoreFromAppsScript() {
-      const url = document.getElementById('appsScriptUrlInput').value.trim() || state.scriptUrl;
-      if (!url) {
-        showToast('Informe a URL do App da Web.');
-        return;
-      }
-      try {
-        const res = await fetch(url, { redirect: 'follow' });
-        const data = await res.json();
-        if (data && data.sheets && Object.keys(data.sheets).length) {
-          sanitizeAndMergeState({ ...data, scriptUrl: url });
-          saveState(true);
-          applySize();
-          updateMonthSelector();
-          renderHeader();
-          renderSheet();
-          if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
-          if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistory();
-          updateDriveDot('ok');
-          showToast('Dados restaurados do Google Drive!');
-        } else {
-          showToast('Nenhum backup encontrado no arquivo do Drive.');
+        async function restoreFromGoogleDrive() {
+            if (!googleAccessToken) return;
+            const q = encodeURIComponent("name='backup_lava_rapido.json' and trashed=false");
+            const search = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}`, { headers: { Authorization: `Bearer ${googleAccessToken}` } })).json();
+            if (!search.files || !search.files[0]) return;
+            const data = await (await fetch(`https://www.googleapis.com/drive/v3/files/${search.files[0].id}?alt=media`, { headers: { Authorization: `Bearer ${googleAccessToken}` } })).json();
+            sheets = data.sheets; activeYM = data.activeYM; workers = data.workers || []; saveData(true); renderSheet();
         }
-      } catch (e) {
-        updateDriveDot('err');
-        showToast('Erro ao ler dados do Apps Script.');
-      }
-    }
-
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') {
-        const active = document.activeElement;
-        if (active && active.classList && active.classList.contains('cell-input')) {
-          commitCellInput(active);
-        } else {
-          saveState(true);
+        function downloadJsonBackup() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ activeYM, sheets, workers })], { type: 'application/json' })); a.download = 'backup_lava_rapido.json'; a.click(); }
+        function importJsonBackup(e) { const f = e.target.files[0]; if (!f) return; const r = new FileReader(); r.onload = (ev) => { const d = JSON.parse(ev.target.result); sheets = d.sheets; activeYM = d.activeYM; workers = d.workers || []; saveData(true); renderSheet(); }; r.readAsText(f); }
+        function exportCSV() {
+            const { computed } = calculateMonthSummary(sheets[activeYM]);
+            let csv = 'Dia;Mov.;Total Mov.;Total Desp.;Saldo;Car;Total Car;Cartoes;Total Cartoes\n' + computed.map(r => `${r.day};${fmtNum(r.movVal)};${fmtNum(r.dispTotalMov)};${fmtNum(r.despVal)};${fmtNum(r.saldoVal)};${fmtInt(r.carVal)};${fmtInt(r.dispTotalCar)};${fmtNum(r.cartoesVal)};${fmtNum(r.dispTotalCartoes)}`).join('\n');
+            const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(["\uFEFF" + csv], { type: 'text/csv;charset=utf-8;' })); a.download = `planilha_${activeYM}.csv`; a.click();
         }
-      }
-    });
-
-    // Inicialização
-    loadState();
-    applySize();
-    updateDriveDot();
-    updateMonthSelector();
-    renderHeader();
-    bindTableDelegation();
-    renderSheet();
-
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-  </script>
+        window.onload = function() { applyColWidths(); applyCellSize(); initColumnResizers(); renderSheet(); if (typeof lucide !== 'undefined') lucide.createIcons(); };
+    </script>
 </body>
 </html>
