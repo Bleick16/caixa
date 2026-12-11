@@ -45,7 +45,7 @@
             <div class="flex items-center gap-2.5">
                 <img src="./icon-192.png" alt="Livro Caixa" class="w-9 h-9 rounded-xl border border-amber-400/50">
                 <div>
-                    <h2 class="font-extrabold text-sm tracking-tight">Planilha Lava-Rápido <span class="text-[10px] font-mono-num bg-amber-500/20 text-amber-300 border border-amber-400/30 px-1.5 py-0.5 rounded ml-1">v2.4</span></h2>
+                    <h2 class="font-extrabold text-sm tracking-tight">Planilha Lava-Rápido <span class="text-[10px] font-mono-num bg-amber-500/20 text-amber-300 border border-amber-400/30 px-1.5 py-0.5 rounded ml-1">v2.6</span></h2>
                     <p class="text-[11px] text-emerald-200">Controle por Folha Mensal</p>
                 </div>
             </div>
@@ -58,7 +58,7 @@
             <div class="pt-4 pb-1 px-3"><p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Ações da Planilha</p></div>
             <button onclick="toggleSidebar(false); openNextMonthModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-emerald-300 hover:bg-slate-800 transition"><i data-lucide="calendar-plus" class="w-4 h-4"></i><span>Abrir Próximo Mês</span></button>
             <button onclick="toggleSidebar(false); openWorkersModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-amber-300 hover:bg-slate-800 transition"><i data-lucide="users" class="w-4 h-4"></i><span>Acerto Equipe & Vales</span></button>
-            <button onclick="toggleSidebar(false); openDriveModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-sky-300 hover:bg-slate-800 transition"><i data-lucide="cloud" class="w-4 h-4"></i><span>Backup Google Drive</span></button>
+            <button onclick="toggleSidebar(false); openDriveModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-sky-300 hover:bg-slate-800 transition"><i data-lucide="cloud" class="w-4 h-4"></i><span>Apps Script • Google Drive</span></button>
             <button onclick="toggleSidebar(false); exportCSV();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-semibold text-slate-300 hover:bg-slate-800 transition"><i data-lucide="download" class="w-4 h-4"></i><span>Baixar Folha (Excel/CSV)</span></button>
         </nav>
     </aside>
@@ -71,14 +71,14 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="font-bold text-sm sm:text-base tracking-tight leading-none">Planilha Lava-Rápido</h1>
-                        <span class="bg-amber-500/20 text-amber-200 border border-amber-400/40 text-[10px] font-mono-num font-bold px-1.5 py-0.5 rounded">v2.4</span>
+                        <span class="bg-amber-500/20 text-amber-200 border border-amber-400/40 text-[10px] font-mono-num font-bold px-1.5 py-0.5 rounded">v2.6</span>
                         <button onclick="switchView('history')" class="bg-emerald-950/70 hover:bg-emerald-950 text-emerald-200 text-[10px] px-2 py-0.5 rounded-md font-semibold flex items-center gap-1 transition"><i data-lucide="history" class="w-3 h-3"></i> Histórico</button>
                     </div>
                     <p class="text-[11px] text-emerald-200 hidden sm:block mt-0.5">Segure em cima de qualquer título de coluna para renomear</p>
                 </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                <button onclick="openDriveModal()" class="bg-emerald-900/90 hover:bg-emerald-950 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 border border-emerald-700 transition"><i data-lucide="cloud" class="w-3.5 h-3.5 text-sky-300"></i><span class="hidden md:inline">Google Drive</span><span id="driveStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span></button>
+                <button onclick="openDriveModal()" class="bg-emerald-900/90 hover:bg-emerald-950 text-white font-semibold px-2.5 py-1.5 rounded-lg text-xs flex items-center gap-1.5 border border-emerald-700 transition"><i data-lucide="cloud" class="w-3.5 h-3.5 text-sky-300"></i><span class="hidden md:inline">Apps Script</span><span id="driveStatusDot" class="w-2 h-2 rounded-full bg-slate-400"></span></button>
                 <div class="flex items-center bg-emerald-900/80 border border-emerald-700 rounded-lg p-0.5">
                     <button onclick="changeCellSize(-1)" class="px-2 py-1 hover:bg-emerald-700 rounded-md text-xs font-bold flex items-center gap-0.5 transition"><i data-lucide="zoom-out" class="w-3.5 h-3.5"></i></button>
                     <span id="sizeLabel" class="px-1.5 text-[10px] font-mono-num text-emerald-200 font-bold">M</span>
@@ -201,19 +201,55 @@
     </div>
 
     <div id="driveModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
-        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden flex flex-col max-h-[92vh]">
-            <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between"><h3 class="font-bold text-sm">Backup Automático • Google Drive</h3><button onclick="closeDriveModal()" class="p-1 hover:bg-slate-800 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden flex flex-col max-h-[92vh]">
+            <div class="bg-slate-900 text-white px-4 py-3.5 flex items-center justify-between"><h3 class="font-bold text-sm">Google Apps Script • Backup no Google Drive</h3><button onclick="closeDriveModal()" class="p-1 hover:bg-slate-800 rounded-lg"><i data-lucide="x" class="w-5 h-5"></i></button></div>
             <div class="p-4 overflow-y-auto space-y-4">
                 <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 flex items-center justify-between">
-                    <div><span id="driveModalStatusText" class="text-xs font-extrabold text-slate-700 block">Desconectado</span><span id="driveLastSyncText" class="text-[11px] text-slate-500 block">Nenhum envio realizado</span></div>
+                    <div><span id="driveModalStatusText" class="text-xs font-extrabold text-slate-700 block">Não configurado</span><span id="driveLastSyncText" class="text-[11px] text-slate-500 block">Salva direto no Google Drive (sem Planilhas)</span></div>
                     <span id="driveModalBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700">Offline</span>
                 </div>
-                <div><label class="block text-xs font-bold text-slate-700 mb-1">Google OAuth Client ID</label><input type="text" id="googleClientIdInput" placeholder="123456789-abc.apps.googleusercontent.com" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono-num"></div>
-                <button onclick="connectGoogleDrive()" id="btnConnectDrive" class="w-full py-2.5 bg-sky-600 text-white font-bold rounded-xl text-xs">Conectar Conta Google & Ativar Auto-Backup</button>
-                <div id="driveConnectedActions" class="hidden grid-cols-2 gap-2">
-                    <button onclick="syncToGoogleDrive(true)" class="py-2.5 bg-emerald-600 text-white font-bold rounded-xl text-xs">Salvar Agora</button>
-                    <button onclick="restoreFromGoogleDrive()" class="py-2.5 bg-amber-500 text-slate-950 font-bold rounded-xl text-xs">Restaurar</button>
+
+                <!-- Passo 1: Copiar Código Apps Script -->
+                <div class="bg-emerald-50/70 border border-emerald-200 rounded-xl p-3 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-extrabold text-emerald-950">1. Código Google Apps Script (Google Drive)</span>
+                        <button onclick="copyAppsScriptCode()" class="px-2.5 py-1 bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-lg text-[11px] transition">Copiar Código</button>
+                    </div>
+                    <p class="text-[11px] text-emerald-900 leading-relaxed">
+                        Acesse <strong>script.google.com</strong> &rarr; clique em <strong>Novo projeto</strong> &rarr; apague tudo, cole o código copiado, clique em <strong>Implantar &rarr; Nova implantação &rarr; App da Web</strong> (Acesso: <em>Qualquer pessoa</em>) e copie a URL gerada.
+                    </p>
+                    <textarea id="appsScriptCodeBox" readonly rows="5" class="w-full p-2 bg-slate-900 text-emerald-300 font-mono-num text-[10px] rounded-lg border border-slate-700 outline-none">function getBackupFile_() {
+  var fileName = 'backup_livro_caixa.json';
+  var files = DriveApp.getFilesByName(fileName);
+  if (files.hasNext()) return files.next();
+  return DriveApp.createFile(fileName, '{}', MimeType.PLAIN_TEXT);
+}
+
+function doPost(e) {
+  var file = getBackupFile_();
+  file.setContent(e.postData.contents);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var file = getBackupFile_();
+  var content = file.getBlob().getDataAsString() || '{}';
+  return ContentService.createTextOutput(content).setMimeType(ContentService.MimeType.JSON);
+}</textarea>
                 </div>
+
+                <!-- Passo 2: Colar URL Web App -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-slate-700">2. URL do App da Web (Apps Script)</label>
+                    <input type="url" id="appsScriptUrlInput" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono-num">
+                    <button onclick="saveAppsScriptUrl()" class="w-full py-2.5 bg-sky-600 hover:bg-sky-700 text-white font-bold rounded-xl text-xs transition">Conectar & Sincronizar Agora</button>
+                </div>
+
+                <div id="driveConnectedActions" class="hidden grid-cols-2 gap-2">
+                    <button onclick="syncToAppsScript(true)" class="py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs">Enviar p/ Drive</button>
+                    <button onclick="restoreFromAppsScript()" class="py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold rounded-xl text-xs">Baixar do Drive</button>
+                </div>
+
                 <div class="pt-3 border-t grid grid-cols-2 gap-2">
                     <button onclick="downloadJsonBackup()" class="py-2 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs">Baixar JSON</button>
                     <label class="py-2 bg-slate-100 text-slate-700 font-bold rounded-xl text-xs text-center cursor-pointer">Restaurar JSON<input type="file" accept=".json" onchange="importJsonBackup(event)" class="hidden"></label>
@@ -268,21 +304,22 @@
         try { appState = JSON.parse(localStorage.getItem(STORAGE_KEY)); } catch (e) { appState = null; }
         if (!appState || !appState.sheets) {
             const initialYM = getCurrentYearMonth();
-            appState = { activeYM: initialYM, sheets: { [initialYM]: createEmptyMonthRows() }, workers: [{ id: 'w1', name: 'Carlos Silva' }], sizeIndex: 2, colWidths: [...DEFAULT_COL_WIDTHS], colTitles: [...DEFAULT_COL_TITLES], googleClientId: '' };
+            appState = { activeYM: initialYM, sheets: { [initialYM]: createEmptyMonthRows() }, workers: [{ id: 'w1', name: 'Carlos Silva' }], sizeIndex: 2, colWidths: [...DEFAULT_COL_WIDTHS], colTitles: [...DEFAULT_COL_TITLES], appsScriptUrl: '' };
         }
         let sheets = appState.sheets, activeYM = appState.activeYM || Object.keys(sheets)[0] || getCurrentYearMonth();
         if (!sheets[activeYM]) sheets[activeYM] = createEmptyMonthRows();
         let workers = appState.workers || [], sizeIndex = typeof appState.sizeIndex === 'number' ? appState.sizeIndex : 2;
         let colWidths = Array.isArray(appState.colWidths) && appState.colWidths.length === 10 ? appState.colWidths : [...DEFAULT_COL_WIDTHS];
         let colTitles = Array.isArray(appState.colTitles) && appState.colTitles.length === 10 ? appState.colTitles : [...DEFAULT_COL_TITLES];
-        let editingDayIndex = null, saveTimer = null, driveSyncTimer = null, googleAccessToken = null, googleTokenClient = null, sheetBuilt = false;
+        let appsScriptUrl = appState.appsScriptUrl || '';
+        let editingDayIndex = null, saveTimer = null, driveSyncTimer = null, sheetBuilt = false;
 
         function persistStorage() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {} }
         function saveData(immediate = false) {
-            appState = { activeYM, sheets, workers, sizeIndex, colWidths, colTitles, googleClientId: appState.googleClientId || '' };
+            appState = { activeYM, sheets, workers, sizeIndex, colWidths, colTitles, appsScriptUrl };
             if (immediate) { clearTimeout(saveTimer); persistStorage(); } else { clearTimeout(saveTimer); saveTimer = setTimeout(persistStorage, 250); }
             updateHistoryBadge();
-            if (googleAccessToken) { clearTimeout(driveSyncTimer); driveSyncTimer = setTimeout(() => syncToGoogleDrive(false), 2500); }
+            if (appsScriptUrl) { clearTimeout(driveSyncTimer); driveSyncTimer = setTimeout(() => syncToAppsScript(false), 2500); }
         }
         function fmtNum(val) { return Number(val || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
         function fmtInt(val) { return Number(val || 0).toLocaleString('pt-BR', { maximumFractionDigits: 0 }); }
@@ -520,64 +557,72 @@
             return true;
         }
         function updateDriveUI(statusText, badgeText, connected) {
-            const dot = document.getElementById('driveStatusDot'), st = document.getElementById('driveModalStatusText'), bg = document.getElementById('driveModalBadge'), btn = document.getElementById('btnConnectDrive'), act = document.getElementById('driveConnectedActions');
+            const dot = document.getElementById('driveStatusDot'), st = document.getElementById('driveModalStatusText'), bg = document.getElementById('driveModalBadge'), act = document.getElementById('driveConnectedActions');
             if (st) st.textContent = statusText;
             if (bg) { bg.textContent = badgeText; bg.className = connected ? 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 text-emerald-800' : 'px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-200 text-slate-700'; }
             if (dot) dot.className = connected ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-slate-400';
-            if (btn) btn.classList.toggle('hidden', connected);
             if (act) { act.classList.toggle('hidden', !connected); act.classList.toggle('grid', connected); }
         }
-        function openDriveModal() { document.getElementById('googleClientIdInput').value = appState.googleClientId || ''; document.getElementById('driveModal').classList.replace('hidden', 'flex'); }
-        function closeDriveModal() { document.getElementById('driveModal').classList.replace('flex', 'hidden'); }
-        function connectGoogleDrive() {
-            const cid = document.getElementById('googleClientIdInput').value.trim();
-            if (!cid) { showToast('Cole seu Google OAuth Client ID!'); return; }
-            appState.googleClientId = cid; saveData(true);
-            if (typeof google === 'undefined' || !google.accounts || !google.accounts.oauth2) { showToast('Aguarde carregar e tente novamente.'); return; }
-            googleTokenClient = google.accounts.oauth2.initTokenClient({
-                client_id: cid,
-                scope: 'https://www.googleapis.com/auth/drive.file',
-                callback: (res) => {
-                    if (res && res.access_token) {
-                        googleAccessToken = res.access_token;
-                        updateDriveUI('Conectado • Auto-Backup Ativo', 'Sincronizado', true);
-                        showToast('Google Drive conectado!');
-                        syncToGoogleDrive(true);
-                    }
-                }
-            });
-            googleTokenClient.requestAccessToken({ prompt: 'consent' });
+        function openDriveModal() {
+            document.getElementById('appsScriptUrlInput').value = appsScriptUrl || '';
+            if (appsScriptUrl) updateDriveUI('Apps Script Ativo • Auto-Sync', 'Conectado', true);
+            else updateDriveUI('Não configurado', 'Offline', false);
+            document.getElementById('driveModal').classList.replace('hidden', 'flex');
         }
-        async function syncToGoogleDrive(manual = false) {
-            if (!googleAccessToken) return;
+        function closeDriveModal() { document.getElementById('driveModal').classList.replace('flex', 'hidden'); }
+        function copyAppsScriptCode() {
+            const box = document.getElementById('appsScriptCodeBox');
+            box.select();
+            box.setSelectionRange(0, 99999);
+            try { document.execCommand('copy'); showToast('Código Apps Script copiado!'); } catch (e) { showToast('Selecione e copie o texto acima.'); }
+        }
+        function saveAppsScriptUrl() {
+            const url = document.getElementById('appsScriptUrlInput').value.trim();
+            if (!url || !url.startsWith('https://script.google.com/')) {
+                showToast('Cole uma URL válida do Google Apps Script!');
+                return;
+            }
+            appsScriptUrl = url;
+            saveData(true);
+            updateDriveUI('Apps Script Ativo • Sincronizando...', 'Conectado', true);
+            syncToAppsScript(true);
+        }
+        async function syncToAppsScript(manual = false) {
+            if (!appsScriptUrl) return;
             try {
-                updateDriveUI('Sincronizando...', 'Enviando', true);
+                updateDriveUI('Enviando para Google Drive...', 'Enviando', true);
                 const payload = JSON.stringify({ activeYM, sheets, workers, sizeIndex, colWidths, colTitles });
-                const q = encodeURIComponent("name='backup_lava_rapido.json' and trashed=false");
-                const search = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}`, { headers: { Authorization: `Bearer ${googleAccessToken}` } })).json();
-                const id = search.files && search.files[0] ? search.files[0].id : null;
-                const boundary = '-------lava_rapido';
-                const body = `--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify({ name: 'backup_lava_rapido.json' })}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${payload}\r\n--${boundary}--`;
-                const res = await fetch(id ? `https://www.googleapis.com/upload/drive/v3/files/${id}?uploadType=multipart` : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart', { method: id ? 'PATCH' : 'POST', headers: { Authorization: `Bearer ${googleAccessToken}`, 'Content-Type': `multipart/related; boundary=${boundary}` }, body });
-                if (!res.ok) throw new Error();
+                await fetch(appsScriptUrl, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                    body: payload
+                });
                 const last = document.getElementById('driveLastSyncText');
-                if (last) last.textContent = `Último backup: ${new Date().toLocaleTimeString('pt-BR')}`;
-                updateDriveUI('Conectado • Auto-Backup Ativo', 'Sincronizado', true);
-                if (manual) showToast('Salvo no Google Drive!');
+                if (last) last.textContent = `Último envio: ${new Date().toLocaleTimeString('pt-BR')}`;
+                updateDriveUI('Apps Script Ativo • Auto-Sync', 'Sincronizado', true);
+                if (manual) showToast('Backup salvo no Google Drive!');
             } catch (e) {
-                updateDriveUI('Erro na sincronização', 'Erro', false);
-                if (manual) showToast('Erro ao salvar no Drive.');
+                updateDriveUI('Erro ao enviar para Apps Script', 'Erro', true);
+                if (manual) showToast('Erro de conexão com o Apps Script.');
             }
         }
-        async function restoreFromGoogleDrive() {
-            if (!googleAccessToken) return;
+        async function restoreFromAppsScript() {
+            if (!appsScriptUrl) return;
             try {
-                const q = encodeURIComponent("name='backup_lava_rapido.json' and trashed=false");
-                const search = await (await fetch(`https://www.googleapis.com/drive/v3/files?q=${q}`, { headers: { Authorization: `Bearer ${googleAccessToken}` } })).json();
-                if (!search.files || !search.files[0]) { showToast('Backup não encontrado no Drive.'); return; }
-                const data = await (await fetch(`https://www.googleapis.com/drive/v3/files/${search.files[0].id}?alt=media`, { headers: { Authorization: `Bearer ${googleAccessToken}` } })).json();
-                if (applyRestoredPayload(data)) showToast('Restaurado do Google Drive!');
-            } catch (e) { showToast('Erro ao restaurar do Drive.'); }
+                updateDriveUI('Buscando backup no Drive...', 'Baixando', true);
+                const res = await fetch(appsScriptUrl);
+                const data = await res.json();
+                if (applyRestoredPayload(data)) {
+                    updateDriveUI('Apps Script Ativo • Restaurado', 'Sincronizado', true);
+                    showToast('Dados restaurados do Google Drive!');
+                } else {
+                    showToast('Nenhum backup encontrado no Drive ainda.');
+                }
+            } catch (e) {
+                updateDriveUI('Erro ao restaurar do Apps Script', 'Erro', true);
+                showToast('Erro ao ler dados. Verifique se o acesso está como "Qualquer pessoa".');
+            }
         }
         function downloadJsonBackup() {
             const url = URL.createObjectURL(new Blob([JSON.stringify({ activeYM, sheets, workers, sizeIndex, colWidths, colTitles }, null, 2)], { type: 'application/json' }));
@@ -609,7 +654,11 @@
             URL.revokeObjectURL(url); showToast('Planilha CSV exportada!');
         }
         window.addEventListener('beforeunload', () => saveData(true));
-        window.onload = function() { applyColWidths(); applyColTitles(); applyCellSize(); initColumnResizers(); initHeaderLongPress(); renderSheet(); if (typeof lucide !== 'undefined') lucide.createIcons(); };
+        window.onload = function() {
+            applyColWidths(); applyColTitles(); applyCellSize(); initColumnResizers(); initHeaderLongPress(); renderSheet();
+            if (appsScriptUrl) updateDriveUI('Apps Script Ativo • Auto-Sync', 'Conectado', true);
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        };
     </script>
 </body>
 </html>
