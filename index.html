@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#064e3b" />
-  <title>Livro Caixa — Lava-Rápido Cidão v5.8</title>
+  <title>Livro Caixa — Lava-Rápido Cidão v6.4</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -41,7 +41,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base leading-tight">Livro Caixa</h1>
-            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v5.8</span>
+            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v6.4</span>
           </div>
           <p id="activeMonthLabel" class="text-xs text-emerald-200"></p>
         </div>
@@ -199,7 +199,7 @@
   </section>
 
   <!-- Modal: Lançar Despesas / Vales / Diárias -->
-  <div id="expenseModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
+  <div id="expenseModal" onclick="if(event.target===this) closeExpenseModal()" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 id="expenseModalTitle" class="font-bold text-base text-slate-800">Despesas do Dia</h3>
@@ -227,12 +227,12 @@
 
         <div id="expCustomDescWrap" class="hidden">
           <label class="block text-xs font-bold text-slate-600 mb-1">Qual é a Despesa?</label>
-          <input id="expCustomDesc" type="text" placeholder="Ex: Energia, Água, Aluguel, Internet..." class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" />
+          <input id="expCustomDesc" type="text" placeholder="Ex: Energia, Água, Aluguel, Internet..." onkeydown="if(event.key==='Enter') document.getElementById('expAmount').focus()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" />
         </div>
 
         <div id="expNoteWrap">
           <label class="block text-xs font-bold text-slate-600 mb-1">Observação (opcional)</label>
-          <input id="expNote" type="text" placeholder="Detalhes..." class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" />
+          <input id="expNote" type="text" placeholder="Detalhes..." onkeydown="if(event.key==='Enter') document.getElementById('expAmount').focus()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm" />
         </div>
 
         <div>
@@ -256,7 +256,7 @@
   </div>
 
   <!-- Modal: Editar Títulos e Larguras das Colunas -->
-  <div id="columnsModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
+  <div id="columnsModal" onclick="if(event.target===this) closeColumnsModal()" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="font-bold text-base text-slate-800">Títulos e Larguras das Colunas</h3>
@@ -271,7 +271,7 @@
   </div>
 
   <!-- Modal: Edição Rápida ao Segurar no Título -->
-  <div id="editTitleModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+  <div id="editTitleModal" onclick="if(event.target===this) closeQuickTitleModal()" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3">
       <h3 class="font-bold text-base text-slate-800">Renomear Título da Coluna</h3>
       <input id="quickTitleInput" type="text" onkeydown="if(event.key==='Enter') confirmQuickTitle()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold" />
@@ -283,7 +283,7 @@
   </div>
 
   <!-- Modal: Novo Mês -->
-  <div id="newMonthModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+  <div id="newMonthModal" onclick="if(event.target===this) closeNewMonthModal()" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3">
       <h3 class="font-bold text-base text-slate-800">Abrir / Encerrar Mês</h3>
       <div>
@@ -298,7 +298,7 @@
   </div>
 
   <!-- Modal: Google Apps Script -->
-  <div id="driveModal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
+  <div id="driveModal" onclick="if(event.target===this) closeDriveModal()" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 class="font-bold text-base text-slate-800">Backup Direto no Google Drive (Apps Script)</h3>
@@ -358,9 +358,9 @@ function doGet(e) {
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg z-50 hidden"></div>
 
   <script>
-    const STORAGE_KEY = 'livro_caixa_cidao_v5_8';
+    const STORAGE_KEY = 'livro_caixa_cidao_v6_4';
     const LEGACY_KEYS = [
-      'livro_caixa_cidao_v5_7', 'livro_caixa_cidao_v5_6', 'livro_caixa_cidao_v5_5', 'livro_caixa_cidao_v5_4', 'livro_caixa_cidao_v5_3', 'livro_caixa_cidao_v5_2', 'livro_caixa_cidao_v5_1', 'livro_caixa_cidao_v5_0',
+      'livro_caixa_cidao_v6_3', 'livro_caixa_cidao_v6_2', 'livro_caixa_cidao_v6_1', 'livro_caixa_cidao_v6_0', 'livro_caixa_cidao_v5_9', 'livro_caixa_cidao_v5_8', 'livro_caixa_cidao_v5_7', 'livro_caixa_cidao_v5_6', 'livro_caixa_cidao_v5_5', 'livro_caixa_cidao_v5_4', 'livro_caixa_cidao_v5_3', 'livro_caixa_cidao_v5_2', 'livro_caixa_cidao_v5_1', 'livro_caixa_cidao_v5_0',
       'livro_caixa_cidao_v4_9', 'livro_caixa_cidao_v4_8', 'livro_caixa_cidao_v4_7', 'livro_caixa_cidao_v4_6',
       'livro_caixa_cidao_v4_5', 'livro_caixa_cidao_v4_4', 'livro_caixa_cidao_v4_3', 'livro_caixa_cidao_v4_2',
       'livro_caixa_cidao_v4_1', 'livro_caixa_cidao_v4_0', 'livro_caixa_cidao_v3_9', 'livro_caixa_cidao_v3_8',
@@ -383,6 +383,7 @@ function doGet(e) {
     let currentExpenseDay = null;
     let quickEditColIdx = null;
     let pendingDeleteMonth = null;
+    let skipFocusRestore = false;
     let syncTimer = null;
     let isSyncing = false;
 
@@ -705,8 +706,9 @@ function doGet(e) {
           e.preventDefault();
           const day = Number(e.target.dataset.day);
           const field = e.target.dataset.field;
-          e.target.dataset.initialVal = '__FORCE__';
+          skipFocusRestore = true;
           commitCellInput(e.target);
+          skipFocusRestore = false;
           if (day < 31) {
             const nextInp = tbody.querySelector(`input[data-day="${day + 1}"][data-field="${field}"]`);
             if (nextInp) nextInp.focus();
@@ -754,7 +756,7 @@ function doGet(e) {
         const totalDespCents = hasManualDesp ? Math.round(r.manualTotalDespCents) : itemsDespCents;
         sumDespCents += totalDespCents;
 
-        const saldoCents = accMovCents - totalDespCents;
+        const saldoCents = accMovCents - sumDespCents;
 
         const car = Math.round(r.car || 0);
         sumCar += car;
@@ -1094,7 +1096,7 @@ function doGet(e) {
         <td class="text-right px-2 text-indigo-400">${centsToStr(totals.finalTotalCartoesCents)}</td>
       `;
 
-      if (focusDay && focusField) {
+      if (!skipFocusRestore && focusDay && focusField) {
         const nextInp = tbody.querySelector(`input[data-day="${focusDay}"][data-field="${focusField}"]`);
         if (nextInp) nextInp.focus();
       }
@@ -1126,6 +1128,7 @@ function doGet(e) {
         row.manualTotalCartoesCents = raw === '' ? null : parseMoneyToCents(raw);
       }
 
+      inp.dataset.initialVal = inp.value;
       saveState();
       renderSheet();
     }
@@ -1144,6 +1147,10 @@ function doGet(e) {
     }
 
     function closeExpenseModal() {
+      const pendingVal = parseMoneyToCents(document.getElementById('expAmount').value);
+      if (pendingVal > 0 && currentExpenseDay) {
+        addExpenseItem();
+      }
       document.getElementById('expenseModal').classList.add('hidden');
       currentExpenseDay = null;
     }
@@ -1222,7 +1229,12 @@ function doGet(e) {
         }
         label = `${cat} (${workerName})${note ? ' - ' + note : ''}`;
       } else if (cat === 'Despesa') {
-        const custom = document.getElementById('expCustomDesc').value.trim() || 'Despesa';
+        const custom = document.getElementById('expCustomDesc').value.trim();
+        if (!custom) {
+          showToast('Especifique qual é a despesa (Ex: Energia, Água...).');
+          document.getElementById('expCustomDesc').focus();
+          return;
+        }
         label = `${custom}${note ? ' - ' + note : ''}`;
       } else {
         label = `${cat}${note ? ' - ' + note : ''}`;
@@ -1600,6 +1612,27 @@ function doGet(e) {
       document.getElementById('newMonthModal').classList.add('hidden');
     }
 
+    function toggleSidebar() {
+      document.getElementById('sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebarOverlay').classList.toggle('hidden');
+    }
+
+    function switchView(view) {
+      document.getElementById('viewSheet').classList.toggle('hidden', view !== 'sheet');
+      document.getElementById('viewSummary').classList.toggle('hidden', view !== 'summary');
+      document.getElementById('viewStaff').classList.toggle('hidden', view !== 'staff');
+      document.getElementById('viewHistory').classList.toggle('hidden', view !== 'history');
+
+      document.getElementById('navBtnSheet').className = 'w-full text-left px-3 py-2.5 rounded-lg ' + (view === 'sheet' ? 'bg-emerald-700 font-semibold' : 'hover:bg-slate-800');
+      document.getElementById('navBtnSummary').className = 'w-full text-left px-3 py-2.5 rounded-lg ' + (view === 'summary' ? 'bg-emerald-700 font-semibold' : 'hover:bg-slate-800');
+      document.getElementById('navBtnStaff').className = 'w-full text-left px-3 py-2.5 rounded-lg ' + (view === 'staff' ? 'bg-emerald-700 font-semibold' : 'hover:bg-slate-800');
+      document.getElementById('navBtnHistory').className = 'w-full text-left px-3 py-2.5 rounded-lg ' + (view === 'history' ? 'bg-emerald-700 font-semibold' : 'hover:bg-slate-800');
+
+      if (view === 'summary') renderSummaryView();
+      if (view === 'staff') renderStaffView();
+      if (view === 'history') renderHistory();
+    }
+
     function createOrSwitchMonth() {
       const ym = document.getElementById('newMonthInput').value;
       if (!ym) return;
@@ -1733,8 +1766,8 @@ function doGet(e) {
     }
 
     function applyImportedBackupData(data) {
-      if (!data || typeof data !== 'object' || !data.sheets || typeof data.sheets !== 'object') {
-        throw new Error('Formato de backup inválido');
+      if (!data || typeof data !== 'object' || !data.sheets || typeof data.sheets !== 'object' || Object.keys(data.sheets).length === 0) {
+        throw new Error('Formato de backup inválido ou vazio');
       }
       sanitizeAndMergeState(data);
       saveState(true);
@@ -1924,6 +1957,17 @@ function doGet(e) {
     });
 
     window.addEventListener('beforeunload', flushActiveInputAndSave);
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!document.getElementById('expenseModal').classList.contains('hidden')) closeExpenseModal();
+        if (!document.getElementById('columnsModal').classList.contains('hidden')) closeColumnsModal();
+        if (!document.getElementById('editTitleModal').classList.contains('hidden')) closeQuickTitleModal();
+        if (!document.getElementById('newMonthModal').classList.contains('hidden')) closeNewMonthModal();
+        if (!document.getElementById('driveModal').classList.contains('hidden')) closeDriveModal();
+        if (!document.getElementById('sidebar').classList.contains('-translate-x-full')) toggleSidebar();
+      }
+    });
 
     // Inicialização
     loadState();
