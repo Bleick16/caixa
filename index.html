@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#064e3b" />
-  <title>Livro Caixa — Lava-Rápido Cidão v4.5</title>
+  <title>Livro Caixa — Lava-Rápido Cidão v5.8</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -12,17 +12,24 @@
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; }
+    th, td { overflow: hidden; }
     th { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; position: relative; }
-    .th-input { user-select: text; -webkit-user-select: text; background: transparent; border: none; text-align: center; font-weight: 700; width: 100%; color: inherit; outline: none; }
+    .th-input { user-select: text; -webkit-user-select: text; background: transparent; border: none; text-align: center; font-weight: 700; width: 100%; min-width: 0; color: inherit; outline: none; }
     .th-input:focus { background: rgba(255,255,255,0.2); border-radius: 4px; }
-    .cell-input { width: 100%; background: transparent; border: none; text-align: right; font-variant-numeric: tabular-nums; outline: none; padding: 4px 6px; color: inherit; }
+    .cell-input { width: 100%; min-width: 0; background: transparent; border: none; text-align: right; font-variant-numeric: tabular-nums; outline: none; padding: 4px 6px; color: inherit; }
     .cell-input:focus { background: #ecfdf5; box-shadow: inset 0 0 0 2px #10b981; border-radius: 4px; }
-    .col-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 10; }
+    .col-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 14px; cursor: col-resize; z-index: 15; touch-action: none; }
+    .col-resizer:active, .col-resizer.resizing { background: rgba(52, 211, 153, 0.55); }
     .sz-0 td, .sz-0 th, .sz-0 input { font-size: 11px; padding-top: 3px; padding-bottom: 3px; }
     .sz-1 td, .sz-1 th, .sz-1 input { font-size: 13px; padding-top: 5px; padding-bottom: 5px; }
     .sz-2 td, .sz-2 th, .sz-2 input { font-size: 15px; padding-top: 7px; padding-bottom: 7px; }
     .sticky-col { position: sticky; left: 0; z-index: 5; background: inherit; }
     thead th.sticky-col { z-index: 20; }
+    @media print {
+      header, #sidebar, #sidebarOverlay, #toast, .no-print { display: none !important; }
+      body { background: #ffffff !important; padding: 0 !important; }
+      #viewSummary { max-width: 100% !important; padding: 0 !important; }
+    }
   </style>
 </head>
 <body class="sz-1 pb-20">
@@ -34,7 +41,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base leading-tight">Livro Caixa</h1>
-            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v4.5</span>
+            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v5.8</span>
           </div>
           <p id="activeMonthLabel" class="text-xs text-emerald-200"></p>
         </div>
@@ -76,7 +83,7 @@
       <button onclick="exportJsonBackup(); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800">💾 Baixar Backup JSON</button>
       <label class="block w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 cursor-pointer">
         📂 Restaurar Backup JSON
-        <input type="file" accept=".json" onchange="importJsonBackup(event); toggleSidebar();" class="hidden" />
+        <input type="file" accept=".json,application/json,text/plain,*/*" onchange="importJsonBackup(event); toggleSidebar();" class="hidden" />
       </label>
     </nav>
   </aside>
@@ -92,7 +99,8 @@
     </div>
 
     <div class="bg-white rounded-xl shadow border border-slate-300 overflow-x-auto">
-      <table id="mainTable" class="w-full border-collapse table-fixed">
+      <table id="mainTable" class="border-collapse table-fixed" style="width: max-content; min-width: 100%;">
+        <colgroup id="mainColGroup"></colgroup>
         <thead class="bg-emerald-900 text-white">
           <tr id="tableHeaderRow"></tr>
         </thead>
@@ -111,7 +119,8 @@
         <h2 class="text-lg font-bold text-slate-900">Resumo Mensal — <span id="summaryMonthTitle" class="text-emerald-700"></span></h2>
         <p class="text-xs text-slate-500">Consolidado automático de lucro, cartões, categorias de despesas e pagamentos por funcionário.</p>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-2 no-print">
+        <button onclick="window.print()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold shadow-sm">Imprimir / PDF</button>
         <button onclick="copySummaryWhatsApp()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold shadow-sm">Copiar p/ WhatsApp</button>
         <button onclick="switchView('sheet')" class="px-3 py-2 bg-slate-800 text-white rounded-lg text-xs font-bold">Voltar à Planilha</button>
       </div>
@@ -201,7 +210,8 @@
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Categoria</label>
           <select id="expCategory" onchange="onExpCategoryChange()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white">
-            <option value="Vale">Vale (Fixo ou Diarista)</option>
+            <option value="Vale">Vale (Funcionário Fixo)</option>
+            <option value="Comissão">Comissão (Funcionário Fixo)</option>
             <option value="Diária">Pagamento de Diária (Diarista)</option>
             <option value="Despesa">Despesas (Energia/Água/Aluguel...)</option>
             <option value="Produtos">Produtos / Limpeza</option>
@@ -294,7 +304,7 @@
         <h3 class="font-bold text-base text-slate-800">Backup Direto no Google Drive (Apps Script)</h3>
         <button onclick="closeDriveModal()" class="text-slate-500 text-xl px-2">✕</button>
       </div>
-      <p class="text-xs text-slate-600">Salva o arquivo <code>backup_livro_caixa.json</code> direto no seu Google Drive sem precisar de Planilha Google.</p>
+      <p class="text-xs text-slate-600">Salva o arquivo <code>backup_livro_caixa.json</code> direto no seu Google Drive. <a href="https://script.google.com" target="_blank" rel="noopener" class="text-emerald-700 font-bold underline">Abrir script.google.com ↗</a></p>
       <div>
         <div class="flex items-center justify-between mb-1">
           <span class="text-xs font-bold text-slate-700">1. Código para colar em script.google.com:</span>
@@ -324,6 +334,23 @@ function doGet(e) {
         <button onclick="saveAndSyncScript()" class="flex-1 bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">Salvar URL e Enviar Backup</button>
         <button onclick="restoreFromAppsScript()" class="flex-1 bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs">Restaurar do Google Drive</button>
       </div>
+      <p id="driveModalFeedback" class="text-xs font-semibold text-slate-700 bg-slate-100 p-2.5 rounded-xl hidden"></p>
+      <div class="border-t pt-3 space-y-2">
+        <p class="text-xs font-bold text-slate-700">Backup Manual (Arquivo ou Texto):</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="exportJsonBackup()" class="bg-slate-800 text-white font-bold py-2 rounded-xl text-xs">💾 Baixar .JSON</button>
+          <label class="bg-slate-200 text-slate-900 font-bold py-2 rounded-xl text-xs text-center cursor-pointer">
+            📂 Abrir .JSON
+            <input type="file" accept=".json,application/json,text/plain,*/*" onchange="importJsonBackup(event)" class="hidden" />
+          </label>
+          <button onclick="copyBackupText()" class="bg-amber-100 text-amber-900 font-bold py-2 rounded-xl text-xs">📋 Copiar Backup Texto</button>
+          <button onclick="togglePasteBackupBox()" class="bg-amber-100 text-amber-900 font-bold py-2 rounded-xl text-xs">📥 Colar Backup Texto</button>
+        </div>
+        <div id="pasteBackupBox" class="hidden space-y-2 pt-1">
+          <textarea id="pasteBackupInput" rows="3" placeholder="Cole aqui o texto do backup JSON..." class="w-full border border-slate-300 rounded-xl p-2 text-xs font-mono"></textarea>
+          <button onclick="restoreFromPastedText()" class="w-full bg-emerald-700 text-white font-bold py-2 rounded-xl text-xs">Confirmar Restauração do Texto</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -331,7 +358,15 @@ function doGet(e) {
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg z-50 hidden"></div>
 
   <script>
-    const STORAGE_KEY = 'livro_caixa_cidao_v4_5';
+    const STORAGE_KEY = 'livro_caixa_cidao_v5_8';
+    const LEGACY_KEYS = [
+      'livro_caixa_cidao_v5_7', 'livro_caixa_cidao_v5_6', 'livro_caixa_cidao_v5_5', 'livro_caixa_cidao_v5_4', 'livro_caixa_cidao_v5_3', 'livro_caixa_cidao_v5_2', 'livro_caixa_cidao_v5_1', 'livro_caixa_cidao_v5_0',
+      'livro_caixa_cidao_v4_9', 'livro_caixa_cidao_v4_8', 'livro_caixa_cidao_v4_7', 'livro_caixa_cidao_v4_6',
+      'livro_caixa_cidao_v4_5', 'livro_caixa_cidao_v4_4', 'livro_caixa_cidao_v4_3', 'livro_caixa_cidao_v4_2',
+      'livro_caixa_cidao_v4_1', 'livro_caixa_cidao_v4_0', 'livro_caixa_cidao_v3_9', 'livro_caixa_cidao_v3_8',
+      'livro_caixa_cidao_v3_7', 'livro_caixa_cidao_v3_6', 'livro_caixa_cidao_v3_5', 'livro_caixa_cidao_v3_4',
+      'livro_caixa_cidao_v3_3', 'livro_caixa_cidao_v3_2', 'livro_caixa_cidao_v3_1'
+    ];
     const DEFAULT_TITLES = ['Dia', 'Mov. (R$)', 'Total do Mov.', 'Desp. (Itens)', 'Total de Desp.', 'Saldo (R$)', 'Car', 'Total de Car', 'Cartões (R$)', 'Total de Cartões'];
     const DEFAULT_WIDTHS = [46, 92, 102, 165, 98, 102, 64, 82, 95, 105];
 
@@ -347,6 +382,7 @@ function doGet(e) {
 
     let currentExpenseDay = null;
     let quickEditColIdx = null;
+    let pendingDeleteMonth = null;
     let syncTimer = null;
     let isSyncing = false;
 
@@ -506,17 +542,177 @@ function doGet(e) {
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY)
-          || localStorage.getItem('livro_caixa_cidao_v4_4')
-          || localStorage.getItem('livro_caixa_cidao_v4_3')
-          || localStorage.getItem('livro_caixa_cidao_v4_2')
-          || localStorage.getItem('livro_caixa_cidao_v4_1')
-          || localStorage.getItem('livro_caixa_cidao_v4_0')
-          || localStorage.getItem('livro_caixa_cidao_v3_9')
-          || localStorage.getItem('livro_caixa_cidao_v3_8');
+        let raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          for (let i = 0; i < LEGACY_KEYS.length; i++) {
+            raw = localStorage.getItem(LEGACY_KEYS[i]);
+            if (raw) break;
+          }
+        }
         if (raw) sanitizeAndMergeState(JSON.parse(raw));
-      } catch (e) { console.error(e); }
+      } catch (e) {
+        console.error('Erro ao carregar dados:', e);
+      }
       ensureMonth(state.activeYM);
+    }
+
+    function syncTableTotalWidth() {
+      const table = document.getElementById('mainTable');
+      const colGroup = document.getElementById('mainColGroup');
+      if (!table || !colGroup) return;
+      const widths = state.colWidths.map(w => Math.max(42, Math.min(400, Number(w) || 80)));
+      const totalW = widths.reduce((acc, w) => acc + w, 0);
+      table.style.width = totalW + 'px';
+      colGroup.innerHTML = widths.map(w => `<col style="width: ${w}px;">`).join('');
+      const ths = document.querySelectorAll('#tableHeaderRow th');
+      ths.forEach((th, idx) => {
+        if (widths[idx]) th.style.width = widths[idx] + 'px';
+      });
+    }
+
+    function renderHeader() {
+      const tr = document.getElementById('tableHeaderRow');
+      tr.innerHTML = '';
+      state.colTitles.forEach((title, idx) => {
+        const th = document.createElement('th');
+        th.style.width = state.colWidths[idx] + 'px';
+        th.className = 'border-r border-emerald-800 px-1 py-2 text-center ' + (idx === 0 ? 'sticky-col bg-emerald-900' : '');
+
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.value = title;
+        inp.className = 'th-input';
+        inp.oninput = (e) => {
+          state.colTitles[idx] = e.target.value;
+          saveState();
+        };
+        inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); };
+
+        let pressTimer = null;
+        let startX = 0;
+        let startY = 0;
+        const startPress = (e) => {
+          if (e.target && e.target.classList && e.target.classList.contains('col-resizer')) return;
+          if (e.touches && e.touches[0]) {
+            startX = e.touches[0].clientX;
+            startY = e.touches[0].clientY;
+          }
+          pressTimer = setTimeout(() => {
+            quickEditColIdx = idx;
+            document.getElementById('quickTitleInput').value = state.colTitles[idx];
+            document.getElementById('editTitleModal').classList.remove('hidden');
+          }, 500);
+        };
+        const movePress = (e) => {
+          if (!pressTimer || !e.touches || !e.touches[0]) return;
+          if (Math.abs(e.touches[0].clientX - startX) > 8 || Math.abs(e.touches[0].clientY - startY) > 8) {
+            clearTimeout(pressTimer);
+            pressTimer = null;
+          }
+        };
+        const cancelPress = () => {
+          clearTimeout(pressTimer);
+          pressTimer = null;
+        };
+        th.addEventListener('touchstart', startPress, { passive: true });
+        th.addEventListener('touchmove', movePress, { passive: true });
+        th.addEventListener('touchend', cancelPress);
+        th.addEventListener('contextmenu', (e) => {
+          e.preventDefault();
+          quickEditColIdx = idx;
+          document.getElementById('quickTitleInput').value = state.colTitles[idx];
+          document.getElementById('editTitleModal').classList.remove('hidden');
+        });
+
+        const resizer = document.createElement('div');
+        resizer.className = 'col-resizer';
+        resizer.onmousedown = (e) => initResize(e, idx, th, resizer);
+        resizer.addEventListener('touchstart', (e) => initTouchResize(e, idx, th, resizer), { passive: false });
+
+        th.appendChild(inp);
+        th.appendChild(resizer);
+        tr.appendChild(th);
+      });
+      syncTableTotalWidth();
+    }
+
+    function initResize(e, idx, th, resizer) {
+      e.preventDefault();
+      e.stopPropagation();
+      const startX = e.clientX;
+      const startW = state.colWidths[idx];
+      if (resizer) resizer.classList.add('resizing');
+      const onMove = (ev) => {
+        const w = Math.max(42, Math.min(400, startW + (ev.clientX - startX)));
+        state.colWidths[idx] = w;
+        th.style.width = w + 'px';
+        syncTableTotalWidth();
+      };
+      const onUp = () => {
+        if (resizer) resizer.classList.remove('resizing');
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        saveState();
+      };
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    }
+
+    function initTouchResize(e, idx, th, resizer) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (!e.touches || !e.touches[0]) return;
+      const startX = e.touches[0].clientX;
+      const startW = state.colWidths[idx];
+      if (resizer) resizer.classList.add('resizing');
+      const onMove = (ev) => {
+        if (!ev.touches || !ev.touches[0]) return;
+        const w = Math.max(42, Math.min(400, startW + (ev.touches[0].clientX - startX)));
+        state.colWidths[idx] = w;
+        th.style.width = w + 'px';
+        syncTableTotalWidth();
+      };
+      const onEnd = () => {
+        if (resizer) resizer.classList.remove('resizing');
+        window.removeEventListener('touchmove', onMove);
+        window.removeEventListener('touchend', onEnd);
+        saveState();
+      };
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onEnd);
+    }
+
+    function bindTableDelegation() {
+      const tbody = document.getElementById('tableBody');
+      tbody.addEventListener('focusin', (e) => {
+        const inp = e.target;
+        if (!inp.classList.contains('cell-input')) return;
+        inp.dataset.initialVal = inp.value;
+        if (inp.value === '0,00' || inp.value === '0') inp.value = '';
+        else inp.select();
+      });
+      tbody.addEventListener('focusout', (e) => {
+        const inp = e.target;
+        if (!inp.classList.contains('cell-input')) return;
+        const currentVal = inp.value.trim();
+        const initialVal = (inp.dataset.initialVal || '').trim();
+        if (currentVal !== initialVal || currentVal === '') {
+          commitCellInput(inp);
+        }
+      });
+      tbody.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && e.target.classList.contains('cell-input')) {
+          e.preventDefault();
+          const day = Number(e.target.dataset.day);
+          const field = e.target.dataset.field;
+          e.target.dataset.initialVal = '__FORCE__';
+          commitCellInput(e.target);
+          if (day < 31) {
+            const nextInp = tbody.querySelector(`input[data-day="${day + 1}"][data-field="${field}"]`);
+            if (nextInp) nextInp.focus();
+          }
+        }
+      });
     }
 
     function saveState(skipCloud) {
@@ -610,6 +806,7 @@ function doGet(e) {
       const { rows, totals } = computeMonthRows(ym);
       const byCategory = {
         Vale: 0,
+        'Comissão': 0,
         'Diária': 0,
         Despesa: 0,
         Produtos: 0,
@@ -625,6 +822,7 @@ function doGet(e) {
           type: w.type,
           baseCents: Math.max(0, Math.round(Number(w.baseCents) || 0)),
           valeCents: 0,
+          comissaoCents: 0,
           diariaCents: 0,
           entries: []
         };
@@ -650,11 +848,13 @@ function doGet(e) {
                 type: exp.category === 'Diária' ? 'diarista' : 'fixo',
                 baseCents: 0,
                 valeCents: 0,
+                comissaoCents: 0,
                 diariaCents: 0,
                 entries: []
               };
             }
             if (exp.category === 'Vale') staffMap[exp.worker].valeCents += amt;
+            if (exp.category === 'Comissão') staffMap[exp.worker].comissaoCents += amt;
             if (exp.category === 'Diária') staffMap[exp.worker].diariaCents += amt;
             staffMap[exp.worker].entries.push({
               day: r.day,
@@ -667,7 +867,7 @@ function doGet(e) {
       });
 
       const staffList = Object.values(staffMap).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-      const totalStaffCents = staffList.reduce((acc, s) => acc + s.valeCents + s.diariaCents, 0);
+      const totalStaffCents = staffList.reduce((acc, s) => acc + s.valeCents + s.comissaoCents + s.diariaCents, 0);
       const movTotal = totals.finalTotalMovCents;
       const cardsTotal = totals.finalTotalCartoesCents;
       const cashPixCents = movTotal - cardsTotal;
@@ -700,7 +900,7 @@ function doGet(e) {
         <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-sm">
           <p class="text-[11px] font-bold uppercase text-rose-700">Total de Despesas</p>
           <p class="text-xl font-extrabold text-rose-700 mt-1">R$ ${centsToStr(totals.sumDespCents)}</p>
-          <p class="text-[11px] text-slate-500 mt-1">Vales + Diárias + Contas</p>
+          <p class="text-[11px] text-slate-500 mt-1">Vales + Comissões + Diárias + Contas</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border ${profitPositive ? 'border-emerald-400 bg-emerald-50/40' : 'border-rose-400 bg-rose-50/40'} shadow-sm">
           <p class="text-[11px] font-bold uppercase ${profitPositive ? 'text-emerald-800' : 'text-rose-800'}">Lucro Líquido do Mês</p>
@@ -735,6 +935,7 @@ function doGet(e) {
 
       const catRows = [
         { name: 'Vales (Funcionários Fixos)', val: byCategory.Vale, color: 'text-amber-700' },
+        { name: 'Comissões (Funcionários Fixos)', val: byCategory['Comissão'], color: 'text-emerald-700' },
         { name: 'Pagamentos de Diárias (Diaristas)', val: byCategory['Diária'], color: 'text-sky-700' },
         { name: 'Despesas (Energia / Água / Aluguel...)', val: byCategory.Despesa, color: 'text-rose-700' },
         { name: 'Produtos / Limpeza', val: byCategory.Produtos, color: 'text-purple-700' },
@@ -767,8 +968,8 @@ function doGet(e) {
       } else {
         staffContainer.innerHTML = staffList.map(s => {
           const isFixo = s.type === 'fixo';
-          const totalPerson = s.valeCents + s.diariaCents;
-          const remainingCents = s.baseCents > 0 ? (s.baseCents - s.valeCents) : null;
+          const totalPerson = s.valeCents + s.comissaoCents + s.diariaCents;
+          const remainingCents = (s.baseCents > 0 || s.comissaoCents > 0) ? (s.baseCents + s.comissaoCents - s.valeCents) : null;
           const badgeClass = isFixo ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800';
           const cardBorder = isFixo ? 'border-amber-200 bg-amber-50/30' : 'border-sky-200 bg-sky-50/30';
           const entriesHtml = s.entries.length
@@ -778,7 +979,7 @@ function doGet(e) {
                   <span class="font-bold text-slate-800">R$ ${centsToStr(e.amountCents)}</span>
                 </div>
               `).join('')
-            : '<p class="text-[11px] text-slate-400 italic">Sem retiradas ou diárias neste mês.</p>';
+            : '<p class="text-[11px] text-slate-400 italic">Sem retiradas, comissões ou diárias neste mês.</p>';
 
           return `
             <div class="p-3 rounded-xl border ${cardBorder} space-y-2">
@@ -789,10 +990,10 @@ function doGet(e) {
                 </div>
                 <span class="font-extrabold text-sm ${isFixo ? 'text-amber-800' : 'text-sky-800'}">R$ ${centsToStr(totalPerson)}</span>
               </div>
-              ${s.baseCents > 0 ? `
-                <div class="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-slate-200">
-                  <span class="text-slate-600">Salário Base: <strong>R$ ${centsToStr(s.baseCents)}</strong></span>
-                  <span class="${remainingCents < 0 ? 'text-rose-700' : 'text-emerald-700'} font-bold">Restante: R$ ${centsToStr(remainingCents)}</span>
+              ${remainingCents !== null ? `
+                <div class="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 flex-wrap gap-1">
+                  <span class="text-slate-600">Base: <strong>R$ ${centsToStr(s.baseCents)}</strong> • Comiss.: <strong class="text-emerald-700">+R$ ${centsToStr(s.comissaoCents)}</strong></span>
+                  <span class="${remainingCents < 0 ? 'text-rose-700' : 'text-emerald-700'} font-bold">Falta Receber: R$ ${centsToStr(remainingCents)}</span>
                 </div>
               ` : ''}
               <div class="bg-white rounded-lg p-2 border border-slate-100 max-h-36 overflow-y-auto">
@@ -822,6 +1023,7 @@ function doGet(e) {
         ``,
         `*DESPESAS POR CATEGORIA:*`,
         `• Vales (Fixos): R$ ${centsToStr(byCategory.Vale)}`,
+        `• Comissões (Fixos): R$ ${centsToStr(byCategory['Comissão'])}`,
         `• Diárias (Diaristas): R$ ${centsToStr(byCategory['Diária'])}`,
         `• Despesas Fixas: R$ ${centsToStr(byCategory.Despesa)}`,
         `• Produtos / Outros: R$ ${centsToStr(byCategory.Produtos + byCategory.Outros + byCategory['Ajuste Manual'])}`,
@@ -830,8 +1032,10 @@ function doGet(e) {
       ];
 
       staffList.forEach(s => {
-        const totalP = s.valeCents + s.diariaCents;
-        const restInfo = s.baseCents > 0 ? ` | Base: R$ ${centsToStr(s.baseCents)} | Restante: R$ ${centsToStr(s.baseCents - s.valeCents)}` : '';
+        const totalP = s.valeCents + s.comissaoCents + s.diariaCents;
+        const restInfo = (s.baseCents > 0 || s.comissaoCents > 0)
+          ? ` | Base: R$ ${centsToStr(s.baseCents)} | Comiss.: R$ ${centsToStr(s.comissaoCents)} | Falta: R$ ${centsToStr(s.baseCents + s.comissaoCents - s.valeCents)}`
+          : '';
         lines.push(`• *${s.name}* (${s.type === 'fixo' ? 'Fixo' : 'Diarista'}): R$ ${centsToStr(totalP)}${restInfo}`);
         s.entries.forEach(e => {
           lines.push(`   - Dia ${String(e.day).padStart(2, '0')}: ${e.label} — R$ ${centsToStr(e.amountCents)}`);
@@ -840,107 +1044,6 @@ function doGet(e) {
 
       copyTextSafe(lines.join('\n'));
       showToast('Resumo copiado! Cole no WhatsApp.');
-    }
-
-    function renderHeader() {
-      const tr = document.getElementById('tableHeaderRow');
-      tr.innerHTML = '';
-      state.colTitles.forEach((title, idx) => {
-        const th = document.createElement('th');
-        th.style.width = state.colWidths[idx] + 'px';
-        th.className = 'border-r border-emerald-800 px-1 py-2 text-center ' + (idx === 0 ? 'sticky-col bg-emerald-900' : '');
-
-        const inp = document.createElement('input');
-        inp.type = 'text';
-        inp.value = title;
-        inp.className = 'th-input';
-        inp.oninput = (e) => {
-          state.colTitles[idx] = e.target.value;
-          saveState();
-        };
-        inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); };
-
-        let pressTimer = null;
-        let startX = 0;
-        let startY = 0;
-        const startPress = (e) => {
-          if (e.touches && e.touches[0]) {
-            startX = e.touches[0].clientX;
-            startY = e.touches[0].clientY;
-          }
-          pressTimer = setTimeout(() => {
-            quickEditColIdx = idx;
-            document.getElementById('quickTitleInput').value = state.colTitles[idx];
-            document.getElementById('editTitleModal').classList.remove('hidden');
-          }, 500);
-        };
-        const movePress = (e) => {
-          if (!pressTimer || !e.touches || !e.touches[0]) return;
-          if (Math.abs(e.touches[0].clientX - startX) > 8 || Math.abs(e.touches[0].clientY - startY) > 8) {
-            clearTimeout(pressTimer);
-            pressTimer = null;
-          }
-        };
-        const cancelPress = () => {
-          clearTimeout(pressTimer);
-          pressTimer = null;
-        };
-        th.addEventListener('touchstart', startPress, { passive: true });
-        th.addEventListener('touchmove', movePress, { passive: true });
-        th.addEventListener('touchend', cancelPress);
-        th.addEventListener('contextmenu', (e) => {
-          e.preventDefault();
-          quickEditColIdx = idx;
-          document.getElementById('quickTitleInput').value = state.colTitles[idx];
-          document.getElementById('editTitleModal').classList.remove('hidden');
-        });
-
-        const resizer = document.createElement('div');
-        resizer.className = 'col-resizer';
-        resizer.onmousedown = (e) => initResize(e, idx, th);
-
-        th.appendChild(inp);
-        th.appendChild(resizer);
-        tr.appendChild(th);
-      });
-    }
-
-    function initResize(e, idx, th) {
-      e.stopPropagation();
-      const startX = e.clientX;
-      const startW = state.colWidths[idx];
-      const onMove = (ev) => {
-        const w = Math.max(42, Math.min(400, startW + (ev.clientX - startX)));
-        state.colWidths[idx] = w;
-        th.style.width = w + 'px';
-      };
-      const onUp = () => {
-        window.removeEventListener('mousemove', onMove);
-        window.removeEventListener('mouseup', onUp);
-        saveState();
-      };
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onUp);
-    }
-
-    function bindTableDelegation() {
-      const tbody = document.getElementById('tableBody');
-      tbody.addEventListener('focusin', (e) => {
-        const inp = e.target;
-        if (!inp.classList.contains('cell-input')) return;
-        if (inp.value === '0,00' || inp.value === '0') inp.value = '';
-        else inp.select();
-      });
-      tbody.addEventListener('change', (e) => {
-        if (e.target.classList.contains('cell-input')) commitCellInput(e.target);
-      });
-      tbody.addEventListener('focusout', (e) => {
-        const inp = e.target;
-        if (inp.classList.contains('cell-input') && inp.value.trim() === '') commitCellInput(inp);
-      });
-      tbody.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && e.target.classList.contains('cell-input')) e.target.blur();
-      });
     }
 
     function renderSheet() {
@@ -963,8 +1066,8 @@ function doGet(e) {
             <td class="border-r border-slate-200"><input data-day="${r.day}" data-field="mov" type="text" inputmode="decimal" value="${centsToStr(r.movCents)}" class="cell-input font-semibold ${r.movCents === 0 ? 'text-slate-400' : 'text-emerald-800'}" /></td>
             <td class="border-r border-slate-200 bg-emerald-50/50"><input data-day="${r.day}" data-field="totalMov" type="text" inputmode="decimal" value="${centsToStr(r.totalMovCents)}" class="cell-input font-bold ${r.totalMovCents === 0 ? 'text-slate-400' : 'text-emerald-950'}" /></td>
             <td class="border-r border-slate-200 px-1.5">
-              <div class="flex items-center justify-between gap-1">
-                <span class="truncate ${r.expenses.length || r.hasManualDesp ? 'text-slate-600' : 'text-slate-400'} text-[11px]" title="${safeExpSummary}">${safeExpSummary}</span>
+              <div class="flex items-center justify-between gap-1 min-w-0">
+                <span class="truncate min-w-0 ${r.expenses.length || r.hasManualDesp ? 'text-slate-600' : 'text-slate-400'} text-[11px]" title="${safeExpSummary}">${safeExpSummary}</span>
                 <button onclick="openExpenseModal(${r.day})" class="shrink-0 px-1.5 py-0.5 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded text-[11px]">+ Desp</button>
               </div>
             </td>
@@ -1052,18 +1155,15 @@ function doGet(e) {
       const sel = document.getElementById('expWorkerSelect');
       const newInp = document.getElementById('expNewWorkerInput');
 
-      if (cat === 'Vale' || cat === 'Diária') {
+      if (cat === 'Vale' || cat === 'Comissão' || cat === 'Diária') {
         workerWrap.classList.remove('hidden');
         customWrap.classList.add('hidden');
-        const filtered = (cat === 'Diária'
-          ? state.workers.filter(w => w.type === 'diarista')
-          : [...state.workers]
-        ).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-        const opts = filtered.map(w => {
-          const tag = w.type === 'diarista' ? ' (Diarista)' : ' (Fixo)';
-          return `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}${cat === 'Vale' ? tag : ''}</option>`;
-        });
-        opts.push(`<option value="__NEW__">+ Novo ${cat === 'Diária' ? 'diarista' : 'funcionário'}...</option>`);
+        const targetType = cat === 'Diária' ? 'diarista' : 'fixo';
+        const filtered = state.workers
+          .filter(w => w.type === targetType)
+          .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+        const opts = filtered.map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`);
+        opts.push(`<option value="__NEW__">+ Novo ${targetType === 'fixo' ? 'fixo' : 'diarista'}...</option>`);
         sel.innerHTML = opts.join('');
         onExpWorkerSelectChange();
       } else if (cat === 'Despesa') {
@@ -1101,7 +1201,7 @@ function doGet(e) {
       let workerName = '';
       const note = document.getElementById('expNote').value.trim();
 
-      if (cat === 'Vale' || cat === 'Diária') {
+      if (cat === 'Vale' || cat === 'Comissão' || cat === 'Diária') {
         const selVal = document.getElementById('expWorkerSelect').value;
         if (selVal === '__NEW__') {
           workerName = document.getElementById('expNewWorkerInput').value.trim();
@@ -1109,7 +1209,7 @@ function doGet(e) {
             showToast('Digite o nome do funcionário.');
             return;
           }
-          const targetType = cat === 'Vale' ? 'fixo' : 'diarista';
+          const targetType = cat === 'Diária' ? 'diarista' : 'fixo';
           if (!state.workers.some(w => w.name.toLowerCase() === workerName.toLowerCase())) {
             state.workers.push({ name: workerName, type: targetType, baseCents: 0 });
           }
@@ -1161,6 +1261,32 @@ function doGet(e) {
       if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
     }
 
+    function editExpenseItem(idx) {
+      if (!currentExpenseDay) return;
+      const sheet = ensureMonth(state.activeYM);
+      const row = sheet.days[currentExpenseDay];
+      const item = row.expenses[idx];
+      if (!item) return;
+
+      document.getElementById('expCategory').value = item.category || 'Despesa';
+      onExpCategoryChange();
+      if (item.worker) {
+        const sel = document.getElementById('expWorkerSelect');
+        if ([...sel.options].some(o => o.value === item.worker)) {
+          sel.value = item.worker;
+          onExpWorkerSelectChange();
+        }
+      }
+      document.getElementById('expAmount').value = centsToStr(item.amountCents);
+      row.expenses.splice(idx, 1);
+      row.manualTotalDespCents = null;
+      saveState();
+      renderExpenseDayItems();
+      renderSheet();
+      document.getElementById('expAmount').focus();
+      showToast('Item carregado acima para edição.');
+    }
+
     function renderExpenseDayItems() {
       if (!currentExpenseDay) return;
       const sheet = ensureMonth(state.activeYM);
@@ -1176,9 +1302,10 @@ function doGet(e) {
           return `
             <div class="flex items-center justify-between bg-slate-100 px-2.5 py-1.5 rounded-lg text-xs">
               <span class="font-medium text-slate-800 truncate pr-2">${escapeHtml(item.label)}</span>
-              <div class="flex items-center gap-2 shrink-0">
+              <div class="flex items-center gap-1.5 shrink-0">
                 <span class="font-bold text-rose-700">R$ ${centsToStr(item.amountCents)}</span>
-                <button onclick="removeExpenseItem(${idx})" class="text-rose-600 font-bold px-1.5">✕</button>
+                <button onclick="editExpenseItem(${idx})" title="Editar item" class="text-sky-700 font-bold px-1">✎</button>
+                <button onclick="removeExpenseItem(${idx})" title="Excluir item" class="text-rose-600 font-bold px-1">✕</button>
               </div>
             </div>
           `;
@@ -1253,6 +1380,7 @@ function doGet(e) {
       saveState();
       renderSheet();
       renderStaffView();
+      if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
       showToast('Nome atualizado em todo o histórico!');
     }
 
@@ -1283,6 +1411,7 @@ function doGet(e) {
 
       grid.innerHTML = state.workers.map((w, idx) => {
         let monthValesCents = 0;
+        let monthComissaoCents = 0;
         let monthDiariasCents = 0;
         let allTimeTotalCents = 0;
         const historyEntries = [];
@@ -1296,6 +1425,7 @@ function doGet(e) {
                 allTimeTotalCents += amt;
                 if (ym === state.activeYM) {
                   if (exp.category === 'Vale') monthValesCents += amt;
+                  if (exp.category === 'Comissão') monthComissaoCents += amt;
                   if (exp.category === 'Diária') monthDiariasCents += amt;
                   if (w.type === 'fixo' && exp.category === 'Vale') activeFixosCents += amt;
                   if (w.type === 'diarista' && exp.category === 'Diária') activeDiaristasCents += amt;
@@ -1307,7 +1437,7 @@ function doGet(e) {
         });
 
         const baseCents = Math.max(0, Math.round(Number(w.baseCents) || 0));
-        const restanteCents = baseCents - monthValesCents;
+        const restanteCents = baseCents + monthComissaoCents - monthValesCents;
         const isFixo = w.type === 'fixo';
         const borderCls = isFixo ? 'border-amber-200' : 'border-sky-200';
         const headerBg = isFixo ? 'bg-amber-50/70' : 'bg-sky-50/70';
@@ -1361,8 +1491,8 @@ function doGet(e) {
                 </div>
               </div>
 
-              <div class="flex items-center justify-between text-[11px] text-slate-600 pt-0.5">
-                <span>Diárias no mês: <strong class="text-sky-800">R$ ${centsToStr(monthDiariasCents)}</strong></span>
+              <div class="flex items-center justify-between text-[11px] text-slate-600 pt-0.5 flex-wrap gap-1">
+                <span>${isFixo ? `Comissão no mês: <strong class="text-emerald-700">+ R$ ${centsToStr(monthComissaoCents)}</strong>` : `Diárias no mês: <strong class="text-sky-800">R$ ${centsToStr(monthDiariasCents)}</strong>`}</span>
                 <span>Total pago geral: <strong class="text-slate-900">R$ ${centsToStr(allTimeTotalCents)}</strong></span>
               </div>
             </div>
@@ -1385,10 +1515,13 @@ function doGet(e) {
     function openColumnsModal() {
       const list = document.getElementById('columnsEditorList');
       list.innerHTML = state.colTitles.map((t, i) => `
-        <div class="flex items-center gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200">
-          <span class="text-xs font-bold text-slate-500 w-5">${i + 1}</span>
-          <input type="text" value="${escapeHtml(t)}" oninput="updateColFromModal(${i}, this.value, null)" class="flex-1 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold" />
-          <input type="number" min="42" max="400" value="${state.colWidths[i]}" oninput="updateColFromModal(${i}, null, this.value)" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-xs text-center" />
+        <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1.5">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold text-slate-500 w-5">${i + 1}</span>
+            <input type="text" value="${escapeHtml(t)}" oninput="updateColFromModal(${i}, this.value, null)" class="flex-1 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white" />
+            <input id="colNumInput-${i}" type="number" min="42" max="400" value="${state.colWidths[i]}" oninput="updateColFromModal(${i}, null, this.value)" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-xs text-center font-bold bg-white" />
+          </div>
+          <input id="colRangeInput-${i}" type="range" min="42" max="360" value="${state.colWidths[i]}" oninput="updateColFromModal(${i}, null, this.value)" class="w-full accent-emerald-700 cursor-pointer" />
         </div>
       `).join('');
       document.getElementById('columnsModal').classList.remove('hidden');
@@ -1396,9 +1529,17 @@ function doGet(e) {
 
     function updateColFromModal(idx, title, width) {
       if (title !== null) state.colTitles[idx] = title;
-      if (width !== null) state.colWidths[idx] = Math.max(42, Math.min(400, parseInt(width, 10) || DEFAULT_WIDTHS[idx]));
+      if (width !== null) {
+        const w = Math.max(42, Math.min(400, parseInt(width, 10) || DEFAULT_WIDTHS[idx]));
+        state.colWidths[idx] = w;
+        const numEl = document.getElementById(`colNumInput-${idx}`);
+        const rngEl = document.getElementById(`colRangeInput-${idx}`);
+        if (numEl && document.activeElement !== numEl) numEl.value = w;
+        if (rngEl && document.activeElement !== rngEl) rngEl.value = w;
+      }
       saveState();
-      renderHeader();
+      syncTableTotalWidth();
+      if (title !== null) renderHeader();
     }
 
     function resetColumnsDefaults() {
@@ -1473,25 +1614,27 @@ function doGet(e) {
       showToast('Mês ' + ym + ' aberto!');
     }
 
-    function toggleSidebar() {
-      document.getElementById('sidebar').classList.toggle('-translate-x-full');
-      document.getElementById('sidebarOverlay').classList.toggle('hidden');
-    }
-
-    function switchView(view) {
-      document.getElementById('viewSheet').classList.toggle('hidden', view !== 'sheet');
-      document.getElementById('viewSummary').classList.toggle('hidden', view !== 'summary');
-      document.getElementById('viewStaff').classList.toggle('hidden', view !== 'staff');
-      document.getElementById('viewHistory').classList.toggle('hidden', view !== 'history');
-
-      document.getElementById('navBtnSheet').className = 'w-full text-left px-3 py-2.5 rounded-lg ' + (view === 'sheet' ? 'bg-emerald-700 font-semibold' : 'hover:bg-slate-800');
-      document.getElementById('navBtnSummary').className = 'w-full text-left px-3 py-2.5 rounded-lg ' + (view === 'summary' ? 'bg-emerald-700 font-semibold' : 'hover:bg-slate-800');
-      document.getElementById('navBtnStaff').className = 'w-full text-left px-3 py-2.5 rounded-lg ' + (view === 'staff' ? 'bg-emerald-700 font-semibold' : 'hover:bg-slate-800');
-      document.getElementById('navBtnHistory').className = 'w-full text-left px-3 py-2.5 rounded-lg ' + (view === 'history' ? 'bg-emerald-700 font-semibold' : 'hover:bg-slate-800');
-
-      if (view === 'summary') renderSummaryView();
-      if (view === 'staff') renderStaffView();
-      if (view === 'history') renderHistory();
+    function deleteMonthSheet(ym) {
+      const keys = Object.keys(state.sheets);
+      if (keys.length <= 1) {
+        showToast('Mantenha pelo menos 1 mês salvo.');
+        return;
+      }
+      if (pendingDeleteMonth !== ym) {
+        pendingDeleteMonth = ym;
+        renderHistory();
+        return;
+      }
+      pendingDeleteMonth = null;
+      delete state.sheets[ym];
+      if (state.activeYM === ym) {
+        state.activeYM = Object.keys(state.sheets).sort().reverse()[0];
+      }
+      saveState();
+      updateMonthSelector();
+      renderSheet();
+      renderHistory();
+      showToast('Mês ' + ym + ' removido.');
     }
 
     function renderHistory() {
@@ -1499,16 +1642,21 @@ function doGet(e) {
       const keys = Object.keys(state.sheets).sort().reverse();
       list.innerHTML = keys.map(ym => {
         const { totals } = computeMonthRows(ym);
+        const isConfirming = pendingDeleteMonth === ym;
         return `
-          <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm flex items-center justify-between gap-2">
+          <div class="bg-white p-4 rounded-xl border ${ym === state.activeYM ? 'border-emerald-500 ring-1 ring-emerald-500/30' : 'border-slate-200'} shadow-sm flex items-center justify-between gap-2">
             <div>
-              <p class="font-bold text-base text-slate-900">${ym}</p>
+              <div class="flex items-center gap-1.5">
+                <p class="font-bold text-base text-slate-900">${ym}</p>
+                ${ym === state.activeYM ? '<span class="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.5 rounded font-bold">Ativo</span>' : ''}
+              </div>
               <p class="text-xs text-emerald-700 font-semibold">Mov: R$ ${centsToStr(totals.finalTotalMovCents)} • Desp: R$ ${centsToStr(totals.sumDespCents)}</p>
               <p class="text-xs font-bold ${totals.finalSaldoCents < 0 ? 'text-rose-600' : 'text-slate-700'}">Saldo: R$ ${centsToStr(totals.finalSaldoCents)}</p>
             </div>
             <div class="flex flex-col gap-1.5">
               <button onclick="selectMonth('${ym}'); switchView('sheet');" class="px-3 py-1.5 bg-emerald-700 text-white rounded-lg text-xs font-bold">Planilha</button>
               <button onclick="selectMonth('${ym}'); switchView('summary');" class="px-3 py-1.5 bg-sky-600 text-white rounded-lg text-xs font-bold">Resumo</button>
+              ${keys.length > 1 ? `<button onclick="deleteMonthSheet('${ym}')" class="px-3 py-1 ${isConfirming ? 'bg-rose-600 text-white' : 'bg-rose-50 text-rose-700'} rounded-lg text-[11px] font-bold">${isConfirming ? 'Confirmar?' : 'Excluir'}</button>` : ''}
             </div>
           </div>
         `;
@@ -1577,8 +1725,26 @@ function doGet(e) {
       const a = document.createElement('a');
       a.href = url;
       a.download = `backup_livro_caixa_${state.activeYM}.json`;
+      document.body.appendChild(a);
       a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1500);
+      showToast('Backup JSON baixado!');
+    }
+
+    function applyImportedBackupData(data) {
+      if (!data || typeof data !== 'object' || !data.sheets || typeof data.sheets !== 'object') {
+        throw new Error('Formato de backup inválido');
+      }
+      sanitizeAndMergeState(data);
+      saveState(true);
+      applySize();
+      updateMonthSelector();
+      renderHeader();
+      renderSheet();
+      if (!document.getElementById('viewStaff').classList.contains('hidden')) renderStaffView();
+      if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
+      if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistory();
     }
 
     function importJsonBackup(event) {
@@ -1587,19 +1753,13 @@ function doGet(e) {
       const reader = new FileReader();
       reader.onload = (e) => {
         try {
-          const data = JSON.parse(e.target.result);
-          if (!data || !data.sheets) throw new Error('Arquivo inválido');
-          sanitizeAndMergeState(data);
-          saveState();
-          applySize();
-          updateMonthSelector();
-          renderHeader();
-          renderSheet();
-          if (!document.getElementById('viewStaff').classList.contains('hidden')) renderStaffView();
-          if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
-          if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistory();
+          const text = String(e.target.result || '').replace(/^\uFEFF/, '').trim();
+          const data = JSON.parse(text);
+          applyImportedBackupData(data);
+          setDriveFeedback('Backup restaurado do arquivo com sucesso!', true);
           showToast('Backup restaurado com sucesso!');
         } catch (err) {
+          setDriveFeedback('Erro: o arquivo selecionado não é um backup válido.', false);
           showToast('Erro ao ler arquivo JSON.');
         } finally {
           event.target.value = '';
@@ -1608,9 +1768,46 @@ function doGet(e) {
       reader.readAsText(file);
     }
 
+    function copyBackupText() {
+      copyTextSafe(JSON.stringify(state));
+      setDriveFeedback('Backup copiado! Guarde onde quiser ou cole em outro celular.', true);
+      showToast('Texto do backup copiado!');
+    }
+
+    function togglePasteBackupBox() {
+      const box = document.getElementById('pasteBackupBox');
+      box.classList.toggle('hidden');
+      if (!box.classList.contains('hidden')) document.getElementById('pasteBackupInput').focus();
+    }
+
+    function restoreFromPastedText() {
+      try {
+        const raw = document.getElementById('pasteBackupInput').value.trim();
+        if (!raw) return;
+        const data = JSON.parse(raw);
+        applyImportedBackupData(data);
+        document.getElementById('pasteBackupInput').value = '';
+        document.getElementById('pasteBackupBox').classList.add('hidden');
+        setDriveFeedback('Backup restaurado a partir do texto!', true);
+        showToast('Backup restaurado com sucesso!');
+      } catch (e) {
+        setDriveFeedback('Texto inválido. Cole o conteúdo completo do backup.', false);
+        showToast('Texto de backup inválido.');
+      }
+    }
+
+    function setDriveFeedback(msg, ok) {
+      const el = document.getElementById('driveModalFeedback');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = 'text-xs font-semibold p-2.5 rounded-xl ' + (ok ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200');
+      el.classList.remove('hidden');
+    }
+
     // --- Google Apps Script ---
     function openDriveModal() {
       document.getElementById('appsScriptUrlInput').value = state.scriptUrl || '';
+      document.getElementById('driveModalFeedback').classList.add('hidden');
       document.getElementById('driveModal').classList.remove('hidden');
     }
 
@@ -1635,11 +1832,13 @@ function doGet(e) {
     async function saveAndSyncScript() {
       const url = document.getElementById('appsScriptUrlInput').value.trim();
       if (!url || !url.includes('script.google.com') || !url.endsWith('/exec')) {
+        setDriveFeedback('Cole uma URL válida do App da Web terminada em /exec', false);
         showToast('Cole uma URL válida terminada em /exec');
         return;
       }
       state.scriptUrl = url;
       saveState(true);
+      setDriveFeedback('Enviando dados para o Google Drive...', true);
       await pushToAppsScript(false);
     }
 
@@ -1647,18 +1846,34 @@ function doGet(e) {
       if (!state.scriptUrl || isSyncing) return;
       isSyncing = true;
       try {
-        const res = await fetch(state.scriptUrl, {
+        await fetch(state.scriptUrl, {
           method: 'POST',
-          redirect: 'follow',
+          mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify(state)
         });
-        if (!res.ok) throw new Error('HTTP ' + res.status);
+
+        const verifyRes = await fetch(state.scriptUrl + (state.scriptUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const verifyData = await verifyRes.json();
+        if (!verifyData || !verifyData.sheets) {
+          throw new Error('O Apps Script não retornou os dados salvos.');
+        }
+
         updateDriveDot('ok');
-        if (!silent) showToast('Backup salvo no Google Drive!');
+        const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        if (!silent) {
+          setDriveFeedback(`Backup salvo e confirmado no Google Drive às ${hora}!`, true);
+          showToast(`Backup salvo no Drive (${hora})!`);
+        }
       } catch (e) {
         updateDriveDot('err');
-        if (!silent) showToast('Erro de rede/permissão no Apps Script.');
+        if (!silent) {
+          setDriveFeedback('Falha ao confirmar no Drive. Verifique se a implantação está como "Qualquer pessoa".', false);
+          showToast('Erro de permissão/URL no Apps Script.');
+        }
       } finally {
         isSyncing = false;
       }
@@ -1666,44 +1881,49 @@ function doGet(e) {
 
     async function restoreFromAppsScript() {
       const url = document.getElementById('appsScriptUrlInput').value.trim() || state.scriptUrl;
-      if (!url) {
+      if (!url || !url.includes('script.google.com') || !url.endsWith('/exec')) {
+        setDriveFeedback('Informe a URL válida do App da Web terminada em /exec.', false);
         showToast('Informe a URL do App da Web.');
         return;
       }
+      setDriveFeedback('Buscando backup no Google Drive...', true);
       try {
-        const res = await fetch(url, { redirect: 'follow' });
+        const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {
+          method: 'GET',
+          redirect: 'follow'
+        });
         const data = await res.json();
         if (data && data.sheets && Object.keys(data.sheets).length) {
-          sanitizeAndMergeState({ ...data, scriptUrl: url });
-          saveState(true);
-          applySize();
-          updateMonthSelector();
-          renderHeader();
-          renderSheet();
-          if (!document.getElementById('viewStaff').classList.contains('hidden')) renderStaffView();
-          if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
-          if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistory();
+          state.scriptUrl = url;
+          applyImportedBackupData({ ...data, scriptUrl: url });
           updateDriveDot('ok');
+          setDriveFeedback('Dados restaurados do Google Drive com sucesso!', true);
           showToast('Dados restaurados do Google Drive!');
         } else {
-          showToast('Nenhum backup encontrado no arquivo do Drive.');
+          setDriveFeedback('Arquivo encontrado no Drive, mas ainda está vazio ({}). Clique em "Salvar URL e Enviar Backup" primeiro.', false);
+          showToast('Nenhum backup salvo no Drive ainda.');
         }
       } catch (e) {
         updateDriveDot('err');
+        setDriveFeedback('Não foi possível ler o Apps Script. Confira se o acesso está como "Qualquer pessoa".', false);
         showToast('Erro ao ler dados do Apps Script.');
       }
     }
 
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') {
-        const active = document.activeElement;
-        if (active && active.classList && active.classList.contains('cell-input')) {
-          commitCellInput(active);
-        } else {
-          saveState(true);
-        }
+    function flushActiveInputAndSave() {
+      const active = document.activeElement;
+      if (active && active.classList && active.classList.contains('cell-input')) {
+        commitCellInput(active);
+      } else {
+        saveState(true);
       }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') flushActiveInputAndSave();
     });
+
+    window.addEventListener('beforeunload', flushActiveInputAndSave);
 
     // Inicialização
     loadState();
