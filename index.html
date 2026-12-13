@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#064e3b" />
-  <title>Livro Caixa — Lava-Rápido Cidão v6.4</title>
+  <title>Livro Caixa — Lava-Rápido Cidão v6.8</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -41,7 +41,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base leading-tight">Livro Caixa</h1>
-            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v6.4</span>
+            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v6.8</span>
           </div>
           <p id="activeMonthLabel" class="text-xs text-emerald-200"></p>
         </div>
@@ -304,21 +304,28 @@
         <h3 class="font-bold text-base text-slate-800">Backup Direto no Google Drive (Apps Script)</h3>
         <button onclick="closeDriveModal()" class="text-slate-500 text-xl px-2">✕</button>
       </div>
-      <p class="text-xs text-slate-600">Salva o arquivo <code>backup_livro_caixa.json</code> direto no seu Google Drive. <a href="https://script.google.com" target="_blank" rel="noopener" class="text-emerald-700 font-bold underline">Abrir script.google.com ↗</a></p>
+      <p class="text-xs text-slate-600">Salva o arquivo <code>backup_livro_caixa.json</code> direto no seu Google Drive sem duplicar arquivos.</p>
       <div>
         <div class="flex items-center justify-between mb-1">
           <span class="text-xs font-bold text-slate-700">1. Código para colar em script.google.com:</span>
-          <button onclick="copyAppsScriptCode()" class="text-xs bg-slate-800 text-white px-2.5 py-1 rounded-lg font-bold">Copiar Código</button>
+          <button onclick="copyAppsScriptCode()" class="text-xs bg-slate-800 hover:bg-slate-700 text-white px-2.5 py-1 rounded-lg font-bold">Copiar Código</button>
         </div>
-        <textarea id="appsScriptSnippet" readonly rows="5" class="w-full text-[11px] font-mono bg-slate-900 text-emerald-300 p-2.5 rounded-xl">function getBackupFile_() {
+        <textarea id="appsScriptSnippet" readonly rows="7" class="w-full text-[11px] font-mono bg-slate-900 text-emerald-300 p-2.5 rounded-xl">function getBackupFile_() {
   var fileName = 'backup_livro_caixa.json';
   var files = DriveApp.getFilesByName(fileName);
-  if (files.hasNext()) return files.next();
+  var bestFile = null;
+  var bestSize = -1;
+  while (files.hasNext()) {
+    var f = files.next();
+    var sz = f.getSize();
+    if (sz > bestSize) { bestSize = sz; bestFile = f; }
+  }
+  if (bestFile) return bestFile;
   return DriveApp.createFile(fileName, '{}', MimeType.PLAIN_TEXT);
 }
 function doPost(e) {
   var file = getBackupFile_();
-  file.setContent(e.postData.contents);
+  if (e && e.postData && e.postData.contents) file.setContent(e.postData.contents);
   return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
 }
 function doGet(e) {
@@ -331,8 +338,21 @@ function doGet(e) {
         <input id="appsScriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-xs font-mono" />
       </div>
       <div class="flex flex-col sm:flex-row gap-2">
-        <button onclick="saveAndSyncScript()" class="flex-1 bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">Salvar URL e Enviar Backup</button>
+        <button onclick="saveAndSyncScript(false)" class="flex-1 bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">Salvar URL e Enviar Backup</button>
         <button onclick="restoreFromAppsScript()" class="flex-1 bg-sky-700 text-white font-bold py-2.5 rounded-xl text-xs">Restaurar do Google Drive</button>
+      </div>
+      <div class="flex justify-end">
+        <button onclick="openAppsScriptTestUrl()" class="text-[11px] text-sky-700 font-bold underline">Testar URL no navegador ↗</button>
+      </div>
+      <p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-xl p-2">
+        <strong>Importante no Google Apps Script:</strong> Ao implantar como <em>App da Web</em>, marque <strong>Executar como: Eu</strong> e <strong>Quem pode acessar: Qualquer pessoa</strong> (não "Somente eu"). Se alterar o código, clique em <em>Implantar &rarr; Nova implantação</em>.
+      </p>
+      <div id="driveOverwriteWarn" class="hidden bg-amber-50 border border-amber-300 rounded-xl p-3 space-y-2">
+        <p class="text-xs font-bold text-amber-900">Atenção: esta planilha está vazia, mas já existem dados salvos no seu Google Drive!</p>
+        <div class="flex gap-2">
+          <button onclick="restoreFromAppsScript()" class="flex-1 bg-sky-700 text-white font-bold py-2 rounded-lg text-xs">Puxar Dados do Drive</button>
+          <button onclick="saveAndSyncScript(true)" class="flex-1 bg-rose-700 text-white font-bold py-2 rounded-lg text-xs">Sobrescrever Mesmo Assim</button>
+        </div>
       </div>
       <p id="driveModalFeedback" class="text-xs font-semibold text-slate-700 bg-slate-100 p-2.5 rounded-xl hidden"></p>
       <div class="border-t pt-3 space-y-2">
@@ -358,14 +378,21 @@ function doGet(e) {
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg z-50 hidden"></div>
 
   <script>
-    const STORAGE_KEY = 'livro_caixa_cidao_v6_4';
+    const STORAGE_KEY = 'livro_caixa_cidao_v6_8';
+    const SCRIPT_URL_KEY = 'livro_caixa_script_url_persist';
+    const VAULT_CACHE_NAME = 'livro-caixa-backup-vault-v1';
+    const VAULT_REQ_URL = './__livro_caixa_vault__.json';
     const LEGACY_KEYS = [
-      'livro_caixa_cidao_v6_3', 'livro_caixa_cidao_v6_2', 'livro_caixa_cidao_v6_1', 'livro_caixa_cidao_v6_0', 'livro_caixa_cidao_v5_9', 'livro_caixa_cidao_v5_8', 'livro_caixa_cidao_v5_7', 'livro_caixa_cidao_v5_6', 'livro_caixa_cidao_v5_5', 'livro_caixa_cidao_v5_4', 'livro_caixa_cidao_v5_3', 'livro_caixa_cidao_v5_2', 'livro_caixa_cidao_v5_1', 'livro_caixa_cidao_v5_0',
-      'livro_caixa_cidao_v4_9', 'livro_caixa_cidao_v4_8', 'livro_caixa_cidao_v4_7', 'livro_caixa_cidao_v4_6',
-      'livro_caixa_cidao_v4_5', 'livro_caixa_cidao_v4_4', 'livro_caixa_cidao_v4_3', 'livro_caixa_cidao_v4_2',
-      'livro_caixa_cidao_v4_1', 'livro_caixa_cidao_v4_0', 'livro_caixa_cidao_v3_9', 'livro_caixa_cidao_v3_8',
-      'livro_caixa_cidao_v3_7', 'livro_caixa_cidao_v3_6', 'livro_caixa_cidao_v3_5', 'livro_caixa_cidao_v3_4',
-      'livro_caixa_cidao_v3_3', 'livro_caixa_cidao_v3_2', 'livro_caixa_cidao_v3_1'
+      'livro_caixa_cidao_v6_7', 'livro_caixa_cidao_v6_6', 'livro_caixa_cidao_v6_5',
+      'livro_caixa_cidao_v6_4', 'livro_caixa_cidao_v6_3', 'livro_caixa_cidao_v6_2', 'livro_caixa_cidao_v6_1',
+      'livro_caixa_cidao_v6_0', 'livro_caixa_cidao_v5_9', 'livro_caixa_cidao_v5_8', 'livro_caixa_cidao_v5_7',
+      'livro_caixa_cidao_v5_6', 'livro_caixa_cidao_v5_5', 'livro_caixa_cidao_v5_4', 'livro_caixa_cidao_v5_3',
+      'livro_caixa_cidao_v5_2', 'livro_caixa_cidao_v5_1', 'livro_caixa_cidao_v5_0', 'livro_caixa_cidao_v4_9',
+      'livro_caixa_cidao_v4_8', 'livro_caixa_cidao_v4_7', 'livro_caixa_cidao_v4_6', 'livro_caixa_cidao_v4_5',
+      'livro_caixa_cidao_v4_4', 'livro_caixa_cidao_v4_3', 'livro_caixa_cidao_v4_2', 'livro_caixa_cidao_v4_1',
+      'livro_caixa_cidao_v4_0', 'livro_caixa_cidao_v3_9', 'livro_caixa_cidao_v3_8', 'livro_caixa_cidao_v3_7',
+      'livro_caixa_cidao_v3_6', 'livro_caixa_cidao_v3_5', 'livro_caixa_cidao_v3_4', 'livro_caixa_cidao_v3_3',
+      'livro_caixa_cidao_v3_2', 'livro_caixa_cidao_v3_1', 'lava_rapido_monthly_sheets_v1'
     ];
     const DEFAULT_TITLES = ['Dia', 'Mov. (R$)', 'Total do Mov.', 'Desp. (Itens)', 'Total de Desp.', 'Saldo (R$)', 'Car', 'Total de Car', 'Cartões (R$)', 'Total de Cartões'];
     const DEFAULT_WIDTHS = [46, 92, 102, 165, 98, 102, 64, 82, 95, 105];
@@ -386,6 +413,53 @@ function doGet(e) {
     let skipFocusRestore = false;
     let syncTimer = null;
     let isSyncing = false;
+
+    function scoreStateData(obj) {
+      if (!obj || typeof obj !== 'object' || !obj.sheets || typeof obj.sheets !== 'object') return 0;
+      let score = 0;
+      Object.keys(obj.sheets).forEach(ym => {
+        const days = obj.sheets[ym]?.days || {};
+        for (let d = 1; d <= 31; d++) {
+          const r = days[d];
+          if (!r) continue;
+          if ((r.movCents || 0) > 0 || (r.mov || 0) > 0) score += 5;
+          if ((r.car || 0) > 0) score += 2;
+          if ((r.cartoesCents || 0) > 0 || (r.cartoes || 0) > 0) score += 3;
+          if (Array.isArray(r.expenses)) score += r.expenses.length * 4;
+        }
+      });
+      if (Array.isArray(obj.workers)) score += obj.workers.length * 2;
+      return score;
+    }
+
+    async function saveToVaultCache(dataObj) {
+      try {
+        if (!('caches' in window)) return;
+        const cache = await caches.open(VAULT_CACHE_NAME);
+        await cache.put(VAULT_REQ_URL, new Response(JSON.stringify(dataObj), {
+          headers: { 'Content-Type': 'application/json' }
+        }));
+      } catch (e) {}
+    }
+
+    async function tryRecoverFromVaultCache() {
+      try {
+        if (!('caches' in window)) return;
+        const cache = await caches.open(VAULT_CACHE_NAME);
+        const match = await cache.match(VAULT_REQ_URL);
+        if (!match) return;
+        const vaultData = await match.json();
+        if (scoreStateData(vaultData) > scoreStateData(state)) {
+          sanitizeAndMergeState(vaultData);
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          updateDriveDot();
+          updateMonthSelector();
+          renderHeader();
+          renderSheet();
+          showToast('Dados recuperados automaticamente do cofre offline!');
+        }
+      } catch (e) {}
+    }
 
     function copyTextSafe(text) {
       const ta = document.createElement('textarea');
@@ -512,7 +586,39 @@ function doGet(e) {
         state.activeYM = parsed.activeYM;
       }
       if (parsed.sheets && typeof parsed.sheets === 'object') {
-        state.sheets = parsed.sheets;
+        const normalizedSheets = {};
+        Object.keys(parsed.sheets).forEach(ym => {
+          const rawSheet = parsed.sheets[ym];
+          // Suporta formato antigo onde rawSheet era um Array de 31 dias [ { day: '01', mov: 540, ... }, ... ]
+          if (Array.isArray(rawSheet)) {
+            const monthObj = createEmptyMonth();
+            rawSheet.forEach((item, idx) => {
+              const d = parseInt(item?.day, 10) || (idx + 1);
+              if (d >= 1 && d <= 31) {
+                monthObj.days[d] = {
+                  movCents: parseMoneyToCents(item?.mov),
+                  manualTotalMovCents: item?.manualTotalMov !== null && item?.manualTotalMov !== undefined ? parseMoneyToCents(item.manualTotalMov) : null,
+                  expenses: Array.isArray(item?.expenses) ? item.expenses.map(e => ({
+                    id: e.id || (Date.now() + Math.random()),
+                    category: e.category === 'vale' ? 'Vale' : (e.category === 'diaria' ? 'Diária' : (e.category === 'produto' ? 'Produtos' : 'Despesa')),
+                    worker: String(e.worker || ''),
+                    label: String(e.description || e.label || e.category || 'Despesa'),
+                    amountCents: e.amountCents !== undefined ? Math.round(Number(e.amountCents) || 0) : parseMoneyToCents(e.amount)
+                  })) : [],
+                  manualTotalDespCents: item?.manualTotalDesp !== null && item?.manualTotalDesp !== undefined ? parseMoneyToCents(item.manualTotalDesp) : null,
+                  car: parseIntSafe(item?.car),
+                  manualTotalCar: item?.manualTotalCar !== null && item?.manualTotalCar !== undefined ? parseIntSafe(item.manualTotalCar) : null,
+                  cartoesCents: parseMoneyToCents(item?.cartoes),
+                  manualTotalCartoesCents: item?.manualTotalCartoes !== null && item?.manualTotalCartoes !== undefined ? parseMoneyToCents(item.manualTotalCartoes) : null
+                };
+              }
+            });
+            normalizedSheets[ym] = monthObj;
+          } else if (rawSheet && typeof rawSheet === 'object') {
+            normalizedSheets[ym] = rawSheet;
+          }
+        });
+        state.sheets = normalizedSheets;
       }
       if (Array.isArray(parsed.workers)) {
         state.workers = parsed.workers
@@ -534,8 +640,14 @@ function doGet(e) {
       if (Number.isInteger(parsed.sizeIndex) && parsed.sizeIndex >= 0 && parsed.sizeIndex <= 2) {
         state.sizeIndex = parsed.sizeIndex;
       }
-      if (typeof parsed.scriptUrl === 'string') {
+      if (typeof parsed.scriptUrl === 'string' && parsed.scriptUrl.trim()) {
         state.scriptUrl = parsed.scriptUrl.trim();
+        try { localStorage.setItem(SCRIPT_URL_KEY, state.scriptUrl); } catch (e) {}
+      } else if (!state.scriptUrl) {
+        try {
+          const persistedUrl = localStorage.getItem(SCRIPT_URL_KEY);
+          if (persistedUrl) state.scriptUrl = persistedUrl.trim();
+        } catch (e) {}
       }
       Object.keys(state.sheets).forEach(ym => ensureMonth(ym));
       ensureMonth(state.activeYM);
@@ -543,14 +655,37 @@ function doGet(e) {
 
     function loadState() {
       try {
-        let raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          for (let i = 0; i < LEGACY_KEYS.length; i++) {
-            raw = localStorage.getItem(LEGACY_KEYS[i]);
-            if (raw) break;
+        const persistedUrl = localStorage.getItem(SCRIPT_URL_KEY) || '';
+        if (persistedUrl) state.scriptUrl = persistedUrl.trim();
+
+        const candidates = [];
+        const allKeys = [STORAGE_KEY, ...LEGACY_KEYS];
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (k && (k.includes('livro_caixa') || k.includes('lava_rapido')) && k !== SCRIPT_URL_KEY && !allKeys.includes(k)) {
+            allKeys.push(k);
           }
         }
-        if (raw) sanitizeAndMergeState(JSON.parse(raw));
+        allKeys.forEach(k => {
+          try {
+            const raw = localStorage.getItem(k);
+            if (!raw) return;
+            const parsed = JSON.parse(raw);
+            if (parsed && parsed.sheets) {
+              candidates.push({ key: k, data: parsed, score: scoreStateData(parsed) });
+            }
+          } catch (err) {}
+        });
+
+        if (candidates.length > 0) {
+          candidates.sort((a, b) => b.score - a.score);
+          const best = candidates[0];
+          const savedUrl = candidates.find(c => c.data.scriptUrl)?.data.scriptUrl || state.scriptUrl || '';
+          sanitizeAndMergeState({ ...best.data, scriptUrl: best.data.scriptUrl || savedUrl });
+          if (best.key !== STORAGE_KEY) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          }
+        }
       } catch (e) {
         console.error('Erro ao carregar dados:', e);
       }
@@ -720,12 +855,16 @@ function doGet(e) {
     function saveState(skipCloud) {
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (state.scriptUrl) localStorage.setItem(SCRIPT_URL_KEY, state.scriptUrl);
+        if (scoreStateData(state) > 0) {
+          saveToVaultCache(state);
+        }
       } catch (e) {
         showToast('Memória local cheia! Salve um backup JSON ou no Drive.');
       }
-      if (!skipCloud && state.scriptUrl) {
+      if (!skipCloud && state.scriptUrl && scoreStateData(state) > 0) {
         clearTimeout(syncTimer);
-        syncTimer = setTimeout(() => pushToAppsScript(true), 1800);
+        syncTimer = setTimeout(() => pushToAppsScript(true, false), 1800);
       }
     }
 
@@ -1789,6 +1928,7 @@ function doGet(e) {
           const text = String(e.target.result || '').replace(/^\uFEFF/, '').trim();
           const data = JSON.parse(text);
           applyImportedBackupData(data);
+          document.getElementById('driveOverwriteWarn').classList.add('hidden');
           setDriveFeedback('Backup restaurado do arquivo com sucesso!', true);
           showToast('Backup restaurado com sucesso!');
         } catch (err) {
@@ -1821,6 +1961,7 @@ function doGet(e) {
         applyImportedBackupData(data);
         document.getElementById('pasteBackupInput').value = '';
         document.getElementById('pasteBackupBox').classList.add('hidden');
+        document.getElementById('driveOverwriteWarn').classList.add('hidden');
         setDriveFeedback('Backup restaurado a partir do texto!', true);
         showToast('Backup restaurado com sucesso!');
       } catch (e) {
@@ -1841,6 +1982,7 @@ function doGet(e) {
     function openDriveModal() {
       document.getElementById('appsScriptUrlInput').value = state.scriptUrl || '';
       document.getElementById('driveModalFeedback').classList.add('hidden');
+      document.getElementById('driveOverwriteWarn').classList.add('hidden');
       document.getElementById('driveModal').classList.remove('hidden');
     }
 
@@ -1854,6 +1996,15 @@ function doGet(e) {
       showToast('Código Apps Script copiado!');
     }
 
+    function openAppsScriptTestUrl() {
+      const url = (document.getElementById('appsScriptUrlInput').value || state.scriptUrl || '').replace(/\s+/g, '');
+      if (!url) {
+        showToast('Cole a URL /exec primeiro.');
+        return;
+      }
+      window.open(url, '_blank', 'noopener');
+    }
+
     function updateDriveDot(status) {
       const dot = document.getElementById('driveDot');
       if (status === 'ok') dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
@@ -1862,37 +2013,68 @@ function doGet(e) {
       else dot.className = 'w-2 h-2 rounded-full bg-amber-400';
     }
 
-    async function saveAndSyncScript() {
-      const url = document.getElementById('appsScriptUrlInput').value.trim();
+    async function saveAndSyncScript(forceOverwrite) {
+      const url = document.getElementById('appsScriptUrlInput').value.replace(/\s+/g, '');
       if (!url || !url.includes('script.google.com') || !url.endsWith('/exec')) {
         setDriveFeedback('Cole uma URL válida do App da Web terminada em /exec', false);
         showToast('Cole uma URL válida terminada em /exec');
         return;
       }
       state.scriptUrl = url;
+      try { localStorage.setItem(SCRIPT_URL_KEY, url); } catch (e) {}
       saveState(true);
-      setDriveFeedback('Enviando dados para o Google Drive...', true);
-      await pushToAppsScript(false);
+      document.getElementById('driveOverwriteWarn').classList.add('hidden');
+      setDriveFeedback('Verificando e enviando dados para o Google Drive...', true);
+      await pushToAppsScript(false, Boolean(forceOverwrite));
     }
 
-    async function pushToAppsScript(silent) {
+    async function pushToAppsScript(silent, forceOverwrite) {
       if (!state.scriptUrl || isSyncing) return;
       isSyncing = true;
       try {
+        const localScore = scoreStateData(state);
+
+        // Proteção contra sobrescrever um backup cheio no Drive quando o app local ainda está vazio
+        if (!forceOverwrite && localScore === 0) {
+          const checkRes = await fetch(state.scriptUrl + (state.scriptUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), {
+            method: 'GET',
+            redirect: 'follow'
+          });
+          const checkText = await checkRes.text();
+          let cloudData = null;
+          try { cloudData = JSON.parse(checkText); } catch (err) {}
+          if (scoreStateData(cloudData) > 0) {
+            updateDriveDot();
+            if (!silent) {
+              document.getElementById('driveOverwriteWarn').classList.remove('hidden');
+              setDriveFeedback('URL salva! Encontramos dados no seu Drive — clique em "Puxar Dados do Drive" para recuperar.', true);
+              showToast('Dados encontrados no Drive! Clique em Restaurar.');
+            }
+            return;
+          }
+        }
+
+        const payloadStr = JSON.stringify(state);
         await fetch(state.scriptUrl, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(state)
+          body: payloadStr
         });
+
+        await new Promise(r => setTimeout(r, 1200));
 
         const verifyRes = await fetch(state.scriptUrl + (state.scriptUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), {
           method: 'GET',
           redirect: 'follow'
         });
-        const verifyData = await verifyRes.json();
+        const verifyText = await verifyRes.text();
+        if (verifyText.trim().startsWith('<')) {
+          throw new Error('Permissão negada no Apps Script (HTML retornado).');
+        }
+        const verifyData = JSON.parse(verifyText);
         if (!verifyData || !verifyData.sheets) {
-          throw new Error('O Apps Script não retornou os dados salvos.');
+          throw new Error('O Apps Script não gravou os dados no arquivo.');
         }
 
         updateDriveDot('ok');
@@ -1904,8 +2086,8 @@ function doGet(e) {
       } catch (e) {
         updateDriveDot('err');
         if (!silent) {
-          setDriveFeedback('Falha ao confirmar no Drive. Verifique se a implantação está como "Qualquer pessoa".', false);
-          showToast('Erro de permissão/URL no Apps Script.');
+          setDriveFeedback('Erro: ' + (e.message || 'Falha ao conectar no Drive.') + ' Verifique se "Quem pode acessar" está como "Qualquer pessoa".', false);
+          showToast('Erro no Apps Script! Veja o aviso em vermelho.');
         }
       } finally {
         isSyncing = false;
@@ -1913,32 +2095,38 @@ function doGet(e) {
     }
 
     async function restoreFromAppsScript() {
-      const url = document.getElementById('appsScriptUrlInput').value.trim() || state.scriptUrl;
+      const url = (document.getElementById('appsScriptUrlInput').value || state.scriptUrl || '').replace(/\s+/g, '');
       if (!url || !url.includes('script.google.com') || !url.endsWith('/exec')) {
         setDriveFeedback('Informe a URL válida do App da Web terminada em /exec.', false);
         showToast('Informe a URL do App da Web.');
         return;
       }
+      document.getElementById('driveOverwriteWarn').classList.add('hidden');
       setDriveFeedback('Buscando backup no Google Drive...', true);
       try {
         const res = await fetch(url + (url.includes('?') ? '&' : '?') + 't=' + Date.now(), {
           method: 'GET',
           redirect: 'follow'
         });
-        const data = await res.json();
+        const rawText = await res.text();
+        if (rawText.trim().startsWith('<')) {
+          throw new Error('O Google retornou tela de login. Na implantação do Apps Script, mude "Quem pode acessar" para "Qualquer pessoa".');
+        }
+        const data = JSON.parse(rawText);
         if (data && data.sheets && Object.keys(data.sheets).length) {
           state.scriptUrl = url;
+          try { localStorage.setItem(SCRIPT_URL_KEY, url); } catch (e) {}
           applyImportedBackupData({ ...data, scriptUrl: url });
           updateDriveDot('ok');
           setDriveFeedback('Dados restaurados do Google Drive com sucesso!', true);
           showToast('Dados restaurados do Google Drive!');
         } else {
-          setDriveFeedback('Arquivo encontrado no Drive, mas ainda está vazio ({}). Clique em "Salvar URL e Enviar Backup" primeiro.', false);
-          showToast('Nenhum backup salvo no Drive ainda.');
+          setDriveFeedback('O arquivo backup_livro_caixa.json no seu Google Drive está vazio ({}).', false);
+          showToast('Backup no Drive está vazio.');
         }
       } catch (e) {
         updateDriveDot('err');
-        setDriveFeedback('Não foi possível ler o Apps Script. Confira se o acesso está como "Qualquer pessoa".', false);
+        setDriveFeedback('Erro ao ler Drive: ' + (e.message || 'Verifique a URL e permissões.'), false);
         showToast('Erro ao ler dados do Apps Script.');
       }
     }
@@ -1977,6 +2165,7 @@ function doGet(e) {
     renderHeader();
     bindTableDelegation();
     renderSheet();
+    tryRecoverFromVaultCache();
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});

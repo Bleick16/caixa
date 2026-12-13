@@ -1,4 +1,5 @@
-const CACHE_NAME = 'livro-caixa-v6.4';
+const CACHE_NAME = 'livro-caixa-v6.8';
+const VAULT_CACHE = 'livro-caixa-backup-vault-v1';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', (e) => {
@@ -9,13 +10,14 @@ self.addEventListener('install', (e) => {
 self.addEventListener('activate', (e) => {
   e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(keys.filter((k) => k !== CACHE_NAME && k !== VAULT_CACHE).map((k) => caches.delete(k)))
     ).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  if (e.request.url.includes('__livro_caixa_vault__')) return;
   e.respondWith(
     fetch(e.request)
       .then((res) => {
