@@ -42,7 +42,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base leading-tight">Livro Caixa</h1>
-            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v7.0.3</span>
+            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v7.0.4</span>
           </div>
           <p id="activeMonthLabel" class="text-xs text-emerald-200"></p>
         </div>
@@ -678,6 +678,54 @@ function doGet(e) {
       return month;
     }
 
+    function extractWorkerFromExpense(exp) {
+      if (!exp || typeof exp !== 'object') return '';
+      const direct = String(exp.worker || '').trim();
+      if (direct) return direct;
+      const cat = String(exp.category || '');
+      if (cat === 'Vale' || cat === 'Comissão' || cat === 'Diária') {
+        const lbl = String(exp.label || '');
+        const match = lbl.match(/^(?:Vale|Comissão|Diária)\s*\(([^)]+)\)/i);
+        if (match && match[1]) return match[1].trim();
+      }
+      return '';
+    }
+
+    function syncWorkersFromAllSheets() {
+      const known = new Map();
+      state.workers.forEach(w => {
+        if (w && w.name) known.set(w.name.trim().toLowerCase(), w);
+      });
+      let added = false;
+      Object.keys(state.sheets).forEach(ym => {
+        const sheet = state.sheets[ym];
+        if (!sheet || !sheet.days) return;
+        for (let d = 1; d <= 31; d++) {
+          const row = sheet.days[d];
+          if (!row || !Array.isArray(row.expenses)) continue;
+          row.expenses.forEach(exp => {
+            const wName = extractWorkerFromExpense(exp);
+            if (!wName) return;
+            const key = wName.toLowerCase();
+            if (!known.has(key)) {
+              const newW = {
+                name: wName,
+                type: exp.category === 'Diária' ? 'diarista' : 'fixo',
+                baseCents: 0
+              };
+              state.workers.push(newW);
+              known.set(key, newW);
+              exp.worker = wName;
+              added = true;
+            } else {
+              exp.worker = known.get(key).name;
+            }
+          });
+        }
+      });
+      return added;
+    }
+
     function ensureMonth(ym) {
       const existing = state.sheets[ym];
       if (existing && typeof existing === 'object' && normalizedSheets.has(existing)) {
@@ -711,15 +759,20 @@ function doGet(e) {
         if (!Array.isArray(row.expenses)) row.expenses = [];
         row.expenses = row.expenses
           .filter(exp => exp && typeof exp === 'object')
-          .map(exp => ({
-            id: exp.id || generateId(),
-            category: String(exp.category || 'Despesa'),
-            worker: String(exp.worker || ''),
-            label: String(exp.label || exp.category || 'Despesa'),
-            customDesc: typeof exp.customDesc === 'string' ? exp.customDesc : '',
-            note: typeof exp.note === 'string' ? exp.note : '',
-            amountCents: exp.amountCents !== undefined ? Math.round(Number(exp.amountCents) || 0) : parseMoneyToCents(exp.amount)
-          }));
+          .map(exp => {
+            const category = String(exp.category || 'Despesa');
+            const label = String(exp.label || category || 'Despesa');
+            const worker = extractWorkerFromExpense({ category, worker: exp.worker, label });
+            return {
+              id: exp.id || generateId(),
+              category,
+              worker,
+              label,
+              customDesc: typeof exp.customDesc === 'string' ? exp.customDesc : '',
+              note: typeof exp.note === 'string' ? exp.note : '',
+              amountCents: exp.amountCents !== undefined ? Math.round(Number(exp.amountCents) || 0) : parseMoneyToCents(exp.amount)
+            };
+          });
       }
       normalizedSheets.add(existing);
       return existing;
@@ -811,6 +864,7 @@ function doGet(e) {
       }
       Object.keys(state.sheets).forEach(ym => ensureMonth(ym));
       ensureMonth(state.activeYM);
+      syncWorkersFromAllSheets();
     }
 
     function loadState() {
@@ -2135,6 +2189,7 @@ function doGet(e) {
     }
 
     function renderStaffView() {
+      if (syncWorkersFromAllSheets()) saveState(true);
       document.getElementById('staffActiveMonthA').textContent = state.activeYM;
       document.getElementById('staffActiveMonthB').textContent = state.activeYM;
 
@@ -2144,7 +2199,7 @@ function doGet(e) {
 
       const workerStats = new Map();
       state.workers.forEach(w => {
-        workerStats.set(w.name, {
+        workerStats.set(w.name.trim().toLowerCase(), {
           monthValesCents: 0,
           monthComissaoCents: 0,
           monthDiariasCents: 0,
@@ -2165,8 +2220,9 @@ function doGet(e) {
               if (exp.category === 'Vale') activeFixosCents += amt;
               else if (exp.category === 'Diária') activeDiaristasCents += amt;
             }
-            if (exp.worker) {
-              const st = workerStats.get(exp.worker);
+            const wName = extractWorkerFromExpense(exp);
+            if (wName) {
+              const st = workerStats.get(wName.toLowerCase());
               if (st) {
                 st.allTimeTotalCents += amt;
                 if (isActiveMonth) {
@@ -2191,7 +2247,13 @@ function doGet(e) {
       }
 
       grid.innerHTML = state.workers.map((w, idx) => {
-        const st = workerStats.get(w.name);
+        const st = workerStats.get(w.name.trim().toLowerCase()) || {
+          monthValesCents: 0,
+          monthComissaoCents: 0,
+          monthDiariasCents: 0,
+          allTimeTotalCents: 0,
+          historyEntries: []
+        };
         const monthValesCents = st.monthValesCents;
         const monthComissaoCents = st.monthComissaoCents;
         const monthDiariasCents = st.monthDiariasCents;
