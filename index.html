@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#064e3b" />
-  <title>Livro Caixa — Lava-Rápido Cidão v7.0</title>
+  <title>Livro Caixa — Lava-Rápido Cidão v7.0.9</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -42,7 +42,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base leading-tight">Livro Caixa</h1>
-            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v7.0.6</span>
+            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v7.0.9</span>
           </div>
           <p id="activeMonthLabel" class="text-xs text-emerald-200"></p>
         </div>
@@ -120,7 +120,8 @@
         <h2 class="text-lg font-bold text-slate-900">Resumo Mensal — <span id="summaryMonthTitle" class="text-emerald-700"></span></h2>
         <p class="text-xs text-slate-500">Consolidado automático de lucro, cartões, categorias de despesas e pagamentos por funcionário.</p>
       </div>
-      <div class="flex items-center gap-2 no-print">
+      <div class="flex items-center gap-2 flex-wrap no-print">
+        <select id="summaryMonthSelector" onchange="selectMonth(this.value)" class="bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-bold text-slate-800 shadow-sm"></select>
         <button onclick="window.print()" class="px-3 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-lg text-xs font-bold shadow-sm">Imprimir / PDF</button>
         <button onclick="copySummaryWhatsApp()" class="px-3 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-xs font-bold shadow-sm">Copiar p/ WhatsApp</button>
         <button onclick="switchView('sheet')" class="px-3 py-2 bg-slate-800 text-white rounded-lg text-xs font-bold">Voltar à Planilha</button>
@@ -163,6 +164,33 @@
       </div>
     </div>
 
+    <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row gap-2">
+      <input id="staffPageNameInput" type="text" placeholder="Nome do novo funcionário..." onkeydown="if(event.key==='Enter') addWorkerFromPage()" class="flex-1 border border-slate-300 rounded-xl px-3 py-2 text-sm" />
+      <select id="staffPageTypeInput" class="border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white font-semibold">
+        <option value="fixo">Fixo (Recebe Vale)</option>
+        <option value="diarista">Diarista (Pagamento Diário)</option>
+      </select>
+      <input id="staffPageSalaryInput" type="text" inputmode="decimal" placeholder="Salário / Valor (R$)" onkeydown="if(event.key==='Enter') addWorkerFromPage()" class="sm:w-40 border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
+      <button onclick="addWorkerFromPage()" class="bg-emerald-700 hover:bg-emerald-600 text-white font-bold px-5 py-2 rounded-xl text-sm">+ Cadastrar</button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+      <div class="bg-amber-50 border border-amber-200 p-3.5 rounded-2xl flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase text-amber-800 block">Vales (Fixos • Mês <span id="staffActiveMonthA"></span>)</span>
+          <span id="staffPageFixosTotal" class="text-lg font-extrabold text-amber-950">R$ 0,00</span>
+        </div>
+        <span class="text-2xl">🧾</span>
+      </div>
+      <div class="bg-sky-50 border border-sky-200 p-3.5 rounded-2xl flex items-center justify-between">
+        <div>
+          <span class="text-[11px] font-bold uppercase text-sky-800 block">Diárias (Diaristas • Mês <span id="staffActiveMonthB"></span>)</span>
+          <span id="staffPageDiaristasTotal" class="text-lg font-extrabold text-sky-950">R$ 0,00</span>
+        </div>
+        <span class="text-2xl">👷</span>
+      </div>
+    </div>
+
     <div id="staffCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
   </section>
 
@@ -199,7 +227,7 @@
         <div id="expWorkerWrap" class="space-y-1.5">
           <label id="expWorkerLabel" class="block text-xs font-bold text-slate-600 mb-1">Funcionário</label>
           <select id="expWorkerSelect" onchange="onExpWorkerSelectChange()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white"></select>
-          <input id="expNewWorkerInput" type="text" placeholder="Digite o nome do funcionário..." class="w-full border border-emerald-400 rounded-lg px-2.5 py-2 text-sm hidden bg-white" />
+          <input id="expNewWorkerInput" type="text" placeholder="Digite o nome do funcionário..." onkeydown="if(event.key==='Enter') document.getElementById('expAmount').focus()" class="w-full border border-emerald-400 rounded-lg px-2.5 py-2 text-sm hidden bg-white" />
         </div>
 
         <div id="expCustomDescWrap" class="hidden">
@@ -791,6 +819,14 @@ function doGet(e) {
 
     function sanitizeAndMergeState(parsed, replaceAll) {
       if (!parsed || typeof parsed !== 'object') return;
+      const legacyWorkerIdMap = {};
+      if (Array.isArray(parsed.workers)) {
+        parsed.workers.forEach(w => {
+          if (w && typeof w === 'object' && w.id && w.name) {
+            legacyWorkerIdMap[String(w.id)] = String(w.name).trim();
+          }
+        });
+      }
       if (parsed.sheets && typeof parsed.sheets === 'object') {
         const normalizedSheets = {};
         Object.keys(parsed.sheets).forEach(ym => {
@@ -804,15 +840,22 @@ function doGet(e) {
                 monthObj.days[d] = {
                   movCents: parseMoneyToCents(item?.mov),
                   manualTotalMovCents: item?.manualTotalMov !== null && item?.manualTotalMov !== undefined ? parseMoneyToCents(item.manualTotalMov) : null,
-                  expenses: Array.isArray(item?.expenses) ? item.expenses.filter(e => e && typeof e === 'object').map(e => ({
-                    id: e.id || generateId(),
-                    category: e.category === 'vale' ? 'Vale' : (e.category === 'diaria' ? 'Diária' : (e.category === 'produto' ? 'Produtos' : (e.category === 'comissao' ? 'Comissão' : (['Vale', 'Comissão', 'Diária', 'Despesa', 'Produtos', 'Outros'].includes(e.category) ? e.category : 'Despesa')))),
-                    worker: String(e.worker || ''),
-                    label: String(e.description || e.label || e.category || 'Despesa'),
-                    customDesc: typeof e.customDesc === 'string' ? e.customDesc : '',
-                    note: typeof e.note === 'string' ? e.note : '',
-                    amountCents: e.amountCents !== undefined ? Math.round(Number(e.amountCents) || 0) : parseMoneyToCents(e.amount)
-                  })) : [],
+                  expenses: Array.isArray(item?.expenses) ? item.expenses.filter(e => e && typeof e === 'object').map(e => {
+                    const resolvedWorker = String(e.worker || (e.workerId ? legacyWorkerIdMap[String(e.workerId)] : '') || '').trim();
+                    const resolvedCat = e.category === 'vale' ? 'Vale' : (e.category === 'diaria' ? 'Diária' : (e.category === 'produto' ? 'Produtos' : (e.category === 'comissao' ? 'Comissão' : (['Vale', 'Comissão', 'Diária', 'Despesa', 'Produtos', 'Outros'].includes(e.category) ? e.category : 'Despesa'))));
+                    const fallbackLabel = resolvedWorker && (resolvedCat === 'Vale' || resolvedCat === 'Diária' || resolvedCat === 'Comissão')
+                      ? `${resolvedCat} (${resolvedWorker})`
+                      : (e.description || e.label || resolvedCat || 'Despesa');
+                    return {
+                      id: e.id || generateId(),
+                      category: resolvedCat,
+                      worker: resolvedWorker,
+                      label: String(e.label || (e.description ? e.description : fallbackLabel)),
+                      customDesc: typeof e.customDesc === 'string' ? e.customDesc : '',
+                      note: typeof e.note === 'string' ? e.note : '',
+                      amountCents: e.amountCents !== undefined ? Math.round(Number(e.amountCents) || 0) : parseMoneyToCents(e.amount)
+                    };
+                  }) : [],
                   manualTotalDespCents: item?.manualTotalDesp !== null && item?.manualTotalDesp !== undefined ? parseMoneyToCents(item.manualTotalDesp) : null,
                   car: parseIntSafe(item?.car),
                   manualTotalCar: item?.manualTotalCar !== null && item?.manualTotalCar !== undefined ? parseIntSafe(item.manualTotalCar) : null,
@@ -1011,11 +1054,15 @@ function doGet(e) {
           scheduleColumnSave();
         };
         inp.onblur = () => {
+          if (!String(state.colTitles[idx] || '').trim()) {
+            state.colTitles[idx] = DEFAULT_TITLES[idx];
+            inp.value = DEFAULT_TITLES[idx];
+          }
           if (colSaveTimer) {
             clearTimeout(colSaveTimer);
             colSaveTimer = null;
-            saveState();
           }
+          saveState();
         };
         inp.onkeydown = (e) => { if (e.key === 'Enter') inp.blur(); };
 
@@ -1407,7 +1454,8 @@ function doGet(e) {
       const staffMap = {};
 
       state.workers.forEach(w => {
-        staffMap[w.name] = {
+        const key = w.name.trim().toLowerCase();
+        staffMap[key] = {
           name: w.name,
           type: w.type,
           baseCents: Math.max(0, Math.round(Number(w.baseCents) || 0)),
@@ -1430,10 +1478,12 @@ function doGet(e) {
             fixedExpenseItems.push({ day: r.day, label: exp.label, amountCents: amt });
           }
 
-          if (exp.worker) {
-            if (!staffMap[exp.worker]) {
-              staffMap[exp.worker] = {
-                name: exp.worker,
+          const wName = extractWorkerFromExpense(exp);
+          if (wName) {
+            const wKey = wName.toLowerCase();
+            if (!staffMap[wKey]) {
+              staffMap[wKey] = {
+                name: wName,
                 type: exp.category === 'Diária' ? 'diarista' : 'fixo',
                 baseCents: 0,
                 valeCents: 0,
@@ -1442,10 +1492,10 @@ function doGet(e) {
                 entries: []
               };
             }
-            if (exp.category === 'Vale') staffMap[exp.worker].valeCents += amt;
-            if (exp.category === 'Comissão') staffMap[exp.worker].comissaoCents += amt;
-            if (exp.category === 'Diária') staffMap[exp.worker].diariaCents += amt;
-            staffMap[exp.worker].entries.push({
+            if (exp.category === 'Vale') staffMap[wKey].valeCents += amt;
+            if (exp.category === 'Comissão') staffMap[wKey].comissaoCents += amt;
+            if (exp.category === 'Diária') staffMap[wKey].diariaCents += amt;
+            staffMap[wKey].entries.push({
               day: r.day,
               category: exp.category,
               label: exp.label,
@@ -1481,6 +1531,11 @@ function doGet(e) {
     function renderSummaryView() {
       const data = buildMonthSummaryData(state.activeYM);
       const { totals, byCategory, fixedExpenseItems, staffList, totalStaffCents, cashPixCents, cardSharePct } = data;
+      const sumSel = document.getElementById('summaryMonthSelector');
+      if (sumSel) {
+        const keys = Object.keys(state.sheets).sort().reverse();
+        sumSel.innerHTML = keys.map(ym => `<option value="${escapeHtml(ym)}" ${ym === state.activeYM ? 'selected' : ''}>Mês: ${escapeHtml(ym)}</option>`).join('');
+      }
       document.getElementById('summaryMonthTitle').textContent = state.activeYM;
 
       const profitPositive = totals.finalSaldoCents >= 0;
@@ -1850,14 +1905,20 @@ function doGet(e) {
       currentExpenseDay = day;
       document.getElementById('expenseModalTitle').textContent = `Despesas — Dia ${String(day).padStart(2, '0')}/${state.activeYM}`;
       resetExpenseFormState();
+      document.getElementById('expenseModal').classList.remove('hidden');
       onExpCategoryChange();
       renderExpenseDayItems();
-      document.getElementById('expenseModal').classList.remove('hidden');
       const cat = document.getElementById('expCategory').value;
-      if ((cat === 'Vale' || cat === 'Comissão' || cat === 'Diária') && document.getElementById('expWorkerSelect').value !== '__NEW__') {
-        setTimeout(() => document.getElementById('expAmount').focus(), 0);
+      if (cat === 'Vale' || cat === 'Comissão' || cat === 'Diária') {
+        if (document.getElementById('expWorkerSelect').value === '__NEW__') {
+          setTimeout(() => document.getElementById('expNewWorkerInput').focus(), 0);
+        } else {
+          setTimeout(() => document.getElementById('expAmount').focus(), 0);
+        }
       } else if (cat === 'Despesa') {
         setTimeout(() => document.getElementById('expCustomDesc').focus(), 0);
+      } else {
+        setTimeout(() => document.getElementById('expAmount').focus(), 0);
       }
     }
 
@@ -1912,7 +1973,9 @@ function doGet(e) {
       const newInp = document.getElementById('expNewWorkerInput');
       if (sel.value === '__NEW__') {
         newInp.classList.remove('hidden');
-        newInp.focus();
+        if (!document.getElementById('expenseModal').classList.contains('hidden')) {
+          setTimeout(() => newInp.focus(), 0);
+        }
       } else {
         newInp.classList.add('hidden');
       }
@@ -2170,7 +2233,7 @@ function doGet(e) {
         const sheet = ensureMonth(ym);
         for (let d = 1; d <= 31; d++) {
           sheet.days[d].expenses.forEach(exp => {
-            if (exp.worker === oldName) {
+            if (String(exp.worker || '').trim().toLowerCase() === oldName.trim().toLowerCase()) {
               exp.worker = newName;
               const oldPrefix = `${exp.category} (${oldName})`;
               const newPrefix = `${exp.category} (${newName})`;
@@ -2400,11 +2463,13 @@ function doGet(e) {
     }
 
     function closeColumnsModal() {
+      state.colTitles = state.colTitles.map((t, i) => String(t || '').trim() || DEFAULT_TITLES[i]);
+      renderHeader();
       if (colSaveTimer) {
         clearTimeout(colSaveTimer);
         colSaveTimer = null;
-        saveState();
       }
+      saveState();
       document.getElementById('columnsModal').classList.add('hidden');
     }
 
@@ -2427,9 +2492,19 @@ function doGet(e) {
 
     // --- Meses, Histórico e Navegação ---
     function updateMonthSelector() {
-      const sel = document.getElementById('monthSelector');
       const keys = Object.keys(state.sheets).sort().reverse();
-      sel.innerHTML = keys.map(ym => `<option value="${escapeHtml(ym)}" ${ym === state.activeYM ? 'selected' : ''}>${escapeHtml(ym)}</option>`).join('');
+      const sel = document.getElementById('monthSelector');
+      if (sel) {
+        sel.innerHTML = keys.map(ym => `<option value="${escapeHtml(ym)}" ${ym === state.activeYM ? 'selected' : ''}>${escapeHtml(ym)}</option>`).join('');
+      }
+      const staffSel = document.getElementById('staffMonthSelector');
+      if (staffSel) {
+        staffSel.innerHTML = keys.map(ym => `<option value="${escapeHtml(ym)}" ${ym === state.activeYM ? 'selected' : ''}>Mês: ${escapeHtml(ym)}</option>`).join('');
+      }
+      const sumSel = document.getElementById('summaryMonthSelector');
+      if (sumSel) {
+        sumSel.innerHTML = keys.map(ym => `<option value="${escapeHtml(ym)}" ${ym === state.activeYM ? 'selected' : ''}>Mês: ${escapeHtml(ym)}</option>`).join('');
+      }
       document.getElementById('activeMonthLabel').textContent = 'Mês ativo: ' + state.activeYM;
     }
 
@@ -2635,6 +2710,7 @@ function doGet(e) {
       sanitizeAndMergeState(data, true);
       saveState(true);
       applySize();
+      updateDriveDot();
       updateMonthSelector();
       renderHeader();
       renderSheet();
