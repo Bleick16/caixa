@@ -1,4 +1,4 @@
-const CACHE_NAME = 'livro-caixa-v7.0.4';
+const CACHE_NAME = 'livro-caixa-v7.0.6';
 const VAULT_CACHE = 'livro-caixa-backup-vault-v1';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
