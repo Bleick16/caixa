@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#064e3b" />
-  <title>Livro Caixa — Lava-Rápido Cidão v6.8</title>
+  <title>Livro Caixa — Lava-Rápido Cidão v7.0</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -23,12 +23,13 @@
     .sz-0 td, .sz-0 th, .sz-0 input { font-size: 11px; padding-top: 3px; padding-bottom: 3px; }
     .sz-1 td, .sz-1 th, .sz-1 input { font-size: 13px; padding-top: 5px; padding-bottom: 5px; }
     .sz-2 td, .sz-2 th, .sz-2 input { font-size: 15px; padding-top: 7px; padding-bottom: 7px; }
-    .sticky-col { position: sticky; left: 0; z-index: 5; background: inherit; }
+    .sticky-col { position: sticky; left: 0; z-index: 5; background-color: inherit; }
     thead th.sticky-col { z-index: 20; }
     @media print {
       header, #sidebar, #sidebarOverlay, #toast, .no-print { display: none !important; }
       body { background: #ffffff !important; padding: 0 !important; }
       #viewSummary { max-width: 100% !important; padding: 0 !important; }
+      #viewSummary .overflow-y-auto { max-height: none !important; overflow: visible !important; }
     }
   </style>
 </head>
@@ -41,7 +42,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base leading-tight">Livro Caixa</h1>
-            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v6.8</span>
+            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v7.0.2</span>
           </div>
           <p id="activeMonthLabel" class="text-xs text-emerald-200"></p>
         </div>
@@ -50,9 +51,9 @@
       <div class="flex items-center gap-1.5 flex-wrap">
         <button onclick="switchView('summary')" id="topSummaryBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Resumo</button>
         <button onclick="switchView('staff')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Funcionários</button>
-        <button onclick="openDriveModal()" id="driveStatusBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-semibold flex items-center gap-1">
+        <button onclick="openDriveModal()" id="driveStatusBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-semibold flex items-center gap-1.5 border border-emerald-600/50">
           <span id="driveDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span>Apps Script</span>
+          <span id="driveBtnLabel">Backup Auto</span>
         </button>
         <div class="flex items-center bg-emerald-800 rounded-lg overflow-hidden">
           <button onclick="changeSize(-1)" class="px-2 py-1.5 hover:bg-emerald-700 text-xs font-bold">A-</button>
@@ -199,11 +200,11 @@
   </section>
 
   <!-- Modal: Lançar Despesas / Vales / Diárias -->
-  <div id="expenseModal" onclick="if(event.target===this) closeExpenseModal()" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
+  <div id="expenseModal" onclick="if(event.target===this) closeExpenseModal(false)" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2">
         <h3 id="expenseModalTitle" class="font-bold text-base text-slate-800">Despesas do Dia</h3>
-        <button onclick="closeExpenseModal()" class="text-slate-500 text-xl px-2">✕</button>
+        <button onclick="closeExpenseModal(false)" class="text-slate-500 text-xl px-2">✕</button>
       </div>
 
       <div class="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -240,7 +241,10 @@
           <input id="expAmount" type="text" inputmode="decimal" placeholder="0,00" onkeydown="if(event.key==='Enter') addExpenseItem()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-bold" />
         </div>
 
-        <button onclick="addExpenseItem()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-sm">+ Adicionar Lançamento</button>
+        <div class="flex gap-2">
+          <button id="addExpenseBtn" onclick="addExpenseItem()" class="flex-1 bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-sm">+ Adicionar Lançamento</button>
+          <button id="cancelEditExpenseBtn" onclick="cancelEditExpenseItem()" class="hidden px-3 bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold py-2.5 rounded-xl text-xs">Cancelar</button>
+        </div>
       </div>
 
       <div>
@@ -251,7 +255,7 @@
         <div id="expenseItemsList" class="space-y-1.5 max-h-48 overflow-y-auto"></div>
       </div>
 
-      <button onclick="closeExpenseModal()" class="w-full bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm">Concluir</button>
+      <button onclick="closeExpenseModal(true)" class="w-full bg-slate-800 text-white font-bold py-2.5 rounded-xl text-sm">Concluir</button>
     </div>
   </div>
 
@@ -285,7 +289,10 @@
   <!-- Modal: Novo Mês -->
   <div id="newMonthModal" onclick="if(event.target===this) closeNewMonthModal()" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-4 shadow-2xl space-y-3">
-      <h3 class="font-bold text-base text-slate-800">Abrir / Encerrar Mês</h3>
+      <div class="flex items-center justify-between border-b pb-2">
+        <h3 class="font-bold text-base text-slate-800">Abrir / Encerrar Mês</h3>
+        <button onclick="closeNewMonthModal()" class="text-slate-500 text-xl px-2">✕</button>
+      </div>
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1">Escolha o Mês e Ano</label>
         <input id="newMonthInput" type="month" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
@@ -297,13 +304,26 @@
     </div>
   </div>
 
-  <!-- Modal: Google Apps Script -->
+  <!-- Modal: Google Apps Script & Backup Automático -->
   <div id="driveModal" onclick="if(event.target===this) closeDriveModal()" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-lg w-full p-4 shadow-2xl space-y-3 max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between border-b pb-2">
-        <h3 class="font-bold text-base text-slate-800">Backup Direto no Google Drive (Apps Script)</h3>
+        <h3 class="font-bold text-base text-slate-800">Backup Automático (Nuvem & Celular)</h3>
         <button onclick="closeDriveModal()" class="text-slate-500 text-xl px-2">✕</button>
       </div>
+
+      <!-- Painel de Status & Interruptor Auto-Backup -->
+      <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex items-center justify-between gap-2">
+        <div>
+          <p class="text-xs font-extrabold text-emerald-950">Sincronização Automática</p>
+          <p id="autoSyncStatusSubtitle" class="text-[11px] text-emerald-800">Salva sozinho sempre que você alterar um valor.</p>
+        </div>
+        <label class="inline-flex items-center gap-1.5 cursor-pointer bg-white px-2.5 py-1.5 rounded-lg border border-emerald-300 shadow-2xs">
+          <input id="autoBackupToggle" type="checkbox" onchange="toggleAutoBackupSetting(this.checked)" class="accent-emerald-700 w-4 h-4" />
+          <span class="text-xs font-bold text-slate-800">Ativo</span>
+        </label>
+      </div>
+
       <p class="text-xs text-slate-600">Salva o arquivo <code>backup_livro_caixa.json</code> direto no seu Google Drive sem duplicar arquivos.</p>
       <div>
         <div class="flex items-center justify-between mb-1">
@@ -314,19 +334,31 @@
   var fileName = 'backup_livro_caixa.json';
   var files = DriveApp.getFilesByName(fileName);
   var bestFile = null;
-  var bestSize = -1;
+  var bestHasData = false;
+  var bestUpdated = -1;
   while (files.hasNext()) {
     var f = files.next();
-    var sz = f.getSize();
-    if (sz > bestSize) { bestSize = sz; bestFile = f; }
+    var hasData = f.getSize() > 2;
+    var updated = f.getLastUpdated().getTime();
+    if (!bestFile || (hasData && !bestHasData) || (hasData === bestHasData && updated > bestUpdated)) {
+      bestFile = f;
+      bestHasData = hasData;
+      bestUpdated = updated;
+    }
   }
   if (bestFile) return bestFile;
   return DriveApp.createFile(fileName, '{}', MimeType.PLAIN_TEXT);
 }
 function doPost(e) {
-  var file = getBackupFile_();
-  if (e && e.postData && e.postData.contents) file.setContent(e.postData.contents);
-  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  var lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    var file = getBackupFile_();
+    if (e && e.postData && e.postData.contents) file.setContent(e.postData.contents);
+    return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+  } finally {
+    lock.releaseLock();
+  }
 }
 function doGet(e) {
   var file = getBackupFile_();
@@ -355,6 +387,16 @@ function doGet(e) {
         </div>
       </div>
       <p id="driveModalFeedback" class="text-xs font-semibold text-slate-700 bg-slate-100 p-2.5 rounded-xl hidden"></p>
+
+      <!-- Pontos de Restauração Automáticos Diários (Cofre Local) -->
+      <div class="border-t pt-3 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <p class="text-xs font-bold text-slate-700">Snapshots Automáticos no Aparelho (Últimos 7 dias):</p>
+          <button onclick="createDailySnapshot(true)" class="text-[11px] text-emerald-700 font-bold underline">+ Salvar Ponto Agora</button>
+        </div>
+        <div id="dailySnapshotsList" class="space-y-1 max-h-28 overflow-y-auto"></div>
+      </div>
+
       <div class="border-t pt-3 space-y-2">
         <p class="text-xs font-bold text-slate-700">Backup Manual (Arquivo ou Texto):</p>
         <div class="grid grid-cols-2 gap-2">
@@ -378,12 +420,13 @@ function doGet(e) {
   <div id="toast" class="fixed bottom-4 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg z-50 hidden"></div>
 
   <script>
-    const STORAGE_KEY = 'livro_caixa_cidao_v6_8';
+    const STORAGE_KEY = 'livro_caixa_cidao_v7_0';
     const SCRIPT_URL_KEY = 'livro_caixa_script_url_persist';
+    const DAILY_SNAP_KEY = 'livro_caixa_daily_snapshots_v1';
     const VAULT_CACHE_NAME = 'livro-caixa-backup-vault-v1';
     const VAULT_REQ_URL = './__livro_caixa_vault__.json';
     const LEGACY_KEYS = [
-      'livro_caixa_cidao_v6_7', 'livro_caixa_cidao_v6_6', 'livro_caixa_cidao_v6_5',
+      'livro_caixa_cidao_v6_9', 'livro_caixa_cidao_v6_8', 'livro_caixa_cidao_v6_7', 'livro_caixa_cidao_v6_6', 'livro_caixa_cidao_v6_5',
       'livro_caixa_cidao_v6_4', 'livro_caixa_cidao_v6_3', 'livro_caixa_cidao_v6_2', 'livro_caixa_cidao_v6_1',
       'livro_caixa_cidao_v6_0', 'livro_caixa_cidao_v5_9', 'livro_caixa_cidao_v5_8', 'livro_caixa_cidao_v5_7',
       'livro_caixa_cidao_v5_6', 'livro_caixa_cidao_v5_5', 'livro_caixa_cidao_v5_4', 'livro_caixa_cidao_v5_3',
@@ -397,71 +440,73 @@ function doGet(e) {
     const DEFAULT_TITLES = ['Dia', 'Mov. (R$)', 'Total do Mov.', 'Desp. (Itens)', 'Total de Desp.', 'Saldo (R$)', 'Car', 'Total de Car', 'Cartões (R$)', 'Total de Cartões'];
     const DEFAULT_WIDTHS = [46, 92, 102, 165, 98, 102, 64, 82, 95, 105];
 
+    function getLocalYM(date) {
+      const d = date instanceof Date ? date : new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
+    function getLocalDateStr(date) {
+      const d = date instanceof Date ? date : new Date();
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    }
+
+    function generateId() {
+      return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 9);
+    }
+
+    function isValidYM(ym) {
+      return typeof ym === 'string' && /^\d{4}-(0[1-9]|1[0-2])$/.test(ym);
+    }
+
+    function isValidAppsScriptUrl(url) {
+      try {
+        const u = new URL(url);
+        return u.protocol === 'https:' && u.hostname === 'script.google.com' && u.pathname.endsWith('/exec');
+      } catch (e) {
+        return false;
+      }
+    }
+
+    const PT_BR_INT_FMT = new Intl.NumberFormat('pt-BR');
+
+    function fetchWithTimeout(url, opts, timeoutMs) {
+      const ms = timeoutMs || 15000;
+      if (typeof AbortController === 'undefined') return fetch(url, opts);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), ms);
+      return fetch(url, { ...(opts || {}), signal: controller.signal }).finally(() => clearTimeout(timer));
+    }
+
     let state = {
-      activeYM: new Date().toISOString().slice(0, 7),
+      activeYM: getLocalYM(),
       sheets: {},
       workers: [],
       colTitles: [...DEFAULT_TITLES],
       colWidths: [...DEFAULT_WIDTHS],
       sizeIndex: 1,
-      scriptUrl: ''
+      scriptUrl: '',
+      autoBackup: true,
+      lastCloudSync: ''
     };
 
     let currentExpenseDay = null;
+    let editingExpenseId = null;
     let quickEditColIdx = null;
     let pendingDeleteMonth = null;
-    let skipFocusRestore = false;
+    let pendingDeleteWorker = null;
     let syncTimer = null;
+    let colSaveTimer = null;
+    let vaultTimer = null;
+    let snapTimer = null;
+    let lastAutoSnapDate = '';
     let isSyncing = false;
-
-    function scoreStateData(obj) {
-      if (!obj || typeof obj !== 'object' || !obj.sheets || typeof obj.sheets !== 'object') return 0;
-      let score = 0;
-      Object.keys(obj.sheets).forEach(ym => {
-        const days = obj.sheets[ym]?.days || {};
-        for (let d = 1; d <= 31; d++) {
-          const r = days[d];
-          if (!r) continue;
-          if ((r.movCents || 0) > 0 || (r.mov || 0) > 0) score += 5;
-          if ((r.car || 0) > 0) score += 2;
-          if ((r.cartoesCents || 0) > 0 || (r.cartoes || 0) > 0) score += 3;
-          if (Array.isArray(r.expenses)) score += r.expenses.length * 4;
-        }
-      });
-      if (Array.isArray(obj.workers)) score += obj.workers.length * 2;
-      return score;
-    }
-
-    async function saveToVaultCache(dataObj) {
-      try {
-        if (!('caches' in window)) return;
-        const cache = await caches.open(VAULT_CACHE_NAME);
-        await cache.put(VAULT_REQ_URL, new Response(JSON.stringify(dataObj), {
-          headers: { 'Content-Type': 'application/json' }
-        }));
-      } catch (e) {}
-    }
-
-    async function tryRecoverFromVaultCache() {
-      try {
-        if (!('caches' in window)) return;
-        const cache = await caches.open(VAULT_CACHE_NAME);
-        const match = await cache.match(VAULT_REQ_URL);
-        if (!match) return;
-        const vaultData = await match.json();
-        if (scoreStateData(vaultData) > scoreStateData(state)) {
-          sanitizeAndMergeState(vaultData);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-          updateDriveDot();
-          updateMonthSelector();
-          renderHeader();
-          renderSheet();
-          showToast('Dados recuperados automaticamente do cofre offline!');
-        }
-      } catch (e) {}
-    }
-
-    function copyTextSafe(text) {
+    let pendingSync = false;
+    let pendingForceOverwrite = false;
+    let hasUnsyncedChanges = false;
+    let hadLocalStorageData = false;
+    const normalizedSheets = new WeakSet();
+    let sheetRowRefs = null;
+    let footerCellRefs = null;
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -648,6 +693,12 @@ function doGet(e) {
           const persistedUrl = localStorage.getItem(SCRIPT_URL_KEY);
           if (persistedUrl) state.scriptUrl = persistedUrl.trim();
         } catch (e) {}
+      }
+      if (typeof parsed.autoBackup === 'boolean') {
+        state.autoBackup = parsed.autoBackup;
+      }
+      if (typeof parsed.lastCloudSync === 'string') {
+        state.lastCloudSync = parsed.lastCloudSync;
       }
       Object.keys(state.sheets).forEach(ym => ensureMonth(ym));
       ensureMonth(state.activeYM);
@@ -858,13 +909,82 @@ function doGet(e) {
         if (state.scriptUrl) localStorage.setItem(SCRIPT_URL_KEY, state.scriptUrl);
         if (scoreStateData(state) > 0) {
           saveToVaultCache(state);
+          createDailySnapshot(false);
         }
       } catch (e) {
         showToast('Memória local cheia! Salve um backup JSON ou no Drive.');
       }
-      if (!skipCloud && state.scriptUrl && scoreStateData(state) > 0) {
+      if (!skipCloud && state.autoBackup !== false && state.scriptUrl && scoreStateData(state) > 0) {
         clearTimeout(syncTimer);
-        syncTimer = setTimeout(() => pushToAppsScript(true, false), 1800);
+        updateDriveDot('syncing');
+        syncTimer = setTimeout(() => pushToAppsScript(true, false), 1500);
+      }
+    }
+
+    function createDailySnapshot(manual) {
+      try {
+        if (scoreStateData(state) === 0) return;
+        const today = new Date().toISOString().slice(0, 10);
+        const nowTime = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        let snaps = [];
+        try { snaps = JSON.parse(localStorage.getItem(DAILY_SNAP_KEY) || '[]'); } catch (e) { snaps = []; }
+        if (!Array.isArray(snaps)) snaps = [];
+        const entry = {
+          date: today,
+          time: nowTime,
+          monthsCount: Object.keys(state.sheets).length,
+          data: JSON.stringify(state)
+        };
+        const existingIdx = snaps.findIndex(s => s.date === today);
+        if (existingIdx >= 0) snaps[existingIdx] = entry;
+        else snaps.unshift(entry);
+        snaps = snaps.slice(0, 7);
+        localStorage.setItem(DAILY_SNAP_KEY, JSON.stringify(snaps));
+        if (manual) {
+          renderDailySnapshotsList();
+          showToast('Ponto de restauração salvo (' + today + ' ' + nowTime + ')!');
+        }
+      } catch (e) {}
+    }
+
+    function renderDailySnapshotsList() {
+      const box = document.getElementById('dailySnapshotsList');
+      if (!box) return;
+      let snaps = [];
+      try { snaps = JSON.parse(localStorage.getItem(DAILY_SNAP_KEY) || '[]'); } catch (e) { snaps = []; }
+      if (!Array.isArray(snaps) || snaps.length === 0) {
+        box.innerHTML = '<p class="text-[11px] text-slate-400 italic">Nenhum ponto automático salvo ainda.</p>';
+        return;
+      }
+      box.innerHTML = snaps.map((s, idx) => `
+        <div class="flex items-center justify-between bg-slate-50 border border-slate-200 px-2.5 py-1.5 rounded-lg text-[11px]">
+          <span class="font-semibold text-slate-700">${escapeHtml(s.date)} às ${escapeHtml(s.time)} (${s.monthsCount || 1} mês)</span>
+          <button onclick="restoreDailySnapshot(${idx})" class="px-2 py-0.5 bg-sky-700 hover:bg-sky-600 text-white rounded font-bold">Restaurar</button>
+        </div>
+      `).join('');
+    }
+
+    function restoreDailySnapshot(idx) {
+      try {
+        const snaps = JSON.parse(localStorage.getItem(DAILY_SNAP_KEY) || '[]');
+        if (!snaps[idx] || !snaps[idx].data) return;
+        const parsed = JSON.parse(snaps[idx].data);
+        applyImportedBackupData(parsed);
+        setDriveFeedback(`Restaurado do ponto automático de ${snaps[idx].date} às ${snaps[idx].time}!`, true);
+        showToast('Backup diário restaurado!');
+      } catch (e) {
+        showToast('Erro ao restaurar ponto diário.');
+      }
+    }
+
+    function toggleAutoBackupSetting(enabled) {
+      state.autoBackup = Boolean(enabled);
+      saveState(true);
+      updateDriveDot();
+      if (state.autoBackup && state.scriptUrl) {
+        pushToAppsScript(false, false);
+      } else {
+        showToast(state.autoBackup ? 'Auto-backup ativado!' : 'Auto-backup pausado.');
       }
     }
 
@@ -1981,6 +2101,14 @@ function doGet(e) {
     // --- Google Apps Script ---
     function openDriveModal() {
       document.getElementById('appsScriptUrlInput').value = state.scriptUrl || '';
+      document.getElementById('autoBackupToggle').checked = state.autoBackup !== false;
+      const sub = document.getElementById('autoSyncStatusSubtitle');
+      if (sub) {
+        sub.textContent = state.lastCloudSync
+          ? `Último envio automático: ${state.lastCloudSync}`
+          : 'Salva sozinho sempre que você alterar um valor.';
+      }
+      renderDailySnapshotsList();
       document.getElementById('driveModalFeedback').classList.add('hidden');
       document.getElementById('driveOverwriteWarn').classList.add('hidden');
       document.getElementById('driveModal').classList.remove('hidden');
@@ -2007,10 +2135,24 @@ function doGet(e) {
 
     function updateDriveDot(status) {
       const dot = document.getElementById('driveDot');
-      if (status === 'ok') dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
-      else if (status === 'err') dot.className = 'w-2 h-2 rounded-full bg-rose-500';
-      else if (state.scriptUrl) dot.className = 'w-2 h-2 rounded-full bg-sky-400';
-      else dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+      const lbl = document.getElementById('driveBtnLabel');
+      if (!dot) return;
+      if (status === 'syncing') {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-ping';
+        if (lbl) lbl.textContent = 'Salvando...';
+      } else if (status === 'ok') {
+        dot.className = 'w-2 h-2 rounded-full bg-emerald-400';
+        if (lbl) lbl.textContent = state.autoBackup !== false ? 'Auto: OK' : 'Drive: OK';
+      } else if (status === 'err') {
+        dot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        if (lbl) lbl.textContent = 'Erro Backup';
+      } else if (state.scriptUrl) {
+        dot.className = 'w-2 h-2 rounded-full bg-sky-400';
+        if (lbl) lbl.textContent = state.autoBackup !== false ? 'Auto: Ativo' : 'Backup';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-amber-400';
+        if (lbl) lbl.textContent = 'Backup Auto';
+      }
     }
 
     async function saveAndSyncScript(forceOverwrite) {
@@ -2021,6 +2163,8 @@ function doGet(e) {
         return;
       }
       state.scriptUrl = url;
+      state.autoBackup = true;
+      document.getElementById('autoBackupToggle').checked = true;
       try { localStorage.setItem(SCRIPT_URL_KEY, url); } catch (e) {}
       saveState(true);
       document.getElementById('driveOverwriteWarn').classList.add('hidden');
@@ -2031,6 +2175,7 @@ function doGet(e) {
     async function pushToAppsScript(silent, forceOverwrite) {
       if (!state.scriptUrl || isSyncing) return;
       isSyncing = true;
+      updateDriveDot('syncing');
       try {
         const localScore = scoreStateData(state);
 
@@ -2077,8 +2222,13 @@ function doGet(e) {
           throw new Error('O Apps Script não gravou os dados no arquivo.');
         }
 
-        updateDriveDot('ok');
         const hora = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        state.lastCloudSync = `Hoje às ${hora}`;
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+        const sub = document.getElementById('autoSyncStatusSubtitle');
+        if (sub) sub.textContent = `Último envio automático: ${state.lastCloudSync}`;
+
+        updateDriveDot('ok');
         if (!silent) {
           setDriveFeedback(`Backup salvo e confirmado no Google Drive às ${hora}!`, true);
           showToast(`Backup salvo no Drive (${hora})!`);
@@ -2138,6 +2288,28 @@ function doGet(e) {
       } else {
         saveState(true);
       }
+      if (state.autoBackup !== false && state.scriptUrl && scoreStateData(state) > 0 && !isSyncing) {
+        pushToAppsScript(true, false);
+      }
+    }
+
+    async function autoPullIfLocalEmpty() {
+      if (!state.scriptUrl || state.autoBackup === false) return;
+      if (scoreStateData(state) > 0) return;
+      try {
+        const res = await fetch(state.scriptUrl + (state.scriptUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), {
+          method: 'GET',
+          redirect: 'follow'
+        });
+        const rawText = await res.text();
+        if (rawText.trim().startsWith('<')) return;
+        const data = JSON.parse(rawText);
+        if (data && data.sheets && scoreStateData(data) > 0) {
+          applyImportedBackupData({ ...data, scriptUrl: state.scriptUrl });
+          updateDriveDot('ok');
+          showToast('Dados sincronizados automaticamente do Google Drive!');
+        }
+      } catch (e) {}
     }
 
     document.addEventListener('visibilitychange', () => {
@@ -2148,7 +2320,7 @@ function doGet(e) {
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
-        if (!document.getElementById('expenseModal').classList.contains('hidden')) closeExpenseModal();
+        if (!document.getElementById('expenseModal').classList.contains('hidden')) closeExpenseModal(false);
         if (!document.getElementById('columnsModal').classList.contains('hidden')) closeColumnsModal();
         if (!document.getElementById('editTitleModal').classList.contains('hidden')) closeQuickTitleModal();
         if (!document.getElementById('newMonthModal').classList.contains('hidden')) closeNewMonthModal();
@@ -2165,7 +2337,7 @@ function doGet(e) {
     renderHeader();
     bindTableDelegation();
     renderSheet();
-    tryRecoverFromVaultCache();
+    tryRecoverFromVaultCache().then(() => autoPullIfLocalEmpty());
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
