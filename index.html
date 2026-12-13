@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#064e3b" />
-  <title>Livro Caixa — Lava-Rápido Cidão v7.0.9</title>
+  <title>Livro Caixa — Lava-Rápido Cidão v7.1.8</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -13,18 +13,23 @@
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     body { font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif; background: #f1f5f9; color: #0f172a; margin: 0; }
     th, td { overflow: hidden; }
-    th { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; position: relative; }
+    th { user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+    thead th { position: sticky; top: 0; z-index: 15; background-color: #064e3b; }
+    tfoot td { position: sticky; bottom: 0; z-index: 15; background-color: #0f172a; }
     .th-input { user-select: text; -webkit-user-select: text; background: transparent; border: none; text-align: center; font-weight: 700; width: 100%; min-width: 0; color: inherit; outline: none; }
     .th-input:focus { background: rgba(255,255,255,0.2); border-radius: 4px; }
     .cell-input { width: 100%; min-width: 0; background: transparent; border: none; text-align: right; font-variant-numeric: tabular-nums; outline: none; padding: 4px 6px; color: inherit; }
     .cell-input:focus { background: #ecfdf5; box-shadow: inset 0 0 0 2px #10b981; border-radius: 4px; }
-    .col-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 14px; cursor: col-resize; z-index: 15; touch-action: none; }
+    .cell-manual { box-shadow: inset 0 -2px 0 0 #f59e0b; }
+    .col-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 14px; cursor: col-resize; z-index: 18; touch-action: none; }
     .col-resizer:active, .col-resizer.resizing { background: rgba(52, 211, 153, 0.55); }
     .sz-0 td, .sz-0 th, .sz-0 input { font-size: 11px; padding-top: 3px; padding-bottom: 3px; }
     .sz-1 td, .sz-1 th, .sz-1 input { font-size: 13px; padding-top: 5px; padding-bottom: 5px; }
     .sz-2 td, .sz-2 th, .sz-2 input { font-size: 15px; padding-top: 7px; padding-bottom: 7px; }
-    .sticky-col { position: sticky; left: 0; z-index: 5; background-color: inherit; }
-    thead th.sticky-col { z-index: 20; }
+    .sticky-col { position: sticky; left: 0; z-index: 10; box-shadow: 2px 0 4px -2px rgba(15, 23, 42, 0.18); }
+    thead th.sticky-col { z-index: 25; background-color: #064e3b; }
+    tfoot td.sticky-col { z-index: 25; background-color: #0f172a; }
+    .sheet-scroll { max-height: calc(100vh - 185px); max-height: calc(100dvh - 185px); min-height: 240px; overflow: auto; -webkit-overflow-scrolling: touch; }
     @media print {
       header, #sidebar, #sidebarOverlay, #toast, .no-print { display: none !important; }
       body { background: #ffffff !important; padding: 0 !important; }
@@ -33,7 +38,7 @@
     }
   </style>
 </head>
-<body class="sz-1 pb-20">
+<body class="sz-1 pb-10">
   <!-- Barra Superior -->
   <header class="bg-emerald-900 text-white sticky top-0 z-30 shadow-md">
     <div class="max-w-7xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap">
@@ -42,7 +47,7 @@
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base leading-tight">Livro Caixa</h1>
-            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v7.0.9</span>
+            <span class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v7.1.8</span>
           </div>
           <p id="activeMonthLabel" class="text-xs text-emerald-200"></p>
         </div>
@@ -92,25 +97,44 @@
   <!-- Tela Principal: Planilha -->
   <main id="viewSheet" class="max-w-full mx-auto p-2 sm:p-4">
     <div class="mb-2 flex items-center justify-between flex-wrap gap-2">
-      <div class="flex items-center gap-2">
+      <div class="flex items-center gap-1.5">
         <select id="monthSelector" onchange="selectMonth(this.value)" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-800 shadow-sm"></select>
+        <button onclick="jumpToToday()" title="Ir para o dia de hoje" class="bg-white hover:bg-emerald-50 border border-emerald-600 text-emerald-800 text-xs font-bold px-2.5 py-1.5 rounded-lg shadow-sm">Hoje</button>
         <button onclick="openNewMonthModal()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-sm">+ Próximo Mês</button>
       </div>
-      <span class="text-[11px] text-slate-500">Dica: segure em qualquer título de coluna para renomear.</span>
+      <div class="grid grid-cols-4 gap-1.5 text-[11px] flex-1 sm:flex-initial min-w-[260px]">
+        <div class="bg-white border border-emerald-200 rounded-lg px-2 py-1 text-center shadow-sm">
+          <span class="block text-[9px] font-bold uppercase text-emerald-700">Movimento</span>
+          <span id="kpiMov" class="font-extrabold text-emerald-950 tabular-nums">0,00</span>
+        </div>
+        <div class="bg-white border border-rose-200 rounded-lg px-2 py-1 text-center shadow-sm">
+          <span class="block text-[9px] font-bold uppercase text-rose-700">Despesas</span>
+          <span id="kpiDesp" class="font-extrabold text-rose-700 tabular-nums">0,00</span>
+        </div>
+        <div class="bg-white border border-amber-200 rounded-lg px-2 py-1 text-center shadow-sm">
+          <span class="block text-[9px] font-bold uppercase text-slate-600">Lucro</span>
+          <span id="kpiLucro" class="font-extrabold text-emerald-700 tabular-nums">0,00</span>
+        </div>
+        <div class="bg-white border border-sky-200 rounded-lg px-2 py-1 text-center shadow-sm">
+          <span class="block text-[9px] font-bold uppercase text-sky-700">Carros</span>
+          <span id="kpiCar" class="font-extrabold text-sky-900 tabular-nums">0</span>
+        </div>
+      </div>
     </div>
 
-    <div class="bg-white rounded-xl shadow border border-slate-300 overflow-x-auto">
-      <table id="mainTable" class="border-collapse table-fixed" style="width: max-content; min-width: 100%;">
+    <div class="bg-white rounded-xl shadow border border-slate-300 sheet-scroll">
+      <table id="mainTable" class="border-separate border-spacing-0 table-fixed" style="width: max-content; min-width: 100%;">
         <colgroup id="mainColGroup"></colgroup>
         <thead class="bg-emerald-900 text-white">
           <tr id="tableHeaderRow"></tr>
         </thead>
-        <tbody id="tableBody" class="divide-y divide-slate-200"></tbody>
+        <tbody id="tableBody"></tbody>
         <tfoot class="bg-slate-900 text-white font-bold">
           <tr id="tableFooterRow"></tr>
         </tfoot>
       </table>
     </div>
+    <p class="mt-1.5 text-[11px] text-slate-500 text-center sm:text-left">Dica: segure no título da coluna para renomear • Linha com traço âmbar indica ajuste manual (apague para voltar ao automático).</p>
   </main>
 
   <!-- Tela: Resumo Mensal -->
@@ -213,8 +237,16 @@
 
       <div class="space-y-2.5 bg-slate-50 p-3 rounded-xl border border-slate-200">
         <div>
-          <label class="block text-xs font-bold text-slate-600 mb-1">Categoria</label>
-          <select id="expCategory" onchange="onExpCategoryChange()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white">
+          <label class="block text-xs font-bold text-slate-600 mb-1.5">Categoria</label>
+          <div id="expCategoryPills" class="grid grid-cols-3 gap-1.5 mb-2">
+            <button type="button" data-cat="Vale" onclick="selectExpCategory('Vale')" class="exp-cat-pill px-2 py-1.5 rounded-lg text-[11px] font-bold border transition">Vale</button>
+            <button type="button" data-cat="Comissão" onclick="selectExpCategory('Comissão')" class="exp-cat-pill px-2 py-1.5 rounded-lg text-[11px] font-bold border transition">Comissão</button>
+            <button type="button" data-cat="Diária" onclick="selectExpCategory('Diária')" class="exp-cat-pill px-2 py-1.5 rounded-lg text-[11px] font-bold border transition">Diária</button>
+            <button type="button" data-cat="Despesa" onclick="selectExpCategory('Despesa')" class="exp-cat-pill px-2 py-1.5 rounded-lg text-[11px] font-bold border transition">Despesa</button>
+            <button type="button" data-cat="Produtos" onclick="selectExpCategory('Produtos')" class="exp-cat-pill px-2 py-1.5 rounded-lg text-[11px] font-bold border transition">Produtos</button>
+            <button type="button" data-cat="Outros" onclick="selectExpCategory('Outros')" class="exp-cat-pill px-2 py-1.5 rounded-lg text-[11px] font-bold border transition">Outros</button>
+          </div>
+          <select id="expCategory" onchange="onExpCategoryChange()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm bg-white font-semibold">
             <option value="Vale">Vale (Funcionário Fixo)</option>
             <option value="Comissão">Comissão (Funcionário Fixo)</option>
             <option value="Diária">Pagamento de Diária (Diarista)</option>
@@ -242,7 +274,7 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-600 mb-1">Valor (R$)</label>
-          <input id="expAmount" type="text" inputmode="decimal" placeholder="0,00" onkeydown="if(event.key==='Enter') addExpenseItem()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-bold" />
+          <input id="expAmount" type="text" inputmode="decimal" placeholder="0,00" oninput="this.dataset.autofilled='0'" onkeydown="if(event.key==='Enter') addExpenseItem()" class="w-full border border-slate-300 rounded-lg px-2.5 py-2 text-sm font-bold" />
         </div>
 
         <div class="flex gap-2">
@@ -299,7 +331,7 @@
       </div>
       <div>
         <label class="block text-xs font-bold text-slate-600 mb-1">Escolha o Mês e Ano</label>
-        <input id="newMonthInput" type="month" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
+        <input id="newMonthInput" type="month" placeholder="AAAA-MM" onkeydown="if(event.key==='Enter') createOrSwitchMonth()" class="w-full border border-slate-300 rounded-xl px-3 py-2 text-sm font-bold" />
       </div>
       <div class="flex gap-2">
         <button onclick="closeNewMonthModal()" class="flex-1 bg-slate-200 text-slate-800 font-bold py-2 rounded-xl text-sm">Cancelar</button>
@@ -414,10 +446,17 @@ function doGet(e) {
         </div>
         <div id="pasteBackupBox" class="hidden space-y-2 pt-1">
           <textarea id="pasteBackupInput" rows="3" placeholder="Cole aqui o texto do backup JSON..." class="w-full border border-slate-300 rounded-xl p-2 text-xs font-mono"></textarea>
-          <button onclick="restoreFromPastedText()" class="w-full bg-emerald-700 text-white font-bold py-2 rounded-xl text-xs">Confirmar Restauração do Texto</button>
+          <button onclick="restoreFromPastedText()" class="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-bold py-2 rounded-xl text-xs">Confirmar Restauração do Texto</button>
         </div>
       </div>
     </div>
+  </div>
+
+  <!-- Aviso de Atualização do PWA -->
+  <div id="swUpdateBanner" class="fixed bottom-14 left-1/2 -translate-x-1/2 bg-emerald-800 text-white text-xs font-bold px-3.5 py-2 rounded-full shadow-xl border border-emerald-400/50 z-50 hidden flex items-center gap-2.5">
+    <span>Nova versão pronta!</span>
+    <button onclick="applyAppUpdate()" class="bg-white text-emerald-950 px-2.5 py-1 rounded-full text-[11px] font-extrabold">Atualizar</button>
+    <button onclick="document.getElementById('swUpdateBanner').classList.add('hidden')" class="text-emerald-200 px-1">✕</button>
   </div>
 
   <!-- Toast -->
@@ -442,7 +481,7 @@ function doGet(e) {
       'livro_caixa_cidao_v3_2', 'livro_caixa_cidao_v3_1', 'lava_rapido_monthly_sheets_v1'
     ];
     const DEFAULT_TITLES = ['Dia', 'Mov. (R$)', 'Total do Mov.', 'Desp. (Itens)', 'Total de Desp.', 'Saldo (R$)', 'Car', 'Total de Car', 'Cartões (R$)', 'Total de Cartões'];
-    const DEFAULT_WIDTHS = [46, 92, 102, 165, 98, 102, 64, 82, 95, 105];
+    const DEFAULT_WIDTHS = [50, 92, 102, 165, 98, 102, 64, 82, 95, 105];
 
     function getLocalYM(date) {
       const d = date instanceof Date ? date : new Date();
@@ -485,12 +524,15 @@ function doGet(e) {
       activeYM: getLocalYM(),
       sheets: {},
       workers: [],
+      dismissedWorkers: [],
       colTitles: [...DEFAULT_TITLES],
       colWidths: [...DEFAULT_WIDTHS],
       sizeIndex: 1,
       scriptUrl: '',
       autoBackup: true,
-      lastCloudSync: ''
+      lastCloudSync: '',
+      updatedAt: 0,
+      syncNonce: ''
     };
 
     let currentExpenseDay = null;
@@ -498,6 +540,7 @@ function doGet(e) {
     let quickEditColIdx = null;
     let pendingDeleteMonth = null;
     let pendingDeleteWorker = null;
+    let pendingDeleteTimer = null;
     let syncTimer = null;
     let colSaveTimer = null;
     let vaultTimer = null;
@@ -511,6 +554,25 @@ function doGet(e) {
     const normalizedSheets = new WeakSet();
     let sheetRowRefs = null;
     let footerCellRefs = null;
+    const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+
+    function escapeRegExp(str) {
+      return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    function getDayMeta(ym, day) {
+      const parts = String(ym || '').split('-');
+      const y = Number(parts[0]);
+      const m = Number(parts[1]);
+      if (!y || !m) return { valid: true, weekday: '', isWeekend: false, isToday: false };
+      const d = new Date(y, m - 1, day);
+      const valid = d.getFullYear() === y && (d.getMonth() + 1) === m && d.getDate() === day;
+      if (!valid) return { valid: false, weekday: '—', isWeekend: false, isToday: false };
+      const dow = d.getDay();
+      const now = new Date();
+      const isToday = now.getFullYear() === y && (now.getMonth() + 1) === m && now.getDate() === day;
+      return { valid: true, weekday: WEEKDAYS_PT[dow], isWeekend: dow === 0 || dow === 6, isToday };
+    }
 
     function scoreStateData(obj) {
       if (!obj || typeof obj !== 'object' || !obj.sheets || typeof obj.sheets !== 'object') return 0;
@@ -550,14 +612,15 @@ function doGet(e) {
     async function tryRecoverFromVaultCache() {
       try {
         if (!('caches' in window)) return;
-        if (hadLocalStorageData || scoreStateData(state) > 0) return;
+        if (scoreStateData(state) > 0) return;
         const cache = await caches.open(VAULT_CACHE_NAME);
         const match = await cache.match(VAULT_REQ_URL);
         if (!match) return;
         const vaultData = await match.json();
+        if (scoreStateData(state) > 0) return;
         if (scoreStateData(vaultData) > 0) {
           sanitizeAndMergeState(vaultData, true);
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          writePrimaryStorageWithQuotaFallback(JSON.stringify(state));
           hadLocalStorageData = true;
           applySize();
           updateDriveDot();
@@ -621,7 +684,7 @@ function doGet(e) {
       } else if (hasComma) {
         s = s.replace(/,(?=.*,)/g, '').replace(',', '.');
       } else if (hasDot) {
-        if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) {
+        if (/^-?[1-9]\d{0,2}(\.\d{3})+$/.test(s)) {
           s = s.replace(/\./g, '');
         } else if ((s.match(/\./g) || []).length > 1) {
           s = s.replace(/\.(?=.*\.)/g, '');
@@ -712,6 +775,11 @@ function doGet(e) {
     }
 
     function syncWorkersFromAllSheets() {
+      const dismissed = new Set(
+        Array.isArray(state.dismissedWorkers)
+          ? state.dismissedWorkers.map(n => String(n || '').trim().toLowerCase()).filter(Boolean)
+          : []
+      );
       const known = new Map();
       state.workers.forEach(w => {
         if (w && w.name) {
@@ -742,6 +810,7 @@ function doGet(e) {
             });
             if (!wName) return;
             const key = wName.toLowerCase();
+            if (dismissed.has(key)) return;
             if (!known.has(key)) {
               const newW = {
                 name: wName,
@@ -871,16 +940,15 @@ function doGet(e) {
         });
         state.sheets = normalizedSheets;
       }
-      if (isValidYM(parsed.activeYM)) {
+      const sheetKeys = Object.keys(state.sheets).sort().reverse();
+      if (isValidYM(parsed.activeYM) && (sheetKeys.length === 0 || state.sheets[parsed.activeYM])) {
         state.activeYM = parsed.activeYM;
-      } else {
-        const sheetKeys = Object.keys(state.sheets).sort().reverse();
-        if (sheetKeys.length > 0 && !state.sheets[state.activeYM]) {
-          state.activeYM = sheetKeys[0];
-        }
+      } else if (sheetKeys.length > 0) {
+        state.activeYM = state.sheets[state.activeYM] ? state.activeYM : sheetKeys[0];
       }
       if (Array.isArray(parsed.workers)) {
-        state.workers = parsed.workers
+        const dedupWorkers = new Map();
+        parsed.workers
           .map(w => typeof w === 'string'
             ? { name: w.trim(), type: 'fixo', baseCents: 0 }
             : {
@@ -888,9 +956,26 @@ function doGet(e) {
                 type: w?.type === 'diarista' ? 'diarista' : 'fixo',
                 baseCents: Math.max(0, Math.round(Number(w?.baseCents) || 0))
               })
-          .filter(w => w.name.length > 0);
+          .filter(w => w.name.length > 0)
+          .forEach(w => {
+            const key = w.name.toLowerCase();
+            if (!dedupWorkers.has(key)) {
+              dedupWorkers.set(key, w);
+            } else {
+              const prev = dedupWorkers.get(key);
+              if (prev.baseCents === 0 && w.baseCents > 0) prev.baseCents = w.baseCents;
+            }
+          });
+        state.workers = Array.from(dedupWorkers.values());
       } else if (replaceAll) {
         state.workers = [];
+      }
+      if (Array.isArray(parsed.dismissedWorkers)) {
+        state.dismissedWorkers = Array.from(new Set(
+          parsed.dismissedWorkers.map(n => String(n || '').trim().toLowerCase()).filter(Boolean)
+        ));
+      } else if (replaceAll) {
+        state.dismissedWorkers = [];
       }
       if (Array.isArray(parsed.colTitles) && parsed.colTitles.length === 10) {
         state.colTitles = parsed.colTitles.map((t, i) => String(t ?? DEFAULT_TITLES[i]));
@@ -916,6 +1001,12 @@ function doGet(e) {
       if (typeof parsed.lastCloudSync === 'string') {
         state.lastCloudSync = parsed.lastCloudSync;
       }
+      if (Number.isFinite(Number(parsed.updatedAt))) {
+        state.updatedAt = Number(parsed.updatedAt);
+      }
+      if (typeof parsed.syncNonce === 'string') {
+        state.syncNonce = parsed.syncNonce;
+      }
       Object.keys(state.sheets).forEach(ym => ensureMonth(ym));
       ensureMonth(state.activeYM);
       syncWorkersFromAllSheets();
@@ -935,7 +1026,7 @@ function doGet(e) {
             if (parsedCurrent && parsedCurrent.sheets && typeof parsedCurrent.sheets === 'object') {
               currentData = parsedCurrent;
               currentScore = scoreStateData(parsedCurrent);
-              hadLocalStorageData = true;
+              if (currentScore > 0) hadLocalStorageData = true;
             }
           } catch (err) {}
         }
@@ -1043,7 +1134,7 @@ function doGet(e) {
       state.colTitles.forEach((title, idx) => {
         const th = document.createElement('th');
         th.style.width = state.colWidths[idx] + 'px';
-        th.className = 'border-r border-emerald-800 px-1 py-2 text-center ' + (idx === 0 ? 'sticky-col bg-emerald-900' : '');
+        th.className = 'border-r border-b border-emerald-800 px-1 py-2 text-center ' + (idx === 0 ? 'sticky-col bg-emerald-900' : '');
 
         const inp = document.createElement('input');
         inp.type = 'text';
@@ -1071,6 +1162,7 @@ function doGet(e) {
         let startY = 0;
         const startPress = (e) => {
           if (e.target && e.target.classList && e.target.classList.contains('col-resizer')) return;
+          if (e.target && e.target.tagName === 'INPUT' && document.activeElement === e.target) return;
           if (e.touches && e.touches[0]) {
             startX = e.touches[0].clientX;
             startY = e.touches[0].clientY;
@@ -1177,7 +1269,7 @@ function doGet(e) {
         if (!inp.classList.contains('cell-input')) return;
         inp.dataset.initialVal = inp.value;
         inp.dataset.dirty = '0';
-        if (inp.value === '0,00' || inp.value === '0') inp.value = '';
+        if (!inp.classList.contains('cell-manual') && (inp.value === '0,00' || inp.value === '0')) inp.value = '';
         else inp.select();
       });
       tbody.addEventListener('input', (e) => {
@@ -1196,19 +1288,30 @@ function doGet(e) {
         }
       });
       tbody.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter' && e.target.classList.contains('cell-input')) {
+        if (!e.target.classList.contains('cell-input')) return;
+        const inp = e.target;
+        const day = Number(inp.dataset.day);
+        const field = inp.dataset.field;
+        if (e.key === 'Escape') {
           e.preventDefault();
-          const inp = e.target;
-          const day = Number(inp.dataset.day);
-          const field = inp.dataset.field;
+          e.stopPropagation();
+          if (inp.dataset.initialVal !== undefined) inp.value = inp.dataset.initialVal;
+          inp.dataset.dirty = '0';
+          inp.blur();
+          return;
+        }
+        if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+          e.preventDefault();
           if (inp.dataset.dirty === '1') {
             inp.dataset.dirty = '0';
             commitCellInput(inp);
           } else if (inp.value === '' && inp.dataset.initialVal !== undefined) {
             inp.value = inp.dataset.initialVal;
           }
-          if (day < 31) {
-            const nextInp = sheetRowRefs && sheetRowRefs[day + 1] ? sheetRowRefs[day + 1][field] : tbody.querySelector(`input[data-day="${day + 1}"][data-field="${field}"]`);
+          const delta = e.key === 'ArrowUp' ? -1 : 1;
+          const nextDay = day + delta;
+          if (nextDay >= 1 && nextDay <= 31 && (delta < 0 || getDayMeta(state.activeYM, nextDay).valid)) {
+            const nextInp = sheetRowRefs && sheetRowRefs[nextDay] ? sheetRowRefs[nextDay][field] : tbody.querySelector(`input[data-day="${nextDay}"][data-field="${field}"]`);
             if (nextInp) nextInp.focus();
           } else {
             inp.blur();
@@ -1241,6 +1344,9 @@ function doGet(e) {
     }
 
     function saveState(skipCloud) {
+      if (!skipCloud) {
+        state.updatedAt = Date.now();
+      }
       const serialized = JSON.stringify(state);
       const dataScore = scoreStateData(state);
       if (writePrimaryStorageWithQuotaFallback(serialized)) {
@@ -1271,8 +1377,12 @@ function doGet(e) {
       if (!skipCloud && state.autoBackup !== false && state.scriptUrl && dataScore > 0) {
         hasUnsyncedChanges = true;
         clearTimeout(syncTimer);
-        updateDriveDot('syncing');
-        syncTimer = setTimeout(() => pushToAppsScript(true, false, false), 1500);
+        if (navigator.onLine === false) {
+          updateDriveDot('offline');
+        } else {
+          updateDriveDot('syncing');
+          syncTimer = setTimeout(() => pushToAppsScript(true, false, false), 1500);
+        }
       }
     }
 
@@ -1344,7 +1454,7 @@ function doGet(e) {
         const snaps = JSON.parse(localStorage.getItem(DAILY_SNAP_KEY) || '[]');
         if (!snaps[idx] || !snaps[idx].data) return;
         const parsed = typeof snaps[idx].data === 'string' ? JSON.parse(snaps[idx].data) : snaps[idx].data;
-        applyImportedBackupData(parsed);
+        applyImportedBackupData(parsed, true);
         setDriveFeedback(`Restaurado do ponto automático de ${snaps[idx].date} às ${snaps[idx].time}!`, true);
         showToast('Backup diário restaurado!');
       } catch (e) {
@@ -1357,7 +1467,7 @@ function doGet(e) {
       saveState(true);
       updateDriveDot();
       if (state.autoBackup && state.scriptUrl) {
-        pushToAppsScript(false, false);
+        pushToAppsScript(false, false, false);
       } else {
         showToast(state.autoBackup ? 'Auto-backup ativado!' : 'Auto-backup pausado.');
       }
@@ -1373,13 +1483,16 @@ function doGet(e) {
       let sumCar = 0;
       let accCartoesCents = 0;
       let sumCartoesCents = 0;
+      let activeDaysCount = 0;
 
       for (let d = 1; d <= 31; d++) {
         const r = sheet.days[d];
         const movCents = Math.round(r.movCents || 0);
+        if (movCents > 0) activeDaysCount++;
         sumMovCents += movCents;
 
-        if (r.manualTotalMovCents !== null && r.manualTotalMovCents !== undefined) {
+        const hasManualTotalMov = r.manualTotalMovCents !== null && r.manualTotalMovCents !== undefined;
+        if (hasManualTotalMov) {
           accMovCents = Math.round(r.manualTotalMovCents);
         } else {
           accMovCents += movCents;
@@ -1392,17 +1505,19 @@ function doGet(e) {
 
         const saldoCents = accMovCents - sumDespCents;
 
-        const car = Math.round(r.car || 0);
+        const car = Math.max(0, Math.round(r.car || 0));
         sumCar += car;
-        if (r.manualTotalCar !== null && r.manualTotalCar !== undefined) {
-          accCar = Math.round(r.manualTotalCar);
+        const hasManualTotalCar = r.manualTotalCar !== null && r.manualTotalCar !== undefined;
+        if (hasManualTotalCar) {
+          accCar = Math.max(0, Math.round(r.manualTotalCar));
         } else {
           accCar += car;
         }
 
         const cartoesCents = Math.round(r.cartoesCents || 0);
         sumCartoesCents += cartoesCents;
-        if (r.manualTotalCartoesCents !== null && r.manualTotalCartoesCents !== undefined) {
+        const hasManualTotalCartoes = r.manualTotalCartoesCents !== null && r.manualTotalCartoesCents !== undefined;
+        if (hasManualTotalCartoes) {
           accCartoesCents = Math.round(r.manualTotalCartoesCents);
         } else {
           accCartoesCents += cartoesCents;
@@ -1412,14 +1527,17 @@ function doGet(e) {
           day: d,
           movCents,
           totalMovCents: accMovCents,
+          hasManualTotalMov,
           expenses: r.expenses,
           hasManualDesp,
           totalDespCents,
           saldoCents,
           car,
           totalCar: accCar,
+          hasManualTotalCar,
           cartoesCents,
-          totalCartoesCents: accCartoesCents
+          totalCartoesCents: accCartoesCents,
+          hasManualTotalCartoes
         });
       }
 
@@ -1433,13 +1551,13 @@ function doGet(e) {
           sumCar,
           finalTotalCar: accCar,
           sumCartoesCents,
-          finalTotalCartoesCents: accCartoesCents
+          finalTotalCartoesCents: accCartoesCents,
+          activeDaysCount
         }
       };
     }
 
     function buildMonthSummaryData(ym) {
-      syncWorkersFromAllSheets();
       const { rows, totals } = computeMonthRows(ym);
       const byCategory = {
         Vale: 0,
@@ -1451,19 +1569,20 @@ function doGet(e) {
         'Ajuste Manual': 0
       };
       const fixedExpenseItems = [];
-      const staffMap = {};
+      const staffMap = new Map();
 
       state.workers.forEach(w => {
         const key = w.name.trim().toLowerCase();
-        staffMap[key] = {
+        staffMap.set(key, {
           name: w.name,
           type: w.type,
           baseCents: Math.max(0, Math.round(Number(w.baseCents) || 0)),
           valeCents: 0,
           comissaoCents: 0,
           diariaCents: 0,
+          diariaCount: 0,
           entries: []
-        };
+        });
       });
 
       rows.forEach(r => {
@@ -1480,22 +1599,27 @@ function doGet(e) {
 
           const wName = extractWorkerFromExpense(exp);
           if (wName) {
-            const wKey = wName.toLowerCase();
-            if (!staffMap[wKey]) {
-              staffMap[wKey] = {
+            const key = wName.toLowerCase();
+            if (!staffMap.has(key)) {
+              staffMap.set(key, {
                 name: wName,
                 type: exp.category === 'Diária' ? 'diarista' : 'fixo',
                 baseCents: 0,
                 valeCents: 0,
                 comissaoCents: 0,
                 diariaCents: 0,
+                diariaCount: 0,
                 entries: []
-              };
+              });
             }
-            if (exp.category === 'Vale') staffMap[wKey].valeCents += amt;
-            if (exp.category === 'Comissão') staffMap[wKey].comissaoCents += amt;
-            if (exp.category === 'Diária') staffMap[wKey].diariaCents += amt;
-            staffMap[wKey].entries.push({
+            const entryObj = staffMap.get(key);
+            if (exp.category === 'Vale') entryObj.valeCents += amt;
+            if (exp.category === 'Comissão') entryObj.comissaoCents += amt;
+            if (exp.category === 'Diária') {
+              entryObj.diariaCents += amt;
+              entryObj.diariaCount += 1;
+            }
+            entryObj.entries.push({
               day: r.day,
               category: exp.category,
               label: exp.label,
@@ -1509,7 +1633,7 @@ function doGet(e) {
         }
       });
 
-      const staffList = Object.values(staffMap).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+      const staffList = Array.from(staffMap.values()).sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
       const totalStaffCents = staffList.reduce((acc, s) => acc + s.valeCents + s.comissaoCents + s.diariaCents, 0);
       const movTotal = totals.finalTotalMovCents;
       const cardsTotal = totals.finalTotalCartoesCents;
@@ -1528,22 +1652,39 @@ function doGet(e) {
       };
     }
 
+    function jumpToDayExpense(ym, day) {
+      if (!isValidYM(ym)) return;
+      const d = Number(day);
+      if (!Number.isInteger(d) || d < 1 || d > 31) return;
+      if (state.activeYM !== ym) {
+        selectMonth(ym);
+      }
+      switchView('sheet');
+      const ref = sheetRowRefs && sheetRowRefs[d];
+      if (ref && ref.tr) {
+        ref.tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      openExpenseModal(d);
+    }
+
     function renderSummaryView() {
-      const data = buildMonthSummaryData(state.activeYM);
-      const { totals, byCategory, fixedExpenseItems, staffList, totalStaffCents, cashPixCents, cardSharePct } = data;
       const sumSel = document.getElementById('summaryMonthSelector');
       if (sumSel) {
         const keys = Object.keys(state.sheets).sort().reverse();
         sumSel.innerHTML = keys.map(ym => `<option value="${escapeHtml(ym)}" ${ym === state.activeYM ? 'selected' : ''}>Mês: ${escapeHtml(ym)}</option>`).join('');
       }
+      const data = buildMonthSummaryData(state.activeYM);
+      const { totals, byCategory, fixedExpenseItems, staffList, totalStaffCents, cashPixCents, cardSharePct } = data;
+      const safeActiveYM = escapeHtml(state.activeYM);
       document.getElementById('summaryMonthTitle').textContent = state.activeYM;
 
       const profitPositive = totals.finalSaldoCents >= 0;
+      const avgDayCents = totals.activeDaysCount > 0 ? Math.round(totals.finalTotalMovCents / totals.activeDaysCount) : 0;
       document.getElementById('summaryTopCards').innerHTML = `
         <div class="bg-white p-4 rounded-2xl border border-emerald-200 shadow-sm">
           <p class="text-[11px] font-bold uppercase text-emerald-700">Movimento Bruto</p>
           <p class="text-xl font-extrabold text-emerald-950 mt-1">R$ ${centsToStr(totals.finalTotalMovCents)}</p>
-          <p class="text-[11px] text-slate-500 mt-1">${totals.finalTotalCar} carros lavados no mês</p>
+          <p class="text-[11px] text-slate-500 mt-1">${totals.finalTotalCar} carros • ${totals.activeDaysCount} ${totals.activeDaysCount === 1 ? 'dia ativo' : 'dias ativos'}</p>
         </div>
         <div class="bg-white p-4 rounded-2xl border border-rose-200 shadow-sm">
           <p class="text-[11px] font-bold uppercase text-rose-700">Total de Despesas</p>
@@ -1575,6 +1716,10 @@ function doGet(e) {
           <span class="text-slate-600">Carros Lavados no Mês:</span>
           <span class="font-bold text-sky-900">${totals.finalTotalCar} veículos</span>
         </div>
+        <div class="flex justify-between py-1.5 border-b border-slate-100">
+          <span class="text-slate-600">Média por Dia Trabalhado (${totals.activeDaysCount}d):</span>
+          <span class="font-bold text-emerald-700">R$ ${centsToStr(avgDayCents)}</span>
+        </div>
         <div class="flex justify-between py-1.5">
           <span class="text-slate-600">Ticket Médio por Carro:</span>
           <span class="font-bold text-slate-800">R$ ${totals.finalTotalCar > 0 ? centsToStr(Math.round(totals.finalTotalMovCents / totals.finalTotalCar)) : '0,00'}</span>
@@ -1598,12 +1743,12 @@ function doGet(e) {
       `).join('');
 
       if (fixedExpenseItems.length) {
-        catHtml += `<div class="pt-2"><p class="text-[11px] font-bold text-slate-500 mb-1">Detalhamento de Contas / Produtos:</p><div class="max-h-28 overflow-y-auto space-y-1">`;
+        catHtml += `<div class="pt-2"><p class="text-[11px] font-bold text-slate-500 mb-1">Detalhamento de Contas / Produtos (toque para editar):</p><div class="max-h-28 overflow-y-auto space-y-1">`;
         catHtml += fixedExpenseItems.map(it => `
-          <div class="flex justify-between text-[11px] bg-slate-50 px-2 py-1 rounded">
+          <button type="button" onclick="jumpToDayExpense('${safeActiveYM}', ${it.day})" class="w-full text-left flex justify-between text-[11px] bg-slate-50 hover:bg-rose-50 px-2 py-1 rounded transition">
             <span class="truncate pr-2">Dia ${String(it.day).padStart(2, '0')} — ${escapeHtml(it.label)}</span>
             <span class="font-bold text-rose-700 shrink-0">R$ ${centsToStr(it.amountCents)}</span>
-          </div>
+          </button>
         `).join('');
         catHtml += `</div></div>`;
       }
@@ -1617,17 +1762,31 @@ function doGet(e) {
         staffContainer.innerHTML = staffList.map(s => {
           const isFixo = s.type === 'fixo';
           const totalPerson = s.valeCents + s.comissaoCents + s.diariaCents;
-          const remainingCents = (s.baseCents > 0 || s.comissaoCents > 0) ? (s.baseCents + s.comissaoCents - s.valeCents) : null;
+          const remainingCents = isFixo && (s.baseCents > 0 || s.comissaoCents > 0) ? (s.baseCents + s.comissaoCents - s.valeCents) : null;
           const badgeClass = isFixo ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800';
           const cardBorder = isFixo ? 'border-amber-200 bg-amber-50/30' : 'border-sky-200 bg-sky-50/30';
           const entriesHtml = s.entries.length
             ? s.entries.map(e => `
-                <div class="flex justify-between text-[11px] py-0.5 border-b border-slate-100 last:border-none">
-                  <span class="text-slate-600">Dia ${String(e.day).padStart(2, '0')} • ${escapeHtml(e.label)}</span>
-                  <span class="font-bold text-slate-800">R$ ${centsToStr(e.amountCents)}</span>
-                </div>
+                <button type="button" onclick="jumpToDayExpense('${safeActiveYM}', ${e.day})" class="w-full text-left flex justify-between text-[11px] py-0.5 px-1 rounded hover:bg-slate-50 border-b border-slate-100 last:border-none transition">
+                  <span class="text-slate-600 truncate pr-2">Dia ${String(e.day).padStart(2, '0')} • ${escapeHtml(e.label)}</span>
+                  <span class="font-bold text-slate-800 shrink-0">R$ ${centsToStr(e.amountCents)}</span>
+                </button>
               `).join('')
             : '<p class="text-[11px] text-slate-400 italic">Sem retiradas, comissões ou diárias neste mês.</p>';
+
+          const summaryBarHtml = isFixo
+            ? (remainingCents !== null ? `
+                <div class="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 flex-wrap gap-1">
+                  <span class="text-slate-600">Base: <strong>R$ ${centsToStr(s.baseCents)}</strong> • Comiss.: <strong class="text-emerald-700">+R$ ${centsToStr(s.comissaoCents)}</strong></span>
+                  <span class="${remainingCents < 0 ? 'text-rose-700' : 'text-emerald-700'} font-bold">Falta Receber: R$ ${centsToStr(remainingCents)}</span>
+                </div>
+              ` : '')
+            : `
+                <div class="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 flex-wrap gap-1">
+                  <span class="text-slate-600">Diárias: <strong>${s.diariaCount} ${s.diariaCount === 1 ? 'dia' : 'dias'}</strong>${s.baseCents > 0 ? ` (Ref: R$ ${centsToStr(s.baseCents)})` : ''}</span>
+                  <span class="text-sky-800 font-bold">Pago: R$ ${centsToStr(s.diariaCents)}</span>
+                </div>
+              `;
 
           return `
             <div class="p-3 rounded-xl border ${cardBorder} space-y-2">
@@ -1638,12 +1797,7 @@ function doGet(e) {
                 </div>
                 <span class="font-extrabold text-sm ${isFixo ? 'text-amber-800' : 'text-sky-800'}">R$ ${centsToStr(totalPerson)}</span>
               </div>
-              ${remainingCents !== null ? `
-                <div class="flex items-center justify-between text-[11px] bg-white px-2.5 py-1.5 rounded-lg border border-slate-200 flex-wrap gap-1">
-                  <span class="text-slate-600">Base: <strong>R$ ${centsToStr(s.baseCents)}</strong> • Comiss.: <strong class="text-emerald-700">+R$ ${centsToStr(s.comissaoCents)}</strong></span>
-                  <span class="${remainingCents < 0 ? 'text-rose-700' : 'text-emerald-700'} font-bold">Falta Receber: R$ ${centsToStr(remainingCents)}</span>
-                </div>
-              ` : ''}
+              ${summaryBarHtml}
               <div class="bg-white rounded-lg p-2 border border-slate-100 max-h-36 overflow-y-auto">
                 ${entriesHtml}
               </div>
@@ -1656,11 +1810,13 @@ function doGet(e) {
     function copySummaryWhatsApp() {
       const data = buildMonthSummaryData(state.activeYM);
       const { totals, byCategory, staffList, totalStaffCents, cashPixCents, cardSharePct } = data;
+      const avgDayCents = totals.activeDaysCount > 0 ? Math.round(totals.finalTotalMovCents / totals.activeDaysCount) : 0;
       const lines = [
         `*RESUMO MENSAL — LAVA-RÁPIDO CIDÃO (${state.activeYM})*`,
         ``,
         `*MOVIMENTO & LUCRO:*`,
         `• Movimento Bruto: R$ ${centsToStr(totals.finalTotalMovCents)}`,
+        `• Média por Dia (${totals.activeDaysCount}d): R$ ${centsToStr(avgDayCents)}`,
         `• Total de Despesas: R$ ${centsToStr(totals.sumDespCents)}`,
         `• *Lucro Líquido: R$ ${centsToStr(totals.finalSaldoCents)}*`,
         `• Carros Lavados: ${totals.finalTotalCar}`,
@@ -1680,11 +1836,14 @@ function doGet(e) {
       ];
 
       staffList.forEach(s => {
+        const isFixo = s.type === 'fixo';
         const totalP = s.valeCents + s.comissaoCents + s.diariaCents;
-        const restInfo = (s.baseCents > 0 || s.comissaoCents > 0)
-          ? ` | Base: R$ ${centsToStr(s.baseCents)} | Comiss.: R$ ${centsToStr(s.comissaoCents)} | Falta: R$ ${centsToStr(s.baseCents + s.comissaoCents - s.valeCents)}`
-          : '';
-        lines.push(`• *${s.name}* (${s.type === 'fixo' ? 'Fixo' : 'Diarista'}): R$ ${centsToStr(totalP)}${restInfo}`);
+        const extraInfo = isFixo
+          ? ((s.baseCents > 0 || s.comissaoCents > 0)
+            ? ` | Base: R$ ${centsToStr(s.baseCents)} | Comiss.: R$ ${centsToStr(s.comissaoCents)} | Falta: R$ ${centsToStr(s.baseCents + s.comissaoCents - s.valeCents)}`
+            : '')
+          : ` | ${s.diariaCount} ${s.diariaCount === 1 ? 'dia' : 'dias'}`;
+        lines.push(`• *${s.name}* (${isFixo ? 'Fixo' : 'Diarista'}): R$ ${centsToStr(totalP)}${extraInfo}`);
         s.entries.forEach(e => {
           lines.push(`   - Dia ${String(e.day).padStart(2, '0')}: ${e.label} — R$ ${centsToStr(e.amountCents)}`);
         });
@@ -1700,6 +1859,8 @@ function doGet(e) {
         const tr = tbody.children[i];
         const day = i + 1;
         refs[day] = {
+          tr,
+          dayCell: tr.children[0],
           mov: tr.querySelector('input[data-field="mov"]'),
           totalMov: tr.querySelector('input[data-field="totalMov"]'),
           totalDesp: tr.querySelector('input[data-field="totalDesp"]'),
@@ -1714,34 +1875,69 @@ function doGet(e) {
       sheetRowRefs = refs;
     }
 
+    function getRowVisualClasses(day, meta) {
+      if (!meta.valid) {
+        return {
+          trCls: 'bg-slate-100/70 opacity-60',
+          dayCls: 'sticky-col bg-slate-100 font-bold text-center border-r border-b border-slate-200 text-slate-400 leading-tight py-0.5'
+        };
+      }
+      if (meta.isToday) {
+        return {
+          trCls: 'bg-emerald-50/90',
+          dayCls: 'sticky-col bg-emerald-100 font-extrabold text-center border-r border-b border-emerald-300 text-emerald-900 leading-tight py-0.5'
+        };
+      }
+      if (meta.isWeekend) {
+        return {
+          trCls: 'bg-amber-50/40',
+          dayCls: 'sticky-col bg-amber-50 font-bold text-center border-r border-b border-slate-200 text-amber-900 leading-tight py-0.5'
+        };
+      }
+      const isEven = day % 2 === 0;
+      return {
+        trCls: isEven ? 'bg-slate-50' : 'bg-white',
+        dayCls: `sticky-col ${isEven ? 'bg-slate-50' : 'bg-white'} font-bold text-center border-r border-b border-slate-200 text-slate-700 leading-tight py-0.5`
+      };
+    }
+
+    function renderDayCellHtml(day, meta) {
+      const dd = String(day).padStart(2, '0');
+      const wkColor = meta.isToday ? 'text-emerald-700' : (meta.isWeekend ? 'text-amber-700' : 'text-slate-400');
+      return `<div class="leading-none">${dd}</div><div class="text-[9px] font-semibold ${wkColor} mt-0.5">${meta.isToday ? 'HOJE' : meta.weekday}</div>`;
+    }
+
     function renderSheet(committedInp) {
       const { rows, totals } = computeMonthRows(state.activeYM);
       const tbody = document.getElementById('tableBody');
 
       if (!sheetRowRefs || tbody.children.length !== 31) {
         tbody.innerHTML = rows.map((r) => {
+          const meta = getDayMeta(state.activeYM, r.day);
+          const vis = getRowVisualClasses(r.day, meta);
           const expSummary = r.expenses.length
             ? r.expenses.map(x => `${x.label}: R$${centsToStr(x.amountCents)}`).join(' • ')
             : (r.hasManualDesp ? '(Ajuste manual)' : '0');
           const safeExpSummary = escapeHtml(expSummary);
+          const dayHtml = renderDayCellHtml(r.day, meta);
 
           return `
-            <tr data-row-day="${r.day}" class="${r.day % 2 === 0 ? 'bg-slate-50' : 'bg-white'}">
-              <td class="sticky-col font-bold text-center border-r border-slate-200 text-slate-700">${String(r.day).padStart(2, '0')}</td>
-              <td class="border-r border-slate-200"><input data-day="${r.day}" data-field="mov" type="text" inputmode="decimal" value="${centsToStr(r.movCents)}" class="cell-input font-semibold ${r.movCents === 0 ? 'text-slate-400' : 'text-emerald-800'}" /></td>
-              <td class="border-r border-slate-200 bg-emerald-50/50"><input data-day="${r.day}" data-field="totalMov" type="text" inputmode="decimal" value="${centsToStr(r.totalMovCents)}" class="cell-input font-bold ${r.totalMovCents === 0 ? 'text-slate-400' : 'text-emerald-950'}" /></td>
-              <td class="border-r border-slate-200 px-1.5">
+            <tr data-row-day="${r.day}" class="${vis.trCls}">
+              <td class="${vis.dayCls}" data-day-meta="${escapeHtml(dayHtml)}">${dayHtml}</td>
+              <td class="border-r border-b border-slate-200"><input data-day="${r.day}" data-field="mov" type="text" inputmode="decimal" value="${centsToStr(r.movCents)}" class="cell-input font-semibold ${r.movCents === 0 ? 'text-slate-400' : 'text-emerald-800'}" /></td>
+              <td class="border-r border-b border-slate-200 bg-emerald-50/50"><input data-day="${r.day}" data-field="totalMov" type="text" inputmode="decimal" value="${centsToStr(r.totalMovCents)}" class="cell-input font-bold ${r.totalMovCents === 0 ? 'text-slate-400' : 'text-emerald-950'}${r.hasManualTotalMov ? ' cell-manual' : ''}" /></td>
+              <td class="border-r border-b border-slate-200 px-1.5">
                 <div class="flex items-center justify-between gap-1 min-w-0">
                   <span data-role="expSummary" class="truncate min-w-0 ${r.expenses.length || r.hasManualDesp ? 'text-slate-600' : 'text-slate-400'} text-[11px]" title="${safeExpSummary}">${safeExpSummary}</span>
-                  <button onclick="openExpenseModal(${r.day})" class="shrink-0 px-1.5 py-0.5 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded text-[11px]">+ Desp</button>
+                  <button onclick="openExpenseModal(${r.day})" class="shrink-0 px-2 py-1 bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold rounded text-[11px]">+ Desp</button>
                 </div>
               </td>
-              <td class="border-r border-slate-200 bg-rose-50/40"><input data-day="${r.day}" data-field="totalDesp" type="text" inputmode="decimal" value="${centsToStr(r.totalDespCents)}" class="cell-input font-bold ${r.totalDespCents === 0 ? 'text-slate-400' : 'text-rose-700'}" /></td>
-              <td data-role="saldo" class="border-r border-slate-200 text-right px-2 font-bold ${r.saldoCents < 0 ? 'text-rose-600' : (r.saldoCents === 0 ? 'text-slate-400' : 'text-slate-900')}">${centsToStr(r.saldoCents)}</td>
-              <td class="border-r border-slate-200"><input data-day="${r.day}" data-field="car" type="text" inputmode="numeric" value="${r.car}" class="cell-input text-center ${r.car === 0 ? 'text-slate-400' : 'text-slate-800'}" /></td>
-              <td class="border-r border-slate-200 bg-sky-50/50"><input data-day="${r.day}" data-field="totalCar" type="text" inputmode="numeric" value="${r.totalCar}" class="cell-input text-center font-bold ${r.totalCar === 0 ? 'text-slate-400' : 'text-sky-900'}" /></td>
-              <td class="border-r border-slate-200"><input data-day="${r.day}" data-field="cartoes" type="text" inputmode="decimal" value="${centsToStr(r.cartoesCents)}" class="cell-input ${r.cartoesCents === 0 ? 'text-slate-400' : 'text-indigo-800'}" /></td>
-              <td class="bg-indigo-50/50"><input data-day="${r.day}" data-field="totalCartoes" type="text" inputmode="decimal" value="${centsToStr(r.totalCartoesCents)}" class="cell-input font-bold ${r.totalCartoesCents === 0 ? 'text-slate-400' : 'text-indigo-950'}" /></td>
+              <td class="border-r border-b border-slate-200 bg-rose-50/40"><input data-day="${r.day}" data-field="totalDesp" type="text" inputmode="decimal" value="${centsToStr(r.totalDespCents)}" class="cell-input font-bold ${r.totalDespCents === 0 ? 'text-slate-400' : 'text-rose-700'}${r.hasManualDesp ? ' cell-manual' : ''}" /></td>
+              <td data-role="saldo" class="border-r border-b border-slate-200 text-right px-2 font-bold ${r.saldoCents < 0 ? 'text-rose-600' : (r.saldoCents === 0 ? 'text-slate-400' : 'text-slate-900')}">${centsToStr(r.saldoCents)}</td>
+              <td class="border-r border-b border-slate-200"><input data-day="${r.day}" data-field="car" type="text" inputmode="numeric" value="${r.car}" class="cell-input text-center ${r.car === 0 ? 'text-slate-400' : 'text-slate-800'}" /></td>
+              <td class="border-r border-b border-slate-200 bg-sky-50/50"><input data-day="${r.day}" data-field="totalCar" type="text" inputmode="numeric" value="${r.totalCar}" class="cell-input text-center font-bold ${r.totalCar === 0 ? 'text-slate-400' : 'text-sky-900'}${r.hasManualTotalCar ? ' cell-manual' : ''}" /></td>
+              <td class="border-r border-b border-slate-200"><input data-day="${r.day}" data-field="cartoes" type="text" inputmode="decimal" value="${centsToStr(r.cartoesCents)}" class="cell-input ${r.cartoesCents === 0 ? 'text-slate-400' : 'text-indigo-800'}" /></td>
+              <td class="border-b border-slate-200 bg-indigo-50/50"><input data-day="${r.day}" data-field="totalCartoes" type="text" inputmode="decimal" value="${centsToStr(r.totalCartoesCents)}" class="cell-input font-bold ${r.totalCartoesCents === 0 ? 'text-slate-400' : 'text-indigo-950'}${r.hasManualTotalCartoes ? ' cell-manual' : ''}" /></td>
             </tr>
           `;
         }).join('');
@@ -1761,13 +1957,24 @@ function doGet(e) {
           const r = rows[i];
           const ref = sheetRowRefs[r.day];
           if (!ref) continue;
+          const meta = getDayMeta(state.activeYM, r.day);
+          const vis = getRowVisualClasses(r.day, meta);
+          if (ref.tr && ref.tr.className !== vis.trCls) ref.tr.className = vis.trCls;
+          if (ref.dayCell) {
+            if (ref.dayCell.className !== vis.dayCls) ref.dayCell.className = vis.dayCls;
+            const dayHtml = renderDayCellHtml(r.day, meta);
+            if (ref.dayCell.dataset.dayMeta !== dayHtml) {
+              ref.dayCell.innerHTML = dayHtml;
+              ref.dayCell.dataset.dayMeta = dayHtml;
+            }
+          }
           updateInp(ref.mov, centsToStr(r.movCents), `cell-input font-semibold ${r.movCents === 0 ? 'text-slate-400' : 'text-emerald-800'}`);
-          updateInp(ref.totalMov, centsToStr(r.totalMovCents), `cell-input font-bold ${r.totalMovCents === 0 ? 'text-slate-400' : 'text-emerald-950'}`);
-          updateInp(ref.totalDesp, centsToStr(r.totalDespCents), `cell-input font-bold ${r.totalDespCents === 0 ? 'text-slate-400' : 'text-rose-700'}`);
+          updateInp(ref.totalMov, centsToStr(r.totalMovCents), `cell-input font-bold ${r.totalMovCents === 0 ? 'text-slate-400' : 'text-emerald-950'}${r.hasManualTotalMov ? ' cell-manual' : ''}`);
+          updateInp(ref.totalDesp, centsToStr(r.totalDespCents), `cell-input font-bold ${r.totalDespCents === 0 ? 'text-slate-400' : 'text-rose-700'}${r.hasManualDesp ? ' cell-manual' : ''}`);
           updateInp(ref.car, String(r.car), `cell-input text-center ${r.car === 0 ? 'text-slate-400' : 'text-slate-800'}`);
-          updateInp(ref.totalCar, String(r.totalCar), `cell-input text-center font-bold ${r.totalCar === 0 ? 'text-slate-400' : 'text-sky-900'}`);
+          updateInp(ref.totalCar, String(r.totalCar), `cell-input text-center font-bold ${r.totalCar === 0 ? 'text-slate-400' : 'text-sky-900'}${r.hasManualTotalCar ? ' cell-manual' : ''}`);
           updateInp(ref.cartoes, centsToStr(r.cartoesCents), `cell-input ${r.cartoesCents === 0 ? 'text-slate-400' : 'text-indigo-800'}`);
-          updateInp(ref.totalCartoes, centsToStr(r.totalCartoesCents), `cell-input font-bold ${r.totalCartoesCents === 0 ? 'text-slate-400' : 'text-indigo-950'}`);
+          updateInp(ref.totalCartoes, centsToStr(r.totalCartoesCents), `cell-input font-bold ${r.totalCartoesCents === 0 ? 'text-slate-400' : 'text-indigo-950'}${r.hasManualTotalCartoes ? ' cell-manual' : ''}`);
 
           if (ref.expSummary) {
             const expSummary = r.expenses.length
@@ -1784,25 +1991,37 @@ function doGet(e) {
           if (ref.saldo) {
             const saldoStr = centsToStr(r.saldoCents);
             if (ref.saldo.textContent !== saldoStr) ref.saldo.textContent = saldoStr;
-            const saldoCls = `border-r border-slate-200 text-right px-2 font-bold ${r.saldoCents < 0 ? 'text-rose-600' : (r.saldoCents === 0 ? 'text-slate-400' : 'text-slate-900')}`;
+            const saldoCls = `border-r border-b border-slate-200 text-right px-2 font-bold ${r.saldoCents < 0 ? 'text-rose-600' : (r.saldoCents === 0 ? 'text-slate-400' : 'text-slate-900')}`;
             if (ref.saldo.className !== saldoCls) ref.saldo.className = saldoCls;
           }
         }
       }
 
+      const kpiMov = document.getElementById('kpiMov');
+      const kpiDesp = document.getElementById('kpiDesp');
+      const kpiLucro = document.getElementById('kpiLucro');
+      const kpiCar = document.getElementById('kpiCar');
+      if (kpiMov) kpiMov.textContent = centsToStr(totals.finalTotalMovCents);
+      if (kpiDesp) kpiDesp.textContent = centsToStr(totals.sumDespCents);
+      if (kpiLucro) {
+        kpiLucro.textContent = centsToStr(totals.finalSaldoCents);
+        kpiLucro.className = `font-extrabold tabular-nums ${totals.finalSaldoCents < 0 ? 'text-rose-700' : 'text-emerald-700'}`;
+      }
+      if (kpiCar) kpiCar.textContent = String(totals.finalTotalCar);
+
       const footerRow = document.getElementById('tableFooterRow');
       if (!footerCellRefs || footerRow.children.length !== 10) {
         footerRow.innerHTML = `
-          <td class="sticky-col bg-slate-900 text-center py-2.5 border-r border-slate-700">TOT</td>
-          <td class="text-right px-2 border-r border-slate-700 text-emerald-300">${centsToStr(totals.sumMovCents)}</td>
-          <td class="text-right px-2 border-r border-slate-700 text-emerald-400">${centsToStr(totals.finalTotalMovCents)}</td>
-          <td class="text-center px-2 border-r border-slate-700 text-slate-400 text-xs">Soma Desp.</td>
-          <td class="text-right px-2 border-r border-slate-700 text-rose-400">${centsToStr(totals.sumDespCents)}</td>
-          <td class="text-right px-2 border-r border-slate-700 ${totals.finalSaldoCents < 0 ? 'text-rose-400' : 'text-amber-300'}">${centsToStr(totals.finalSaldoCents)}</td>
-          <td class="text-center px-2 border-r border-slate-700 text-sky-300">${totals.sumCar}</td>
-          <td class="text-center px-2 border-r border-slate-700 text-sky-400">${totals.finalTotalCar}</td>
-          <td class="text-right px-2 border-r border-slate-700 text-indigo-300">${centsToStr(totals.sumCartoesCents)}</td>
-          <td class="text-right px-2 text-indigo-400">${centsToStr(totals.finalTotalCartoesCents)}</td>
+          <td class="sticky-col bg-slate-900 text-center py-2.5 border-r border-t border-slate-700">TOT</td>
+          <td class="text-right px-2 border-r border-t border-slate-700 text-emerald-300">${centsToStr(totals.sumMovCents)}</td>
+          <td class="text-right px-2 border-r border-t border-slate-700 text-emerald-400">${centsToStr(totals.finalTotalMovCents)}</td>
+          <td class="text-center px-2 border-r border-t border-slate-700 text-slate-400 text-xs">Soma Desp.</td>
+          <td class="text-right px-2 border-r border-t border-slate-700 text-rose-400">${centsToStr(totals.sumDespCents)}</td>
+          <td class="text-right px-2 border-r border-t border-slate-700 ${totals.finalSaldoCents < 0 ? 'text-rose-400' : 'text-amber-300'}">${centsToStr(totals.finalSaldoCents)}</td>
+          <td class="text-center px-2 border-r border-t border-slate-700 text-sky-300">${totals.sumCar}</td>
+          <td class="text-center px-2 border-r border-t border-slate-700 text-sky-400">${totals.finalTotalCar}</td>
+          <td class="text-right px-2 border-r border-t border-slate-700 text-indigo-300">${centsToStr(totals.sumCartoesCents)}</td>
+          <td class="text-right px-2 border-t border-slate-700 text-indigo-400">${centsToStr(totals.finalTotalCartoesCents)}</td>
         `;
         footerCellRefs = footerRow.children;
       } else {
@@ -1814,7 +2033,7 @@ function doGet(e) {
         setTd(footerCellRefs[1], centsToStr(totals.sumMovCents));
         setTd(footerCellRefs[2], centsToStr(totals.finalTotalMovCents));
         setTd(footerCellRefs[4], centsToStr(totals.sumDespCents));
-        setTd(footerCellRefs[5], centsToStr(totals.finalSaldoCents), `text-right px-2 border-r border-slate-700 ${totals.finalSaldoCents < 0 ? 'text-rose-400' : 'text-amber-300'}`);
+        setTd(footerCellRefs[5], centsToStr(totals.finalSaldoCents), `text-right px-2 border-r border-t border-slate-700 ${totals.finalSaldoCents < 0 ? 'text-rose-400' : 'text-amber-300'}`);
         setTd(footerCellRefs[6], String(totals.sumCar));
         setTd(footerCellRefs[7], String(totals.finalTotalCar));
         setTd(footerCellRefs[8], centsToStr(totals.sumCartoesCents));
@@ -1851,14 +2070,14 @@ function doGet(e) {
           changed = true;
         }
       } else if (field === 'car') {
-        const nextVal = parseIntSafe(raw);
+        const nextVal = Math.max(0, parseIntSafe(raw));
         if (nextVal !== row.car) {
           row.car = nextVal;
           row.manualTotalCar = null;
           changed = true;
         }
       } else if (field === 'totalCar') {
-        const nextVal = raw === '' ? null : parseIntSafe(raw);
+        const nextVal = raw === '' ? null : Math.max(0, parseIntSafe(raw));
         if (nextVal !== row.manualTotalCar) {
           row.manualTotalCar = nextVal;
           changed = true;
@@ -1885,7 +2104,11 @@ function doGet(e) {
     // --- Despesas / Vales / Diárias ---
     function resetExpenseFormState() {
       editingExpenseId = null;
-      document.getElementById('expAmount').value = '';
+      const amtEl = document.getElementById('expAmount');
+      if (amtEl) {
+        amtEl.value = '';
+        amtEl.dataset.autofilled = '0';
+      }
       document.getElementById('expNote').value = '';
       document.getElementById('expCustomDesc').value = '';
       document.getElementById('expNewWorkerInput').value = '';
@@ -1897,17 +2120,46 @@ function doGet(e) {
 
     function cancelEditExpenseItem() {
       resetExpenseFormState();
-      onExpCategoryChange();
+      onExpCategoryChange(undefined, false);
       renderExpenseDayItems();
     }
 
+    function updateExpCategoryPillsUI(activeCat) {
+      const wrap = document.getElementById('expCategoryPills');
+      if (!wrap) return;
+      const styles = {
+        Vale: 'bg-amber-500 text-slate-950 border-amber-600 shadow-sm',
+        'Comissão': 'bg-emerald-600 text-white border-emerald-700 shadow-sm',
+        'Diária': 'bg-sky-600 text-white border-sky-700 shadow-sm',
+        Despesa: 'bg-rose-600 text-white border-rose-700 shadow-sm',
+        Produtos: 'bg-purple-600 text-white border-purple-700 shadow-sm',
+        Outros: 'bg-slate-700 text-white border-slate-800 shadow-sm'
+      };
+      const idle = 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100';
+      wrap.querySelectorAll('.exp-cat-pill').forEach(btn => {
+        const cat = btn.dataset.cat;
+        btn.className = 'exp-cat-pill px-2 py-1.5 rounded-lg text-[11px] font-bold border transition ' + (cat === activeCat ? (styles[cat] || styles.Outros) : idle);
+      });
+    }
+
+    function selectExpCategory(cat) {
+      const sel = document.getElementById('expCategory');
+      if (!sel) return;
+      sel.value = cat;
+      onExpCategoryChange(undefined, true);
+    }
+
     function openExpenseModal(day) {
+      flushActiveCellOnly();
       currentExpenseDay = day;
-      document.getElementById('expenseModalTitle').textContent = `Despesas — Dia ${String(day).padStart(2, '0')}/${state.activeYM}`;
+      const meta = getDayMeta(state.activeYM, day);
+      const wkTxt = meta.valid && meta.weekday ? ` (${meta.weekday})` : '';
+      document.getElementById('expenseModalTitle').textContent = `Despesas — Dia ${String(day).padStart(2, '0')}${wkTxt} • ${state.activeYM}`;
       resetExpenseFormState();
-      document.getElementById('expenseModal').classList.remove('hidden');
-      onExpCategoryChange();
+      document.getElementById('expCategory').value = 'Vale';
+      onExpCategoryChange(undefined, true);
       renderExpenseDayItems();
+      document.getElementById('expenseModal').classList.remove('hidden');
       const cat = document.getElementById('expCategory').value;
       if (cat === 'Vale' || cat === 'Comissão' || cat === 'Diária') {
         if (document.getElementById('expWorkerSelect').value === '__NEW__') {
@@ -1917,15 +2169,15 @@ function doGet(e) {
         }
       } else if (cat === 'Despesa') {
         setTimeout(() => document.getElementById('expCustomDesc').focus(), 0);
-      } else {
-        setTimeout(() => document.getElementById('expAmount').focus(), 0);
       }
     }
 
     function closeExpenseModal(commitPending) {
       if (commitPending && currentExpenseDay) {
-        const pendingVal = parseMoneyToCents(document.getElementById('expAmount').value);
-        if (pendingVal > 0 || editingExpenseId !== null) {
+        const amtEl = document.getElementById('expAmount');
+        const pendingVal = parseMoneyToCents(amtEl ? amtEl.value : '');
+        const isAutofilled = amtEl && amtEl.dataset.autofilled === '1';
+        if (!isAutofilled && (pendingVal > 0 || editingExpenseId !== null)) {
           const ok = addExpenseItem();
           if (!ok) return;
         }
@@ -1935,28 +2187,41 @@ function doGet(e) {
       currentExpenseDay = null;
     }
 
-    function onExpCategoryChange(preserveWorkerName) {
+    function onExpCategoryChange(preserveWorkerName, allowAutofill) {
       const cat = document.getElementById('expCategory').value;
+      updateExpCategoryPillsUI(cat);
       const workerWrap = document.getElementById('expWorkerWrap');
+      const workerLabel = document.getElementById('expWorkerLabel');
       const customWrap = document.getElementById('expCustomDescWrap');
       const sel = document.getElementById('expWorkerSelect');
       const newInp = document.getElementById('expNewWorkerInput');
+      const amtEl = document.getElementById('expAmount');
+      if (amtEl && amtEl.dataset.autofilled === '1' && cat !== 'Diária') {
+        amtEl.value = '';
+        amtEl.dataset.autofilled = '0';
+      }
 
       if (cat === 'Vale' || cat === 'Comissão' || cat === 'Diária') {
         workerWrap.classList.remove('hidden');
         customWrap.classList.add('hidden');
         const targetType = cat === 'Diária' ? 'diarista' : 'fixo';
+        if (workerLabel) {
+          workerLabel.textContent = targetType === 'diarista' ? 'Diarista' : 'Funcionário Fixo';
+        }
         const filtered = state.workers
           .filter(w => w.type === targetType)
           .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
         const opts = filtered.map(w => `<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`);
-        if (preserveWorkerName && !filtered.some(w => w.name === preserveWorkerName)) {
+        if (preserveWorkerName && !filtered.some(w => w.name.toLowerCase() === String(preserveWorkerName).toLowerCase())) {
           opts.unshift(`<option value="${escapeHtml(preserveWorkerName)}">${escapeHtml(preserveWorkerName)}</option>`);
         }
         opts.push(`<option value="__NEW__">+ Novo ${targetType === 'fixo' ? 'fixo' : 'diarista'}...</option>`);
         sel.innerHTML = opts.join('');
-        if (preserveWorkerName) sel.value = preserveWorkerName;
-        onExpWorkerSelectChange();
+        if (preserveWorkerName) {
+          const matchOpt = Array.from(sel.options).find(o => o.value.toLowerCase() === String(preserveWorkerName).toLowerCase());
+          if (matchOpt) sel.value = matchOpt.value;
+        }
+        onExpWorkerSelectChange(allowAutofill);
       } else if (cat === 'Despesa') {
         workerWrap.classList.add('hidden');
         customWrap.classList.remove('hidden');
@@ -1968,16 +2233,32 @@ function doGet(e) {
       }
     }
 
-    function onExpWorkerSelectChange() {
+    function onExpWorkerSelectChange(allowAutofill) {
       const sel = document.getElementById('expWorkerSelect');
       const newInp = document.getElementById('expNewWorkerInput');
+      const amtEl = document.getElementById('expAmount');
+      const cat = document.getElementById('expCategory').value;
       if (sel.value === '__NEW__') {
         newInp.classList.remove('hidden');
+        if (amtEl && amtEl.dataset.autofilled === '1') {
+          amtEl.value = '';
+          amtEl.dataset.autofilled = '0';
+        }
         if (!document.getElementById('expenseModal').classList.contains('hidden')) {
-          setTimeout(() => newInp.focus(), 0);
+          newInp.focus();
         }
       } else {
         newInp.classList.add('hidden');
+        if (allowAutofill !== false && cat === 'Diária' && editingExpenseId === null && amtEl && (!amtEl.value.trim() || amtEl.dataset.autofilled === '1')) {
+          const found = state.workers.find(w => w.name.toLowerCase() === String(sel.value).toLowerCase());
+          if (found && found.baseCents > 0) {
+            amtEl.value = centsToStr(found.baseCents);
+            amtEl.dataset.autofilled = '1';
+          } else if (amtEl.dataset.autofilled === '1') {
+            amtEl.value = '';
+            amtEl.dataset.autofilled = '0';
+          }
+        }
       }
     }
 
@@ -2012,9 +2293,12 @@ function doGet(e) {
           } else {
             workerName = typedName;
             state.workers.push({ name: workerName, type: targetType, baseCents: 0 });
+            if (Array.isArray(state.dismissedWorkers)) {
+              state.dismissedWorkers = state.dismissedWorkers.filter(n => n !== workerName.toLowerCase());
+            }
           }
           document.getElementById('expNewWorkerInput').value = '';
-          onExpCategoryChange(workerName);
+          onExpCategoryChange(workerName, false);
         } else {
           workerName = selVal;
         }
@@ -2033,7 +2317,8 @@ function doGet(e) {
 
       const sheet = ensureMonth(state.activeYM);
       const row = sheet.days[currentExpenseDay];
-      if (editingExpenseId !== null) {
+      const wasEditing = editingExpenseId !== null;
+      if (wasEditing) {
         const existingIdx = row.expenses.findIndex(e => String(e.id) === String(editingExpenseId));
         const updatedItem = {
           id: editingExpenseId,
@@ -2063,7 +2348,7 @@ function doGet(e) {
       row.manualTotalDespCents = null;
 
       resetExpenseFormState();
-      onExpCategoryChange(workerName || undefined);
+      onExpCategoryChange(wasEditing ? undefined : (workerName || undefined), false);
       saveState();
       renderExpenseDayItems();
       renderSheet();
@@ -2119,11 +2404,15 @@ function doGet(e) {
 
       editingExpenseId = item.id;
       const parts = parseExpenseLabelParts(item);
-      document.getElementById('expCategory').value = item.category || 'Despesa';
-      onExpCategoryChange(item.worker || undefined);
+      const catEl = document.getElementById('expCategory');
+      catEl.value = item.category || 'Despesa';
+      if (!catEl.value) catEl.value = 'Despesa';
+      onExpCategoryChange(item.worker || undefined, false);
       document.getElementById('expCustomDesc').value = parts.customDesc;
       document.getElementById('expNote').value = parts.note;
-      document.getElementById('expAmount').value = centsToStr(item.amountCents);
+      const amtEl = document.getElementById('expAmount');
+      amtEl.value = centsToStr(item.amountCents);
+      amtEl.dataset.autofilled = '0';
       document.getElementById('addExpenseBtn').textContent = 'Salvar Alteração';
       document.getElementById('cancelEditExpenseBtn').classList.remove('hidden');
       renderExpenseDayItems();
@@ -2164,10 +2453,19 @@ function doGet(e) {
       if (!worker) return;
       if (pendingDeleteWorker !== worker.name) {
         pendingDeleteWorker = worker.name;
+        clearTimeout(pendingDeleteTimer);
+        pendingDeleteTimer = setTimeout(() => {
+          pendingDeleteWorker = null;
+          if (!document.getElementById('viewStaff').classList.contains('hidden')) renderStaffView();
+        }, 4000);
         renderStaffView();
         return;
       }
+      clearTimeout(pendingDeleteTimer);
       pendingDeleteWorker = null;
+      if (!Array.isArray(state.dismissedWorkers)) state.dismissedWorkers = [];
+      const wKey = worker.name.trim().toLowerCase();
+      if (!state.dismissedWorkers.includes(wKey)) state.dismissedWorkers.push(wKey);
       state.workers.splice(idx, 1);
       saveState();
       if (!document.getElementById('expenseModal').classList.contains('hidden')) onExpCategoryChange();
@@ -2189,6 +2487,9 @@ function doGet(e) {
         return;
       }
       pendingDeleteWorker = null;
+      if (Array.isArray(state.dismissedWorkers)) {
+        state.dismissedWorkers = state.dismissedWorkers.filter(n => n !== name.toLowerCase());
+      }
       state.workers.push({ name, type, baseCents });
       inp.value = '';
       salInp.value = '';
@@ -2200,15 +2501,20 @@ function doGet(e) {
     function updateWorkerBaseSalary(idx, rawVal, inputEl) {
       if (!state.workers[idx]) return;
       const nextCents = Math.max(0, parseMoneyToCents(rawVal));
-      if (nextCents === state.workers[idx].baseCents) {
-        if (inputEl) inputEl.value = centsToStr(nextCents);
-        return;
-      }
+      if (inputEl) inputEl.value = centsToStr(nextCents);
+      if (nextCents === state.workers[idx].baseCents) return;
       state.workers[idx].baseCents = nextCents;
       saveState();
-      renderStaffView();
+      const remEl = document.getElementById(`workerRemaining-${idx}`);
+      if (remEl) {
+        const comCents = Number(remEl.dataset.comissao || 0);
+        const valCents = Number(remEl.dataset.vales || 0);
+        const remCents = nextCents + comCents - valCents;
+        remEl.textContent = 'R$ ' + centsToStr(remCents);
+        remEl.className = `font-extrabold ${remCents < 0 ? 'text-rose-700' : 'text-emerald-700'} block mt-0.5`;
+      }
       if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
-      showToast('Valor a receber atualizado!');
+      showToast(state.workers[idx].type === 'diarista' ? 'Valor da diária atualizado!' : 'Salário base atualizado!');
     }
 
     function renameWorker(idx, newRawName) {
@@ -2228,19 +2534,20 @@ function doGet(e) {
       const oldName = worker.name;
       worker.name = newName;
       if (pendingDeleteWorker === oldName) pendingDeleteWorker = null;
+      if (Array.isArray(state.dismissedWorkers)) {
+        state.dismissedWorkers = state.dismissedWorkers.filter(n => n !== newName.toLowerCase());
+      }
 
+      const oldNameRx = new RegExp(`\\(\\s*${escapeRegExp(oldName)}\\s*\\)`, 'i');
       Object.keys(state.sheets).forEach(ym => {
         const sheet = ensureMonth(ym);
         for (let d = 1; d <= 31; d++) {
           sheet.days[d].expenses.forEach(exp => {
-            if (String(exp.worker || '').trim().toLowerCase() === oldName.trim().toLowerCase()) {
+            const resolvedW = extractWorkerFromExpense(exp);
+            if (resolvedW && resolvedW.toLowerCase() === oldName.trim().toLowerCase()) {
               exp.worker = newName;
-              const oldPrefix = `${exp.category} (${oldName})`;
-              const newPrefix = `${exp.category} (${newName})`;
-              if (exp.label && exp.label.startsWith(oldPrefix)) {
-                exp.label = newPrefix + exp.label.slice(oldPrefix.length);
-              } else if (exp.label && exp.label.includes(`(${oldName})`)) {
-                exp.label = exp.label.replace(`(${oldName})`, `(${newName})`);
+              if (exp.label && oldNameRx.test(exp.label)) {
+                exp.label = exp.label.replace(oldNameRx, `(${newName})`);
               }
             }
           });
@@ -2264,7 +2571,6 @@ function doGet(e) {
     }
 
     function renderStaffView() {
-      if (syncWorkersFromAllSheets()) saveState(true);
       const staffSel = document.getElementById('staffMonthSelector');
       if (staffSel) {
         const keys = Object.keys(state.sheets).sort().reverse();
@@ -2283,6 +2589,7 @@ function doGet(e) {
           monthValesCents: 0,
           monthComissaoCents: 0,
           monthDiariasCents: 0,
+          monthDiariasCount: 0,
           allTimeValesCents: 0,
           allTimeDiariasCents: 0,
           allTimeTotalCents: 0,
@@ -2312,7 +2619,10 @@ function doGet(e) {
                 if (isActiveMonth) {
                   if (exp.category === 'Vale') st.monthValesCents += amt;
                   else if (exp.category === 'Comissão') st.monthComissaoCents += amt;
-                  else if (exp.category === 'Diária') st.monthDiariasCents += amt;
+                  else if (exp.category === 'Diária') {
+                    st.monthDiariasCents += amt;
+                    st.monthDiariasCount += 1;
+                  }
                 }
                 st.historyEntries.push({ ym, day: d, label: exp.label, amountCents: amt });
               }
@@ -2335,6 +2645,7 @@ function doGet(e) {
           monthValesCents: 0,
           monthComissaoCents: 0,
           monthDiariasCents: 0,
+          monthDiariasCount: 0,
           allTimeValesCents: 0,
           allTimeDiariasCents: 0,
           allTimeTotalCents: 0,
@@ -2343,6 +2654,7 @@ function doGet(e) {
         const monthValesCents = st.monthValesCents;
         const monthComissaoCents = st.monthComissaoCents;
         const monthDiariasCents = st.monthDiariasCents;
+        const monthDiariasCount = st.monthDiariasCount;
         const allTimeTotalCents = st.allTimeTotalCents;
         const historyEntries = st.historyEntries;
 
@@ -2354,13 +2666,65 @@ function doGet(e) {
         const headerBg = isFixo ? 'bg-amber-50/70' : 'bg-sky-50/70';
 
         const historyHtml = historyEntries.length
-          ? historyEntries.map(h => `
-              <div class="flex items-center justify-between text-[11px] py-1 border-b border-slate-100 last:border-none">
-                <span class="text-slate-600 truncate pr-2"><strong>${String(h.day).padStart(2, '0')}/${h.ym}</strong> • ${escapeHtml(h.label)}</span>
+          ? historyEntries.map(h => {
+              const isCurrentM = h.ym === state.activeYM;
+              const safeHYM = escapeHtml(h.ym);
+              return `
+              <button type="button" onclick="jumpToDayExpense('${safeHYM}', ${h.day})" title="Toque para abrir ou editar este dia" class="w-full text-left flex items-center justify-between text-[11px] py-1 px-1 rounded ${isCurrentM ? 'bg-emerald-50/70 hover:bg-emerald-100/70' : 'hover:bg-slate-50'} border-b border-slate-100 last:border-none transition">
+                <span class="text-slate-600 truncate pr-2">${isCurrentM ? '<span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 align-middle" title="Mês ativo"></span>' : ''}<strong>${String(h.day).padStart(2, '0')}/${safeHYM}</strong> • ${escapeHtml(h.label)}</span>
                 <span class="font-bold text-slate-800 shrink-0">R$ ${centsToStr(h.amountCents)}</span>
-              </div>
-            `).join('')
+              </button>
+            `;
+            }).join('')
           : '<p class="text-[11px] text-slate-400 italic py-2 text-center">Nenhum vale ou pagamento registrado.</p>';
+
+        const metricsHtml = isFixo ? `
+              <div class="grid grid-cols-3 gap-2 bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-slate-400 block">Salário Base</span>
+                  <div class="flex items-center gap-1 mt-0.5">
+                    <span class="text-slate-500 font-bold">R$</span>
+                    <input type="text" inputmode="decimal"
+                      value="${centsToStr(baseCents)}"
+                      onfocus="this.dataset.initialVal=this.value; if(this.value==='0,00') this.value=''; else this.select();"
+                      onblur="updateWorkerBaseSalary(${idx}, this.value, this)"
+                      onkeydown="if(event.key==='Enter') this.blur()"
+                      class="w-full font-extrabold text-slate-900 border-b border-dashed border-slate-300 focus:border-emerald-600 outline-none bg-transparent" />
+                  </div>
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-amber-700 block">(-) Vales (${state.activeYM})</span>
+                  <span class="font-extrabold text-rose-600 block mt-0.5">- R$ ${centsToStr(monthValesCents)}</span>
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-emerald-700 block">Falta Receber</span>
+                  <span id="workerRemaining-${idx}" data-comissao="${monthComissaoCents}" data-vales="${monthValesCents}" class="font-extrabold ${restanteCents < 0 ? 'text-rose-700' : 'text-emerald-700'} block mt-0.5">R$ ${centsToStr(restanteCents)}</span>
+                </div>
+              </div>
+        ` : `
+              <div class="grid grid-cols-3 gap-2 bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-slate-400 block">Valor Diária</span>
+                  <div class="flex items-center gap-1 mt-0.5">
+                    <span class="text-slate-500 font-bold">R$</span>
+                    <input type="text" inputmode="decimal"
+                      value="${centsToStr(baseCents)}"
+                      onfocus="this.dataset.initialVal=this.value; if(this.value==='0,00') this.value=''; else this.select();"
+                      onblur="updateWorkerBaseSalary(${idx}, this.value, this)"
+                      onkeydown="if(event.key==='Enter') this.blur()"
+                      class="w-full font-extrabold text-slate-900 border-b border-dashed border-slate-300 focus:border-sky-600 outline-none bg-transparent" />
+                  </div>
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-sky-700 block">Diárias (${state.activeYM})</span>
+                  <span class="font-extrabold text-sky-900 block mt-0.5">R$ ${centsToStr(monthDiariasCents)}</span>
+                </div>
+                <div>
+                  <span class="text-[10px] font-bold uppercase text-slate-500 block">Dias no Mês</span>
+                  <span class="font-extrabold text-slate-900 block mt-0.5">${monthDiariasCount} ${monthDiariasCount === 1 ? 'dia' : 'dias'}</span>
+                </div>
+              </div>
+        `;
 
         return `
           <div class="bg-white rounded-2xl border ${borderCls} shadow-sm overflow-hidden flex flex-col">
@@ -2378,31 +2742,10 @@ function doGet(e) {
                 <button onclick="removeWorker(${idx})" title="Excluir funcionário" class="px-2 py-1.5 ${isConfirmingDel ? 'bg-rose-600 text-white' : 'text-rose-600 hover:bg-rose-100'} rounded-lg font-bold text-xs">${isConfirmingDel ? 'Confirmar?' : '✕'}</button>
               </div>
 
-              <div class="grid grid-cols-3 gap-2 bg-white p-2.5 rounded-xl border border-slate-200 text-xs">
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-slate-400 block">Valor a Receber</span>
-                  <div class="flex items-center gap-1 mt-0.5">
-                    <span class="text-slate-500 font-bold">R$</span>
-                    <input type="text" inputmode="decimal"
-                      value="${centsToStr(baseCents)}"
-                      onfocus="this.dataset.initialVal=this.value; if(this.value==='0,00') this.value=''; else this.select();"
-                      onblur="updateWorkerBaseSalary(${idx}, this.value, this)"
-                      onkeydown="if(event.key==='Enter') this.blur()"
-                      class="w-full font-extrabold text-slate-900 border-b border-dashed border-slate-300 focus:border-emerald-600 outline-none bg-transparent" />
-                  </div>
-                </div>
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-amber-700 block">(-) Vales (${state.activeYM})</span>
-                  <span class="font-extrabold text-rose-600 block mt-0.5">- R$ ${centsToStr(monthValesCents)}</span>
-                </div>
-                <div>
-                  <span class="text-[10px] font-bold uppercase text-emerald-700 block">Falta Receber</span>
-                  <span class="font-extrabold ${restanteCents < 0 ? 'text-rose-700' : 'text-emerald-700'} block mt-0.5">R$ ${centsToStr(restanteCents)}</span>
-                </div>
-              </div>
+              ${metricsHtml}
 
               <div class="flex items-center justify-between text-[11px] text-slate-600 pt-0.5 flex-wrap gap-1">
-                <span>${isFixo ? `Comissão no mês: <strong class="text-emerald-700">+ R$ ${centsToStr(monthComissaoCents)}</strong>` : `Diárias no mês: <strong class="text-sky-800">R$ ${centsToStr(monthDiariasCents)}</strong>`}</span>
+                <span>${isFixo ? `Comissão no mês: <strong class="text-emerald-700">+ R$ ${centsToStr(monthComissaoCents)}</strong>` : (monthValesCents > 0 ? `Vales antigos: <strong class="text-amber-800">R$ ${centsToStr(monthValesCents)}</strong>` : `Auto-preenche diária ao lançar`)}</span>
                 <span>Total pago geral: <strong class="text-slate-900">R$ ${centsToStr(allTimeTotalCents)}</strong></span>
               </div>
             </div>
@@ -2425,8 +2768,8 @@ function doGet(e) {
         <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200 space-y-1.5">
           <div class="flex items-center gap-2">
             <span class="text-xs font-bold text-slate-500 w-5">${i + 1}</span>
-            <input type="text" value="${escapeHtml(t)}" oninput="updateColFromModal(${i}, this.value, null)" class="flex-1 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white" />
-            <input id="colNumInput-${i}" type="number" min="42" max="400" value="${state.colWidths[i]}" oninput="updateColFromModal(${i}, null, this.value)" onblur="this.value=state.colWidths[${i}]" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-xs text-center font-bold bg-white" />
+            <input type="text" value="${escapeHtml(t)}" oninput="updateColFromModal(${i}, this.value, null)" onkeydown="if(event.key==='Enter') this.blur()" class="flex-1 border border-slate-300 rounded-lg px-2 py-1 text-xs font-bold bg-white" />
+            <input id="colNumInput-${i}" type="number" min="42" max="400" value="${state.colWidths[i]}" oninput="updateColFromModal(${i}, null, this.value)" onblur="this.value=state.colWidths[${i}]" onkeydown="if(event.key==='Enter') this.blur()" class="w-16 border border-slate-300 rounded-lg px-2 py-1 text-xs text-center font-bold bg-white" />
           </div>
           <input id="colRangeInput-${i}" type="range" min="42" max="400" value="${state.colWidths[i]}" oninput="updateColFromModal(${i}, null, this.value)" class="w-full accent-emerald-700 cursor-pointer" />
         </div>
@@ -2463,13 +2806,23 @@ function doGet(e) {
     }
 
     function closeColumnsModal() {
-      state.colTitles = state.colTitles.map((t, i) => String(t || '').trim() || DEFAULT_TITLES[i]);
-      renderHeader();
+      let hadChanges = Boolean(colSaveTimer);
+      state.colTitles = state.colTitles.map((t, i) => {
+        const cleaned = String(t || '').trim();
+        if (!cleaned) {
+          hadChanges = true;
+          return DEFAULT_TITLES[i];
+        }
+        return t;
+      });
       if (colSaveTimer) {
         clearTimeout(colSaveTimer);
         colSaveTimer = null;
       }
-      saveState();
+      if (hadChanges) {
+        renderHeader();
+        saveState();
+      }
       document.getElementById('columnsModal').classList.add('hidden');
     }
 
@@ -2510,14 +2863,41 @@ function doGet(e) {
 
     function selectMonth(ym) {
       if (!isValidYM(ym)) return;
+      flushActiveCellOnly();
       state.activeYM = ym;
       ensureMonth(ym);
-      saveState();
+      saveState(true);
       updateMonthSelector();
       renderSheet();
       if (!document.getElementById('viewStaff').classList.contains('hidden')) renderStaffView();
       if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
       if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistory();
+    }
+
+    function jumpToToday() {
+      flushActiveCellOnly();
+      const todayYM = getLocalYM();
+      const todayDay = new Date().getDate();
+      if (state.activeYM !== todayYM) {
+        ensureMonth(todayYM);
+        state.activeYM = todayYM;
+        saveState();
+        updateMonthSelector();
+        renderSheet();
+      }
+      const ref = sheetRowRefs && sheetRowRefs[todayDay];
+      if (ref && ref.tr) {
+        ref.tr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        if (ref.mov) setTimeout(() => ref.mov.focus(), 250);
+      }
+    }
+
+    function flushActiveCellOnly() {
+      const active = document.activeElement;
+      if (active && active.classList && active.classList.contains('cell-input') && active.dataset.dirty === '1') {
+        active.dataset.dirty = '0';
+        commitCellInput(active);
+      }
     }
 
     function openNewMonthModal() {
@@ -2538,6 +2918,8 @@ function doGet(e) {
     }
 
     function switchView(view) {
+      flushActiveCellOnly();
+      clearTimeout(pendingDeleteTimer);
       pendingDeleteMonth = null;
       pendingDeleteWorker = null;
       document.getElementById('viewSheet').classList.toggle('hidden', view !== 'sheet');
@@ -2581,9 +2963,15 @@ function doGet(e) {
       }
       if (pendingDeleteMonth !== ym) {
         pendingDeleteMonth = ym;
+        clearTimeout(pendingDeleteTimer);
+        pendingDeleteTimer = setTimeout(() => {
+          pendingDeleteMonth = null;
+          if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistory();
+        }, 4000);
         renderHistory();
         return;
       }
+      clearTimeout(pendingDeleteTimer);
       pendingDeleteMonth = null;
       delete state.sheets[ym];
       if (state.activeYM === ym) {
@@ -2637,20 +3025,25 @@ function doGet(e) {
 
     // --- Exportação CSV e JSON ---
     function csvEscapeCell(val) {
-      const s = String(val ?? '');
+      let s = String(val ?? '');
+      if (/^[=+\-@]/.test(s)) s = "'" + s;
       return `"${s.replace(/"/g, '""')}"`;
     }
 
     function exportCSV() {
+      flushActiveCellOnly();
       const { rows, totals } = computeMonthRows(state.activeYM);
       const sep = ';';
       const lines = [state.colTitles.map(csvEscapeCell).join(sep)];
       rows.forEach(r => {
+        const meta = getDayMeta(state.activeYM, r.day);
+        const hasAnyData = r.movCents !== 0 || r.expenses.length > 0 || r.hasManualDesp || r.car !== 0 || r.cartoesCents !== 0;
+        if (!meta.valid && !hasAnyData) return;
         const expText = r.expenses.length
           ? r.expenses.map(e => `${e.label} (${centsToStr(e.amountCents)})`).join(' | ')
           : (r.hasManualDesp ? 'Ajuste manual' : '');
         lines.push([
-          r.day,
+          String(r.day).padStart(2, '0'),
           centsToStr(r.movCents),
           centsToStr(r.totalMovCents),
           csvEscapeCell(expText),
@@ -2688,6 +3081,7 @@ function doGet(e) {
     }
 
     function exportJsonBackup() {
+      flushActiveCellOnly();
       const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
@@ -2700,15 +3094,15 @@ function doGet(e) {
       showToast('Backup JSON baixado!');
     }
 
-    function applyImportedBackupData(data) {
+    function applyImportedBackupData(data, syncToCloudAfter) {
       if (!data || typeof data !== 'object' || !data.sheets || typeof data.sheets !== 'object' || Object.keys(data.sheets).filter(isValidYM).length === 0) {
         throw new Error('Formato de backup inválido ou vazio');
       }
       pendingDeleteMonth = null;
       pendingDeleteWorker = null;
-      hasUnsyncedChanges = false;
+      hasUnsyncedChanges = Boolean(syncToCloudAfter);
       sanitizeAndMergeState(data, true);
-      saveState(true);
+      saveState(!syncToCloudAfter);
       applySize();
       updateDriveDot();
       updateMonthSelector();
@@ -2728,7 +3122,7 @@ function doGet(e) {
         try {
           const text = String(e.target.result || '').replace(/^\uFEFF/, '').trim();
           const data = JSON.parse(text);
-          applyImportedBackupData(data);
+          applyImportedBackupData(data, true);
           document.getElementById('driveOverwriteWarn').classList.add('hidden');
           setDriveFeedback('Backup restaurado do arquivo com sucesso!', true);
           showToast('Backup restaurado com sucesso!');
@@ -2761,10 +3155,10 @@ function doGet(e) {
 
     function restoreFromPastedText() {
       try {
-        const raw = document.getElementById('pasteBackupInput').value.trim();
+        const raw = document.getElementById('pasteBackupInput').value.replace(/^\uFEFF/, '').trim();
         if (!raw) return;
         const data = JSON.parse(raw);
-        applyImportedBackupData(data);
+        applyImportedBackupData(data, true);
         document.getElementById('pasteBackupInput').value = '';
         document.getElementById('pasteBackupBox').classList.add('hidden');
         document.getElementById('driveOverwriteWarn').classList.add('hidden');
@@ -2786,6 +3180,7 @@ function doGet(e) {
 
     // --- Google Apps Script ---
     function openDriveModal() {
+      flushActiveCellOnly();
       document.getElementById('appsScriptUrlInput').value = state.scriptUrl || '';
       document.getElementById('autoBackupToggle').checked = state.autoBackup !== false;
       const sub = document.getElementById('autoSyncStatusSubtitle');
@@ -2823,7 +3218,10 @@ function doGet(e) {
       const dot = document.getElementById('driveDot');
       const lbl = document.getElementById('driveBtnLabel');
       if (!dot) return;
-      if (status === 'syncing') {
+      if (status === 'offline' || navigator.onLine === false) {
+        dot.className = 'w-2 h-2 rounded-full bg-slate-400';
+        if (lbl) lbl.textContent = 'Sem Internet';
+      } else if (status === 'syncing') {
         dot.className = 'w-2 h-2 rounded-full bg-amber-300 animate-ping';
         if (lbl) lbl.textContent = 'Salvando...';
       } else if (status === 'ok') {
@@ -2860,16 +3258,53 @@ function doGet(e) {
 
     async function pushToAppsScript(silent, forceOverwrite, isUnloading) {
       if (!state.scriptUrl) return;
+      if (navigator.onLine === false) {
+        updateDriveDot('offline');
+        if (!silent) {
+          setDriveFeedback('Sem internet no momento. O backup será enviado automaticamente quando a conexão voltar.', false);
+          showToast('Sem internet — envio na fila.');
+        }
+        return;
+      }
+      if (isUnloading) {
+        try {
+          if (scoreStateData(state) === 0 && !forceOverwrite) return;
+          state.syncNonce = generateId();
+          state.updatedAt = Math.max(Number(state.updatedAt) || 0, Date.now());
+          const unloadPayload = JSON.stringify(state);
+          if (unloadPayload.length < 60000 && typeof navigator.sendBeacon === 'function') {
+            if (navigator.sendBeacon(state.scriptUrl, new Blob([unloadPayload], { type: 'text/plain;charset=utf-8' }))) {
+              hasUnsyncedChanges = false;
+              return;
+            }
+          }
+          if (unloadPayload.length < 60000) {
+            fetch(state.scriptUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              keepalive: true,
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: unloadPayload
+            }).catch(() => {});
+            hasUnsyncedChanges = false;
+          }
+        } catch (e) {}
+        return;
+      }
       if (isSyncing) {
         pendingSync = true;
         if (forceOverwrite) pendingForceOverwrite = true;
         return;
       }
+      clearTimeout(syncTimer);
+      syncTimer = null;
       isSyncing = true;
+      const syncStartedUpdatedAt = state.updatedAt;
       updateDriveDot('syncing');
       try {
         const localScore = scoreStateData(state);
 
+        // Proteção contra sobrescrever um backup cheio no Drive quando o app local ainda está vazio
         if (!forceOverwrite && localScore === 0) {
           const checkRes = await fetchWithTimeout(state.scriptUrl + (state.scriptUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), {
             method: 'GET',
@@ -2889,45 +3324,52 @@ function doGet(e) {
           }
         }
 
+        const sentNonce = generateId();
+        const sentAt = Date.now();
+        state.syncNonce = sentNonce;
+        state.updatedAt = Math.max(Number(state.updatedAt) || 0, sentAt);
         const payloadStr = JSON.stringify(state);
-        const postOpts = {
+        await fetchWithTimeout(state.scriptUrl, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: payloadStr
-        };
-        if (isUnloading && payloadStr.length < 60000) {
-          postOpts.keepalive = true;
-          await fetch(state.scriptUrl, postOpts);
-        } else {
-          await fetchWithTimeout(state.scriptUrl, postOpts, 15000);
-        }
-
-        if (isUnloading) {
-          hasUnsyncedChanges = false;
-          return;
-        }
-
-        await new Promise(r => setTimeout(r, 1200));
-
-        const verifyRes = await fetchWithTimeout(state.scriptUrl + (state.scriptUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), {
-          method: 'GET',
-          redirect: 'follow'
         }, 15000);
-        const verifyText = await verifyRes.text();
-        if (verifyText.trim().startsWith('<')) {
-          throw new Error('Permissão negada no Apps Script (HTML retornado).');
+
+        let verified = false;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          await new Promise(r => setTimeout(r, attempt === 0 ? 1100 : 1500));
+          const verifyRes = await fetchWithTimeout(state.scriptUrl + (state.scriptUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), {
+            method: 'GET',
+            redirect: 'follow'
+          }, 15000);
+          const verifyText = await verifyRes.text();
+          if (verifyText.trim().startsWith('<')) {
+            throw new Error('Permissão negada no Apps Script (HTML retornado).');
+          }
+          const verifyData = JSON.parse(verifyText);
+          if (
+            verifyData &&
+            verifyData.sheets &&
+            (verifyData.syncNonce === sentNonce || (Number(verifyData.updatedAt) > state.updatedAt))
+          ) {
+            verified = true;
+            break;
+          }
         }
-        const verifyData = JSON.parse(verifyText);
-        if (!verifyData || !verifyData.sheets) {
-          throw new Error('O Apps Script não gravou os dados no arquivo.');
+        if (!verified) {
+          throw new Error('O Apps Script ainda não confirmou a gravação deste envio.');
         }
 
         const now = new Date();
         const dataFmt = String(now.getDate()).padStart(2, '0') + '/' + String(now.getMonth() + 1).padStart(2, '0');
         const hora = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
         state.lastCloudSync = `${dataFmt} às ${hora}`;
-        hasUnsyncedChanges = false;
+        if (state.syncNonce === sentNonce && Number(state.updatedAt) <= Math.max(syncStartedUpdatedAt, sentAt)) {
+          hasUnsyncedChanges = false;
+        } else {
+          pendingSync = true;
+        }
         writePrimaryStorageWithQuotaFallback(JSON.stringify(state));
         const sub = document.getElementById('autoSyncStatusSubtitle');
         if (sub) sub.textContent = `Último envio automático: ${state.lastCloudSync}`;
@@ -2952,6 +3394,8 @@ function doGet(e) {
           const nextForce = pendingForceOverwrite;
           pendingSync = false;
           pendingForceOverwrite = false;
+          clearTimeout(syncTimer);
+          syncTimer = null;
           pushToAppsScript(true, nextForce, false);
         }
       }
@@ -2962,6 +3406,12 @@ function doGet(e) {
       if (!isValidAppsScriptUrl(url)) {
         setDriveFeedback('Informe uma URL válida do App da Web (https://script.google.com/.../exec).', false);
         showToast('Informe a URL do App da Web.');
+        return;
+      }
+      if (navigator.onLine === false) {
+        updateDriveDot('offline');
+        setDriveFeedback('Sem internet no momento. Conecte-se para buscar o backup do Google Drive.', false);
+        showToast('Sem internet para restaurar do Drive.');
         return;
       }
       document.getElementById('driveOverwriteWarn').classList.add('hidden');
@@ -3025,7 +3475,7 @@ function doGet(e) {
     }
 
     async function autoPullIfLocalEmpty() {
-      if (!state.scriptUrl || state.autoBackup === false) return;
+      if (!state.scriptUrl || state.autoBackup === false || navigator.onLine === false) return;
       if (scoreStateData(state) > 0) return;
       try {
         const res = await fetchWithTimeout(state.scriptUrl + (state.scriptUrl.includes('?') ? '&' : '?') + 't=' + Date.now(), {
@@ -3035,6 +3485,7 @@ function doGet(e) {
         const rawText = await res.text();
         if (rawText.trim().startsWith('<')) return;
         const data = JSON.parse(rawText);
+        if (scoreStateData(state) > 0) return;
         if (data && data.sheets && scoreStateData(data) > 0) {
           applyImportedBackupData({ ...data, scriptUrl: state.scriptUrl });
           updateDriveDot('ok');
@@ -3044,10 +3495,47 @@ function doGet(e) {
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') flushActiveInputAndSave();
+      if (document.visibilityState === 'hidden') {
+        flushActiveInputAndSave();
+      } else if (document.visibilityState === 'visible') {
+        if (hasUnsyncedChanges && state.autoBackup !== false && state.scriptUrl && navigator.onLine !== false && scoreStateData(state) > 0 && !isSyncing) {
+          clearTimeout(syncTimer);
+          syncTimer = setTimeout(() => pushToAppsScript(true, false, false), 500);
+        }
+      }
     });
 
+    window.addEventListener('pagehide', flushActiveInputAndSave);
     window.addEventListener('beforeunload', flushActiveInputAndSave);
+    window.addEventListener('offline', () => updateDriveDot('offline'));
+    window.addEventListener('online', () => {
+      updateDriveDot();
+      if (hasUnsyncedChanges && state.autoBackup !== false && state.scriptUrl && scoreStateData(state) > 0 && !isSyncing) {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(() => pushToAppsScript(true, false, false), 800);
+      } else if (scoreStateData(state) === 0) {
+        autoPullIfLocalEmpty();
+      }
+    });
+
+    window.addEventListener('storage', (e) => {
+      if (e.key === STORAGE_KEY && e.newValue) {
+        try {
+          const parsed = JSON.parse(e.newValue);
+          if (parsed && parsed.sheets && Number(parsed.updatedAt || 0) > Number(state.updatedAt || 0)) {
+            sanitizeAndMergeState(parsed, true);
+            applySize();
+            updateDriveDot();
+            updateMonthSelector();
+            renderHeader();
+            renderSheet();
+            if (!document.getElementById('viewStaff').classList.contains('hidden')) renderStaffView();
+            if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
+            if (!document.getElementById('viewHistory').classList.contains('hidden')) renderHistory();
+          }
+        } catch (err) {}
+      }
+    });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
@@ -3070,7 +3558,20 @@ function doGet(e) {
     renderSheet();
     tryRecoverFromVaultCache().then(() => autoPullIfLocalEmpty());
 
+    function applyAppUpdate() {
+      flushActiveInputAndSave();
+      window.location.reload();
+    }
+
     if ('serviceWorker' in navigator) {
+      let hadSwController = Boolean(navigator.serviceWorker.controller);
+      navigator.serviceWorker.addEventListener('controllerchange', () => {
+        if (hadSwController) {
+          const banner = document.getElementById('swUpdateBanner');
+          if (banner) banner.classList.remove('hidden');
+        }
+        hadSwController = true;
+      });
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
   </script>
