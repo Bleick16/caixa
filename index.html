@@ -2,9 +2,9 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#064e3b" />
-  <title>Livro Caixa — Lava-Rápido Cidão v7.3.1</title>
+  <title>Livro Caixa — Lava-Rápido Cidão v7.3.4</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
@@ -17,24 +17,45 @@
     .th-input:focus { background: rgba(255,255,255,0.2); border-radius: 4px; }
     .cell-input { width: 100%; background: transparent; border: none; text-align: right; font-variant-numeric: tabular-nums; outline: none; padding: 4px 6px; color: inherit; }
     .cell-input:focus { background: #ecfdf5; box-shadow: inset 0 0 0 2px #10b981; border-radius: 4px; }
-    .col-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 10; }
+    .col-resizer { position: absolute; right: 0; top: 0; bottom: 0; width: 8px; cursor: col-resize; z-index: 10; transition: background-color 0.15s; }
+    .col-resizer:hover { background-color: rgba(52, 211, 153, 0.55); }
     .sz-0 td, .sz-0 th, .sz-0 input { font-size: 11px; padding-top: 3px; padding-bottom: 3px; }
     .sz-1 td, .sz-1 th, .sz-1 input { font-size: 13px; padding-top: 5px; padding-bottom: 5px; }
     .sz-2 td, .sz-2 th, .sz-2 input { font-size: 15px; padding-top: 7px; padding-bottom: 7px; }
     .sticky-col { position: sticky; left: 0; z-index: 5; background: inherit; }
-    thead th.sticky-col { z-index: 20; }
+    thead th { position: sticky; top: 0; z-index: 15; background: #064e3b; }
+    thead th.sticky-col { z-index: 25; }
+    tfoot td { position: sticky; bottom: 0; z-index: 15; background: #0f172a; }
+    tfoot td.sticky-col { z-index: 25; }
+    .sheet-scroll { max-height: calc(100vh - 215px); min-height: 240px; overflow: auto; }
+    .sheet-scroll::-webkit-scrollbar { width: 10px; height: 10px; }
+    .sheet-scroll::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 6px; }
+    .sheet-scroll::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 6px; }
+    .sheet-scroll::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    @media (hover: hover) {
+      #tableBody tr:hover { background-color: #ecfdf5 !important; }
+      #tableBody tr:hover td.sticky-col { background-color: #d1fae5 !important; }
+    }
+    @media print {
+      header, aside, #sidebarOverlay, .no-print, #toast,
+      #expenseModal, #columnsModal, #editTitleModal, #newMonthModal, #driveModal { display: none !important; }
+      body { background: #ffffff !important; padding: 0 !important; }
+      .sheet-scroll { max-height: none !important; overflow: visible !important; border: none !important; box-shadow: none !important; }
+      thead th, tfoot td, .sticky-col { position: static !important; }
+      #mainTable { min-width: 100% !important; width: 100% !important; font-size: 11px !important; }
+    }
   </style>
 </head>
 <body class="sz-1 pb-20">
   <!-- Barra Superior -->
   <header class="bg-emerald-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+    <div class="max-w-[1600px] mx-auto px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-2">
         <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-emerald-800 hover:bg-emerald-700" aria-label="Menu">☰</button>
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base leading-tight">Livro Caixa</h1>
-            <span id="appVersionBadge" class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v7.3.1</span>
+            <span id="appVersionBadge" class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v7.3.4</span>
           </div>
           <p id="activeMonthLabel" class="text-xs text-emerald-200"></p>
         </div>
@@ -43,6 +64,7 @@
       <div class="flex items-center gap-1.5 flex-wrap">
         <button onclick="switchView('summary')" id="topSummaryBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold">Resumo</button>
         <button onclick="switchView('staff')" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold">Funcionários</button>
+        <button onclick="printSheet()" class="hidden md:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-semibold" title="Imprimir ou salvar em PDF (Ctrl+P)">🖨️ Imprimir</button>
         <button onclick="openDriveModal()" id="driveStatusBtn" class="px-2.5 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-700 text-xs font-semibold flex items-center gap-1">
           <span id="driveDot" class="w-2 h-2 rounded-full bg-amber-400"></span>
           <span>Drive</span>
@@ -72,6 +94,7 @@
       <button onclick="openNewMonthModal(); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800">📅 Encerrar / Abrir Novo Mês</button>
       <button onclick="openDriveModal(); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800">☁️ Backup Google Drive (Script)</button>
       <hr class="border-slate-700 my-2" />
+      <button onclick="printSheet(); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800">🖨️ Imprimir / Salvar PDF</button>
       <button onclick="exportCSV(); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800">📥 Exportar Excel (CSV)</button>
       <button onclick="exportJsonBackup(); toggleSidebar();" class="w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800">💾 Baixar Backup JSON</button>
       <label class="block w-full text-left px-3 py-2.5 rounded-lg hover:bg-slate-800 cursor-pointer">
@@ -82,14 +105,17 @@
   </aside>
 
   <!-- Tela Principal: Planilha -->
-  <main id="viewSheet" class="max-w-full mx-auto p-2 sm:p-4">
-    <div class="mb-2 flex items-center justify-between flex-wrap gap-2">
+  <main id="viewSheet" class="max-w-[1600px] mx-auto p-2 sm:p-4">
+    <div class="mb-2 flex items-center justify-between flex-wrap gap-2 no-print">
       <div class="flex items-center gap-2">
         <select id="monthSelector" onchange="selectMonth(this.value)" class="bg-white border border-slate-300 rounded-lg px-3 py-1.5 text-sm font-bold text-slate-800 shadow-sm"></select>
         <button onclick="jumpToToday()" class="bg-white hover:bg-emerald-50 border border-emerald-600 text-emerald-800 text-xs font-bold px-3 py-2 rounded-lg shadow-sm">Hoje</button>
         <button onclick="openNewMonthModal()" class="bg-emerald-700 hover:bg-emerald-600 text-white text-xs font-bold px-3 py-2 rounded-lg shadow-sm">+ Próximo Mês</button>
       </div>
-      <span class="text-[11px] text-slate-500">Dica: segure em qualquer título de coluna para renomear.</span>
+      <span class="text-[11px] text-slate-500">
+        <span class="md:hidden">Dica: segure no título da coluna para renomear.</span>
+        <span class="hidden md:inline">PC: <strong>Enter/↑/↓</strong> navega • <strong>Esc</strong> cancela/fecha • <strong>Ctrl+S</strong> salva • <strong>Duplo clique</strong> no título renomeia.</span>
+      </span>
     </div>
 
     <!-- Cards de Resumo Rápido no Topo -->
@@ -112,7 +138,7 @@
       </div>
     </div>
 
-    <div class="bg-white rounded-xl shadow border border-slate-300 overflow-x-auto">
+    <div class="bg-white rounded-xl shadow border border-slate-300 sheet-scroll">
       <table id="mainTable" class="w-full border-collapse table-fixed">
         <thead class="bg-emerald-900 text-white">
           <tr id="tableHeaderRow"></tr>
@@ -359,8 +385,13 @@ function doGet(e) {
     const DEFAULT_TITLES = ['Dia', 'Mov. (R$)', 'Total do Mov.', 'Desp. do Dia', 'Total de Desp.', 'Saldo (R$)', 'Car', 'Total de Car', 'Cartões (R$)', 'Total de Cartões'];
     const DEFAULT_WIDTHS = [46, 92, 102, 165, 98, 102, 64, 82, 95, 105];
 
+    function getLocalYM(d) {
+      const dt = d instanceof Date ? d : new Date();
+      return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`;
+    }
+
     let state = {
-      activeYM: new Date().toISOString().slice(0, 7),
+      activeYM: getLocalYM(),
       sheets: {},
       workers: [],
       colTitles: [...DEFAULT_TITLES],
@@ -414,18 +445,28 @@ function doGet(e) {
       }
       let s = String(raw).trim().replace(/[^\d,.-]/g, '');
       if (!s) return 0;
+      const sign = s.startsWith('-') ? -1 : 1;
+      s = s.replace(/-/g, '');
       const hasComma = s.includes(',');
       const hasDot = s.includes('.');
       if (hasComma && hasDot) {
         if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
-          s = s.replace(/\./g, '').replace(',', '.');
+          s = s.replace(/\./g, '');
+          const lastC = s.lastIndexOf(',');
+          s = s.slice(0, lastC).replace(/,/g, '') + '.' + s.slice(lastC + 1);
         } else {
           s = s.replace(/,/g, '');
+          const lastD = s.lastIndexOf('.');
+          s = s.slice(0, lastD).replace(/\./g, '') + '.' + s.slice(lastD + 1);
         }
       } else if (hasComma) {
-        s = s.replace(',', '.');
+        const lastC = s.lastIndexOf(',');
+        s = s.slice(0, lastC).replace(/,/g, '') + '.' + s.slice(lastC + 1);
+      } else if (hasDot) {
+        const dotCount = (s.match(/\./g) || []).length;
+        if (dotCount > 1) s = s.replace(/\./g, '');
       }
-      const num = parseFloat(s);
+      const num = parseFloat(s) * sign;
       if (!Number.isFinite(num) || num === 0) return 0;
       return clampCents(Math.round(num * 100));
     }
@@ -1020,6 +1061,13 @@ function doGet(e) {
           quickEditColIdx = idx;
           document.getElementById('quickTitleInput').value = state.colTitles[idx];
           document.getElementById('editTitleModal').classList.remove('hidden');
+          document.getElementById('quickTitleInput').focus();
+        });
+        th.addEventListener('dblclick', () => {
+          quickEditColIdx = idx;
+          document.getElementById('quickTitleInput').value = state.colTitles[idx];
+          document.getElementById('editTitleModal').classList.remove('hidden');
+          document.getElementById('quickTitleInput').focus();
         });
 
         const resizer = document.createElement('div');
@@ -1038,9 +1086,12 @@ function doGet(e) {
     }
 
     function initResize(e, idx, th) {
+      e.preventDefault();
       e.stopPropagation();
       const startX = e.clientX;
       const startW = state.colWidths[idx];
+      const prevSelect = document.body.style.userSelect;
+      document.body.style.userSelect = 'none';
       const onMove = (ev) => {
         const w = Math.max(42, Math.min(400, startW + (ev.clientX - startX)));
         state.colWidths[idx] = w;
@@ -1049,6 +1100,7 @@ function doGet(e) {
         if (tableEl) tableEl.style.minWidth = state.colWidths.reduce((a, b) => a + b, 0) + 'px';
       };
       const onUp = () => {
+        document.body.style.userSelect = prevSelect;
         window.removeEventListener('mousemove', onMove);
         window.removeEventListener('mouseup', onUp);
         saveState();
@@ -1065,37 +1117,121 @@ function doGet(e) {
       tbody.addEventListener('focusin', (e) => {
         const inp = e.target;
         if (!inp.classList || !inp.classList.contains('cell-input')) return;
+        inp.dataset.prevVal = inp.value;
+        inp.dataset.dirty = '0';
         if (inp.value === '0,00' || inp.value === '0') inp.value = '';
         else inp.select();
       });
 
+      tbody.addEventListener('input', (e) => {
+        const inp = e.target;
+        if (inp.classList && inp.classList.contains('cell-input')) {
+          inp.dataset.dirty = '1';
+        }
+      });
+
       tbody.addEventListener('change', (e) => {
-        if (e.target.classList && e.target.classList.contains('cell-input')) {
-          commitCellInput(e.target);
+        const inp = e.target;
+        if (inp.classList && inp.classList.contains('cell-input') && inp.dataset.dirty === '1') {
+          commitCellInput(inp, true);
         }
       });
 
       tbody.addEventListener('focusout', (e) => {
         const inp = e.target;
-        if (inp.classList && inp.classList.contains('cell-input') && inp.value.trim() === '') {
-          commitCellInput(inp);
+        if (!inp.classList || !inp.classList.contains('cell-input')) return;
+        if (inp.dataset.dirty === '1') {
+          commitCellInput(inp, true);
+        } else if (inp.value.trim() === '' && inp.dataset.prevVal !== undefined) {
+          inp.value = inp.dataset.prevVal;
         }
       });
 
       tbody.addEventListener('keydown', (e) => {
         const inp = e.target;
         if (!inp.classList || !inp.classList.contains('cell-input')) return;
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          inp.dataset.dirty = '0';
+          if (inp.dataset.prevVal !== undefined) inp.value = inp.dataset.prevVal;
+          inp.blur();
+          return;
+        }
         if (e.key === 'Enter' || e.key === 'ArrowDown' || e.key === 'ArrowUp') {
           e.preventDefault();
           const day = Number(inp.dataset.day);
           const field = inp.dataset.field;
-          commitCellInput(inp);
-          const nextDay = e.key === 'ArrowUp' ? day - 1 : day + 1;
+          if (inp.dataset.dirty === '1') {
+            commitCellInput(inp, true);
+          } else if (inp.value.trim() === '' && inp.dataset.prevVal !== undefined) {
+            inp.value = inp.dataset.prevVal;
+          }
+          const goUp = e.key === 'ArrowUp' || (e.key === 'Enter' && e.shiftKey);
+          const nextDay = goUp ? day - 1 : day + 1;
           if (nextDay >= 1 && nextDay <= 31) {
             const nextInp = document.getElementById(`cell-${nextDay}-${field}`);
             if (nextInp) nextInp.focus();
           } else {
             inp.blur();
+          }
+        }
+      });
+    }
+
+    function printSheet() {
+      const active = document.activeElement;
+      if (active && active.classList && active.classList.contains('cell-input') && active.dataset.dirty === '1') {
+        commitCellInput(active, true);
+      }
+      window.print();
+    }
+
+    function bindPcShortcutsAndModals() {
+      const modalClosers = [
+        ['expenseModal', closeExpenseModal],
+        ['columnsModal', closeColumnsModal],
+        ['editTitleModal', closeQuickTitleModal],
+        ['newMonthModal', closeNewMonthModal],
+        ['driveModal', closeDriveModal]
+      ];
+
+      modalClosers.forEach(([id, closeFn]) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.addEventListener('click', (e) => {
+          if (e.target === el) closeFn();
+        });
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+          e.preventDefault();
+          const active = document.activeElement;
+          if (active && active.classList && active.classList.contains('cell-input') && active.dataset.dirty === '1') {
+            commitCellInput(active, true);
+          } else {
+            saveState(true);
+          }
+          if (state.scriptUrl) {
+            pushToAppsScript(false);
+          } else {
+            showToast('Planilha salva neste computador!');
+          }
+          return;
+        }
+
+        if (e.key === 'Escape') {
+          for (let i = 0; i < modalClosers.length; i++) {
+            const [id, closeFn] = modalClosers[i];
+            const el = document.getElementById(id);
+            if (el && !el.classList.contains('hidden')) {
+              closeFn();
+              return;
+            }
+          }
+          const sidebarOverlay = document.getElementById('sidebarOverlay');
+          if (sidebarOverlay && !sidebarOverlay.classList.contains('hidden')) {
+            toggleSidebar();
           }
         }
       });
@@ -1113,7 +1249,7 @@ function doGet(e) {
 
     function jumpToToday() {
       const now = new Date();
-      const todayYM = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+      const todayYM = getLocalYM(now);
       const todayDay = now.getDate();
       if (state.activeYM !== todayYM) {
         selectMonth(todayYM);
@@ -1160,7 +1296,7 @@ function doGet(e) {
       sheetSkeletonBuilt = true;
     }
 
-    function renderSheet() {
+    function renderSheet(forceFormatEl) {
       if (!sheetSkeletonBuilt) buildSheetSkeleton();
 
       const { rows, totals } = computeMonthRows(state.activeYM);
@@ -1181,20 +1317,29 @@ function doGet(e) {
       const updateInput = (id, val, cls) => {
         const el = document.getElementById(id);
         if (!el) return;
-        if (activeEl !== el && el.value !== val) el.value = val;
+        if ((activeEl !== el || forceFormatEl === el) && el.value !== val) el.value = val;
         if (el.className !== cls) el.className = cls;
       };
 
       rows.forEach((r) => {
         const d = r.day;
         const wk = getWeekdayInfo(state.activeYM, d);
+        const rowEl = document.getElementById(`row-day-${d}`);
         const dayTd = document.getElementById(`cell-${d}-dayTd`);
         const wkEl = document.getElementById(`cell-${d}-weekday`);
-        if (dayTd && wkEl) {
-          if (wkEl.textContent !== wk.label) wkEl.textContent = wk.label;
-          const tdCls = `sticky-col font-bold text-center border-r border-slate-200 leading-tight py-1 ${wk.isWeekend ? 'bg-amber-50 text-amber-900' : 'text-slate-700'}`;
+
+        if (rowEl) {
+          const rowCls = wk.isWeekend ? 'bg-amber-50/40' : (d % 2 === 0 ? 'bg-slate-50' : 'bg-white');
+          if (rowEl.className !== rowCls) rowEl.className = rowCls;
+        }
+        if (dayTd) {
+          const dayCls = `sticky-col font-bold text-center border-r border-slate-200 leading-tight py-1 ${wk.isWeekend ? 'text-amber-800 bg-amber-50' : 'text-slate-700'}`;
+          if (dayTd.className !== dayCls) dayTd.className = dayCls;
+        }
+        if (wkEl) {
+          const wkTxt = wk.valid ? wk.label : '—';
           const wkCls = `text-[9px] font-semibold ${wk.isWeekend ? 'text-amber-700' : 'text-slate-400'}`;
-          if (dayTd.className !== tdCls) dayTd.className = tdCls;
+          if (wkEl.textContent !== wkTxt) wkEl.textContent = wkTxt;
           if (wkEl.className !== wkCls) wkEl.className = wkCls;
         }
 
@@ -1243,12 +1388,13 @@ function doGet(e) {
       `;
     }
 
-    function commitCellInput(inp) {
+    function commitCellInput(inp, forceFormat) {
       const day = Number(inp.dataset.day);
       const field = inp.dataset.field;
       const raw = inp.value.trim();
       const sheet = ensureMonth(state.activeYM);
       const row = sheet.days[day];
+      inp.dataset.dirty = '0';
 
       if (field === 'mov') {
         row.movCents = parseMoneyToCents(raw);
@@ -1270,7 +1416,8 @@ function doGet(e) {
       }
 
       saveState();
-      renderSheet();
+      renderSheet(forceFormat ? inp : null);
+      inp.dataset.prevVal = inp.value;
     }
 
     function selectExpCategory(cat) {
@@ -1717,7 +1864,7 @@ function doGet(e) {
     function openNewMonthModal() {
       const [y, m] = state.activeYM.split('-').map(Number);
       const nextDate = new Date(y, m, 1);
-      document.getElementById('newMonthInput').value = nextDate.toISOString().slice(0, 7);
+      document.getElementById('newMonthInput').value = getLocalYM(nextDate);
       document.getElementById('newMonthModal').classList.remove('hidden');
     }
 
@@ -1962,11 +2109,20 @@ function doGet(e) {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'hidden') {
         const active = document.activeElement;
-        if (active && active.classList && active.classList.contains('cell-input')) {
-          commitCellInput(active);
+        if (active && active.classList && active.classList.contains('cell-input') && active.dataset.dirty === '1') {
+          commitCellInput(active, true);
         } else {
           saveState(true);
         }
+      }
+    });
+
+    window.addEventListener('beforeunload', () => {
+      const active = document.activeElement;
+      if (active && active.classList && active.classList.contains('cell-input') && active.dataset.dirty === '1') {
+        commitCellInput(active, true);
+      } else {
+        saveState(true);
       }
     });
 
@@ -1976,6 +2132,7 @@ function doGet(e) {
     updateMonthSelector();
     renderHeader();
     bindTableDelegation();
+    bindPcShortcutsAndModals();
     renderSheet();
 
     if ('serviceWorker' in navigator) {
