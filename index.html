@@ -4,9 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#064e3b" />
-  <title>Livro Caixa — Lava-Rápido Cidão v7.4.4</title>
+  <title>Livro Caixa — Lava-Rápido Cidão v7.4.6</title>
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="shortcut icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
@@ -44,13 +45,13 @@
 <body class="sz-1 pb-16">
   <!-- Barra Superior -->
   <header class="bg-emerald-900 text-white sticky top-0 z-30 shadow-md">
-    <div class="max-w-7xl mx-auto px-3 py-2.5 flex items-center justify-between gap-2 flex-wrap">
+    <div class="max-w-full mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap">
       <div class="flex items-center gap-2">
         <button onclick="toggleSidebar()" class="p-2 rounded-lg bg-emerald-800 hover:bg-emerald-700 transition" aria-label="Menu">☰</button>
         <div>
           <div class="flex items-center gap-1.5">
             <h1 class="font-bold text-base leading-tight">Livro Caixa</h1>
-            <span id="appVersionBadge" class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v7.4.4</span>
+            <span id="appVersionBadge" class="text-[10px] bg-emerald-600 px-1.5 py-0.5 rounded font-bold">v7.4.6</span>
           </div>
           <p id="activeMonthLabel" class="text-xs text-emerald-200"></p>
         </div>
@@ -136,7 +137,7 @@
     </div>
 
     <!-- Tabela da Planilha -->
-    <div class="bg-white rounded-xl shadow border border-slate-300 sheet-scroll">
+    <div id="sheetScrollBox" class="bg-white rounded-xl shadow border border-slate-300 sheet-scroll">
       <table id="mainTable" class="border-collapse table-fixed">
         <thead class="bg-emerald-900 text-white">
           <tr id="tableHeaderRow"></tr>
@@ -414,7 +415,7 @@ function doGet(e) {
     const STORAGE_KEY = 'livro_caixa_cidao_v7_0';
     const PENDING_SYNC_KEY = 'livro_caixa_pending_sync_v7';
     const DEFAULT_TITLES = ['Dia', 'Mov. (R$)', 'Total do Mov.', 'Desp. do Dia', 'Total de Desp.', 'Saldo (R$)', 'Car', 'Total de Car', 'Cartões (R$)', 'Total de Cartões'];
-    const DEFAULT_WIDTHS = [52, 92, 104, 155, 102, 102, 64, 84, 96, 108];
+    const DEFAULT_WIDTHS = [58, 102, 116, 168, 116, 110, 68, 96, 104, 122];
     const WEEKDAYS_PT = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
     const MAX_MONEY_CENTS = 99999999999;
     const MAX_CAR_COUNT = 999999;
@@ -1179,8 +1180,7 @@ function doGet(e) {
       tr.innerHTML = '';
       state.colTitles.forEach((title, idx) => {
         const th = document.createElement('th');
-        th.style.width = state.colWidths[idx] + 'px';
-        th.className = 'border-r border-emerald-800 px-1 py-2 text-center ' + (idx === 0 ? 'sticky-col bg-emerald-900' : '');
+        th.className = 'border-r border-emerald-800 px-1.5 py-2 text-center ' + (idx === 0 ? 'sticky-col bg-emerald-900' : '');
 
         const inp = document.createElement('input');
         inp.type = 'text';
@@ -1253,11 +1253,30 @@ function doGet(e) {
         tr.appendChild(th);
       });
 
+      applyTableLayout();
+    }
+
+    function applyTableLayout() {
       const tableEl = document.getElementById('mainTable');
-      if (tableEl) {
-        const totalW = state.colWidths.reduce((a, b) => a + b, 0);
+      const tr = document.getElementById('tableHeaderRow');
+      if (!tableEl || !tr) return;
+      const ths = tr.children;
+      const totalW = state.colWidths.reduce((a, b) => a + b, 0);
+      const scrollBox = document.getElementById('sheetScrollBox');
+      const availW = scrollBox ? scrollBox.clientWidth : 0;
+
+      if (availW > totalW) {
+        tableEl.style.width = '100%';
+        tableEl.style.minWidth = totalW + 'px';
+        for (let i = 0; i < ths.length; i++) {
+          ths[i].style.width = ((state.colWidths[i] / totalW) * 100).toFixed(4) + '%';
+        }
+      } else {
         tableEl.style.width = totalW + 'px';
         tableEl.style.minWidth = totalW + 'px';
+        for (let i = 0; i < ths.length; i++) {
+          ths[i].style.width = state.colWidths[i] + 'px';
+        }
       }
     }
 
@@ -1266,23 +1285,22 @@ function doGet(e) {
       e.stopPropagation();
       const startX = e.clientX;
       const startW = state.colWidths[idx];
+      const totalStartW = state.colWidths.reduce((a, b) => a + b, 0);
+      const scrollBox = document.getElementById('sheetScrollBox');
+      const availW = scrollBox ? scrollBox.clientWidth : 0;
+      const scale = availW > totalStartW ? (availW / totalStartW) : 1;
       const prevSelect = document.body.style.userSelect;
       document.body.style.userSelect = 'none';
-      const tableEl = document.getElementById('mainTable');
       let rafId = 0;
 
       const applyWidthFrame = () => {
         rafId = 0;
-        th.style.width = state.colWidths[idx] + 'px';
-        if (tableEl) {
-          const totalW = state.colWidths.reduce((a, b) => a + b, 0);
-          tableEl.style.width = totalW + 'px';
-          tableEl.style.minWidth = totalW + 'px';
-        }
+        applyTableLayout();
       };
 
       const onMove = (ev) => {
-        state.colWidths[idx] = Math.max(42, Math.min(400, startW + (ev.clientX - startX)));
+        const delta = Math.round((ev.clientX - startX) / scale);
+        state.colWidths[idx] = Math.max(42, Math.min(400, startW + delta));
         if (!rafId) rafId = requestAnimationFrame(applyWidthFrame);
       };
 
@@ -2342,8 +2360,43 @@ function doGet(e) {
       if (btn) btn.classList.add('hidden');
     }
 
+    function buildInlineIconDataUrl() {
+      const c = document.createElement('canvas');
+      c.width = 192;
+      c.height = 192;
+      const ctx = c.getContext('2d');
+      const s = 192 / 512;
+      const rr = (x, y, w, h, r) => {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      };
+      rr(0, 0, 192, 192, 112 * s); ctx.fillStyle = '#064e3b'; ctx.fill();
+      rr(44 * s, 44 * s, 424 * s, 424 * s, 84 * s); ctx.fillStyle = '#047857'; ctx.fill();
+      ctx.lineWidth = 10 * s; ctx.strokeStyle = '#34d399'; ctx.stroke();
+      rr(116 * s, 108 * s, 280 * s, 296 * s, 28 * s); ctx.fillStyle = '#fef3c7'; ctx.fill();
+      rr(116 * s, 108 * s, 42 * s, 296 * s, 12 * s); ctx.fillStyle = '#b45309'; ctx.fill();
+      ctx.strokeStyle = '#065f46'; ctx.lineWidth = 16 * s; ctx.lineCap = 'round';
+      [[184, 176, 360, 176], [184, 226, 360, 226], [184, 276, 300, 276]].forEach(([x1, y1, x2, y2]) => {
+        ctx.beginPath(); ctx.moveTo(x1 * s, y1 * s); ctx.lineTo(x2 * s, y2 * s); ctx.stroke();
+      });
+      ctx.beginPath(); ctx.arc(356 * s, 336 * s, 54 * s, 0, Math.PI * 2);
+      ctx.fillStyle = '#10b981'; ctx.fill(); ctx.lineWidth = 10 * s; ctx.strokeStyle = '#fef3c7'; ctx.stroke();
+      ctx.fillStyle = '#ffffff'; ctx.font = `bold ${Math.round(52 * s)}px Arial, sans-serif`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('$', 356 * s, 340 * s);
+      return c.toDataURL('image/png');
+    }
+
     function downloadOfflineHtmlApp() {
       const clone = document.documentElement.cloneNode(true);
+      const iconDataUrl = buildInlineIconDataUrl();
+      clone.querySelectorAll('link[rel*="icon"]').forEach(lk => lk.setAttribute('href', iconDataUrl));
+      const mf = clone.querySelector('link[rel="manifest"]');
+      if (mf) mf.remove();
       const tbody = clone.querySelector('#tableBody');
       if (tbody) {
         tbody.innerHTML = '';
@@ -2405,17 +2458,13 @@ function doGet(e) {
       if (pendingCloudSync && state.scriptUrl) pushToAppsScript(true);
     });
 
-    window.addEventListener('storage', (e) => {
-      if (e.key === STORAGE_KEY && e.newValue) {
-        try {
-          sanitizeAndMergeState(JSON.parse(e.newValue), true);
-          applySize();
-          updateMonthSelector();
-          renderHeader();
-          renderSheet();
-          if (!document.getElementById('viewStaff').classList.contains('hidden')) renderStaffView();
-          if (!document.getElementById('viewSummary').classList.contains('hidden')) renderSummaryView();
-        } catch (err) {}
+    let resizeLayoutRaf = 0;
+    window.addEventListener('resize', () => {
+      if (!resizeLayoutRaf) {
+        resizeLayoutRaf = requestAnimationFrame(() => {
+          resizeLayoutRaf = 0;
+          applyTableLayout();
+        });
       }
     });
 
